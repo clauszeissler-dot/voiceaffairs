@@ -49,3 +49,8 @@ Ziel: [ZIEL.md](ZIEL.md) · Anforderungen: [AENDERUNGEN.md](AENDERUNGEN.md) · A
 - 5 Kursvideos lokal ohne Netzwerk transkribiert: 8,2 % Abweichung zum Plattform-Transkript, 0 Floskeln, keine Auslassung über 4 Wörter. Details E-017.
 - Neuer Befund A-023: Rückfall auf das lokale Modell lädt nicht. Nicht behoben.
 - Testdateien aus dem Aufnahmeordner entfernt, keine Installation.
+
+## 26.11.2026 – Sitzungsabschluss (Claude)
+- A-001 bis A-023 abgeglichen; A-021 auf „in Arbeit“ (Menüleisten-Symbol offen), nichts als geprüft markiert.
+- Version 2 und Testprogramm aus dem temporären Ordner nach pruefung/ gesichert (Signatur der entpackten App geprüft).
+- Prüfungen 22:49: test_asr_compare 5/0, test_rebrand 7/0, rebrand --check OK; seit Commit 5bac0d7 nur Doku und tools/ geändert, daher kein neuer Xcode-Lauf. Kein Verify-Befehl im Projekt hinterlegt.

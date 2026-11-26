@@ -53,4 +53,4 @@ Stand: 26.11.2026
 
 ## Nächster konkreter Schritt
 
-Reviewer: Xcode-Testlauf (PillActionsTests/NotesFolderTests) und Release-Build mit funktionierenden Sandboxrechten, nice -n 10 und -jobs 4 ausführen. Nach dem laufenden Meeting native Klick-/Fokus-/Positionsprüfung; keine Installation in diesem Auftrag. Belege und Umfang: E-012 und ARBEITSLOGBUCH.md.
+Auf Claus' „installieren“ und die Zustimmung zu 1 Minute hörbarer Wiedergabe warten. Dann: offene Mitschnittdateien prüfen (lsof), Version 2 aus pruefung/install-v2/ einspielen, 1 Minute aufnehmen, Dauer, Pegel und Floskelzeilen als Zahlen prüfen (A-016, A-017). Im nächsten echten Meeting Wispr Flow und Version 2 parallel mitschneiden. Danach A-023, A-014 mit A-019, A-015.

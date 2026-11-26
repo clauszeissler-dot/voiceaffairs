@@ -92,6 +92,7 @@ Regeln wie in der Vorlage: E-NNN gehört zu A-NNN, Änderungen als datierter Nac
 - Entscheidung: Claus 26.11.2026 („absolut dringend“), Umsetzung Claude. Live seit: noch nicht installiert. Beleg: SystemAudioRateTests rot→grün, volle Suite grün, Gerätetest 20,00 s bei 20,02 s Uhrzeit (16 kHz). Offen: Wechsel mitten in der Aufnahme, 48-kHz-Zustand, Probe durch Claus.
 - Nachtrag 26.11.2026 15:12: Mit `kAudioAggregateDeviceTapAutoStartKey = true` liefert das Aggregat ohne Wiedergabe keine Daten (Gerätetest 0,00 s von 20 s, Messprogramm 0 Aufrufe); mit false 20,02 s von 20,01 s in Stille. Bei 44,1 kHz mit Ton 19,97/20,01 s.
 
+- Nachtrag 26.11.2026 22:50: Live seit 26.11.2026 14:57 ist nur die Ratenkorrektur (Version 1). Die Pausenkorrektur (TapAutoStart false) steckt erst in Version 2; mit Version 1 fehlen in „Systemton“/„Beides“ voraussichtlich die Abschnitte ohne Wiedergabe. Offen: seit der Installation kein neuer Mitschnitt; der vorhandene vom 26.11. 14:40 (99,8 s, 5 Floskelzeilen) stammt aus der Zeit davor.
 
 ## E-017 (A-017) Messung des Erkennungswegs an Kursvideos (Zwischenstand)
 - Problem: Nach A-016 fehlte ein Beleg zur Transkriptqualität; das Verarbeiten per Klick blieb 3 Stunden aus, die App bietet keinen Aufruf von außen.
