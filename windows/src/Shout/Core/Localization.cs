@@ -341,7 +341,7 @@ public static class Loc
         // MARK: Dateiauswahl
         ["Text/CSV (*.csv;*.txt)|*.csv;*.txt|Alle Dateien (*.*)|*.*"] =
             "Text/CSV (*.csv;*.txt)|*.csv;*.txt|All files (*.*)|*.*",
-        ["shout-Backup (*.json)|*.json"] = "shout backup (*.json)|*.json",
+        ["VoiceAffAIrs-Backup (*.json)|*.json"] = "VoiceAffAIrs backup (*.json)|*.json",
 
         // MARK: Dateien
         ["Dateien"] = "Files",

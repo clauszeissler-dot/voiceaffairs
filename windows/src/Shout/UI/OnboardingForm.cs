@@ -515,9 +515,7 @@ internal sealed class OnboardingForm : Form
         using (var bg = new SolidBrush(Theme.Window)) g.FillRectangle(bg, ClientRectangle);
 
         // Kopf: Wortmarke links, Schritt-Punkte rechts.
-        var shoutWidth = Theme.MeasureTight("shout", Theme.Wordmark);
-        Theme.DrawTight(g, "shout", Theme.Wordmark, Color.White, new Point(PadH, 18));
-        Theme.DrawTight(g, ".", Theme.Wordmark, Theme.Live, new Point(PadH + shoutWidth, 18));
+        Theme.DrawWordmark(g, new Point(PadH, 18));
         DrawStepDots(g);
 
         using (var pen = new Pen(Theme.White(0.06f)))

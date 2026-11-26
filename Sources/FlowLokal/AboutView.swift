@@ -71,11 +71,7 @@ struct AboutView: View {
                     .resizable().frame(width: 52, height: 52)
             }
             VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 0) {
-                    Text("shout").font(.system(size: 20, weight: .bold))
-                    Text(".").font(.system(size: 20, weight: .bold)).foregroundStyle(Color.shoutLive)
-                }
-                .foregroundStyle(Color(white: 0.95))
+                BrandWordmark(size: 20)
                 Text(Loc.t("Lokale Diktier-App für macOS"))
                     .font(.system(size: 11)).foregroundStyle(Color(white: 0.55))
                 Button {

@@ -407,19 +407,15 @@ internal sealed class Sidebar : ThemedControl
         Theme.Smooth(g);
         using (var bg = new SolidBrush(Theme.Sidebar)) g.FillRectangle(bg, ClientRectangle);
 
-        // Wortmarke: „shout" weiß, der Punkt in der Signalfarbe — ohne Polsterung
-        // gemessen, damit er direkt anschließt.
+        // Wortmarke „VoiceAffAIrs" (A-011): „AI" orange, Rest Teal.
         const int left = 18;
         const int top = 40;
-        var shoutWidth = Theme.MeasureTight("shout", Theme.Wordmark);
-        var dotWidth = Theme.MeasureTight(".", Theme.Wordmark);
-        Theme.DrawTight(g, "shout", Theme.Wordmark, Color.White, new Point(left, top));
-        Theme.DrawTight(g, ".", Theme.Wordmark, Theme.Live, new Point(left + shoutWidth, top));
+        var markWidth = Theme.DrawWordmark(g, new Point(left, top));
 
         // „Open Source"-Abzeichen
         var badgeText = "Open Source";
         var badgeWidth = TextRenderer.MeasureText(badgeText, Theme.Badge).Width + 14;
-        var badge = new RectangleF(left + shoutWidth + dotWidth + 9, top + 9, badgeWidth, 17);
+        var badge = new RectangleF(left + markWidth + 9, top + 9, badgeWidth, 17);
         Theme.DrawCapsule(g, badge, Theme.LiveAlpha(0.20));
         DrawText(g, badgeText, Theme.Badge, Theme.Live, Rectangle.Round(badge),
                  TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);

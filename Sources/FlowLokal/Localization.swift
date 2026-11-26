@@ -585,9 +585,9 @@ final class Loc: ObservableObject {
         // „Aufnahme starten" steht schon im Abschnitt „Aufnahme-Pille".
         "Aufnahme stoppen": "Stop recording",
         "Fertig — zurück zu deiner App wischen": "Done — swipe back to your app",
-        "Dann in der shout-Tastatur auf Einfügen tippen.": "Then tap Insert in the shout keyboard.",
+        "Dann in der VoiceAffAIrs-Tastatur auf Einfügen tippen.": "Then tap Insert in the VoiceAffAIrs keyboard.",
         "Schritt 1 fertig — zurück zu deiner App": "Step 1 complete — return to your app",
-        "Schritt 2: In der shout-Tastatur auf Einfügen tippen.":
+        "Schritt 2: In der VoiceAffAIrs-Tastatur auf Einfügen tippen.":
             "Step 2: Tap Insert in the VoiceAffAIrs keyboard.",
         "In Zwischenablage kopiert": "Copied to the clipboard",
         "Kopiert ✓": "Copied ✓",

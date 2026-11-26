@@ -62,3 +62,15 @@ Regeln wie in der Vorlage: E-NNN gehört zu A-NNN, Änderungen als datierter Nac
 - Entscheidung: Claus, 26.11.2026, Chat: zurückgestellt. Bei Wiederaufnahme echte App portieren.
 - Live seit: noch nicht live
 - Offen: Wiederaufnahme durch Claus.
+
+## E-010 (A-010) Restliche „shout“-Namen
+- Problem: Nach dem ersten Umbranding stand „shout“ noch in der Wortmarke, in den Systemeinstellungen/Berechtigungen (Prozessname aus PRODUCT_NAME), im Mitschnitt-Gerät, Notizordner und Backup-Namen.
+- Lösung: `tools/rebrand.py` ersetzt diese Namen und meldet jedes sichtbare `"shout"`; PRODUCT_NAME → VoiceAffAIrs. Interne Kennungen (App-Support- und Modellordner, Logs, URL-Schema, Mutex, shout.exe) bleiben, damit Einstellungen und Modelle erhalten bleiben.
+- Verworfen: App-Support-Ordner umbenennen (Datenverlust/Migration ohne Nutzen).
+- Entscheidung: Claus 26.11.2026 (Auftrag), Umsetzung Claude. Live seit: 2026-11-26 Mac und Mini-PC. Beleg: test_rebrand 7/7, `rebrand.py --check` OK, Windows 123/123, Info.plist CFBundleName VoiceAffAIrs. Offen: Sichtprüfung Claus.
+
+## E-011 (A-011) Farben nach Designkit V23
+- Problem: Farben des Originals (Vermillion, Graphit) passen nicht zur Marke.
+- Lösung: zentrale Theme-Werte auf KI-AffAIrs-Tokens (Orange #F47700 als Live-Akzent, Teal #00939D/#4BBCC6, Grund #1A1A1A, Fläche #212121); Wortmarke „AI“ orange, Rest Teal. Variablennamen bleiben für Upstream-Merges.
+- Verworfen: jede Ansicht einzeln umfärben (Merge-Konflikte).
+- Entscheidung: Claus 26.11.2026, Umsetzung Claude. Live seit: 2026-11-26. Beleg: Builds Mac/Windows grün. Offen: Schriften Sora/Inter, Sichtprüfung Claus.

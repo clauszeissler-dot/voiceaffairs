@@ -70,7 +70,7 @@ final class SystemAudioTap {
         } else {
             description = CATapDescription(monoMixdownOfProcesses: onlyProcesses)
         }
-        description.name = "shout"
+        description.name = "VoiceAffAIrs"
         description.isPrivate = true
         description.muteBehavior = CATapMuteBehavior.unmuted   // Das Meeting soll hörbar bleiben.
         try Self.check(AudioHardwareCreateProcessTap(description, &tap), "Tap anlegen")
@@ -91,7 +91,7 @@ final class SystemAudioTap {
         }
 
         let settings: [String: Any] = [
-            kAudioAggregateDeviceNameKey: "shout Mitschnitt",
+            kAudioAggregateDeviceNameKey: "VoiceAffAIrs Mitschnitt",
             kAudioAggregateDeviceUIDKey: UUID().uuidString,
             // Privat: Das Gerät taucht in keiner Geräteliste des Systems auf.
             kAudioAggregateDeviceIsPrivateKey: true,

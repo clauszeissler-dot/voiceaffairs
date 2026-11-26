@@ -157,7 +157,7 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(Loc.t("Schritt 1 fertig — zurück zu deiner App"))
                     .font(.subheadline.weight(.semibold))
-                Text(Loc.t("Schritt 2: In der shout-Tastatur auf Einfügen tippen."))
+                Text(Loc.t("Schritt 2: In der VoiceAffAIrs-Tastatur auf Einfügen tippen."))
                     .font(.caption).foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)

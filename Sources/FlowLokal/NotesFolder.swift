@@ -16,7 +16,7 @@ enum NotesFolder {
                            home: URL = FileManager.default.homeDirectoryForCurrentUser) -> URL {
         let deutsch = german ?? Loc.isGerman
         return home.appendingPathComponent("Documents", isDirectory: true)
-            .appendingPathComponent(deutsch ? "shout Notizen" : "shout Notes", isDirectory: true)
+            .appendingPathComponent(deutsch ? "VoiceAffAIrs Notizen" : "VoiceAffAIrs Notes", isDirectory: true)
     }
 
     /// Der eingestellte Ordner. Beim allerersten Aufruf wird die Vorgabe

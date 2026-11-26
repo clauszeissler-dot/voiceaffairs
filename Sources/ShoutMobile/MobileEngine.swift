@@ -36,7 +36,7 @@ final class MobileEngine: ObservableObject {
     @Published var modelNote: String?
     @Published private(set) var failureNeedsSettings = false
 
-    /// Wurde diese Aufnahme von der shout-Tastatur (via shout://dictate) angestoßen?
+    /// Wurde diese Aufnahme von der VoiceAffAIrs-Tastatur (via shout://dictate) angestoßen?
     /// Dann zeigt der Home-Screen den Hinweis, zurück in die App zu wischen und
     /// „Einfügen" zu tippen.
     @Published var cameFromKeyboard = false
@@ -334,7 +334,7 @@ final class MobileEngine: ObservableObject {
 
                 // iOS-Weg: automatisch in die Zwischenablage (systemweites Einfügen
                 // in fremde Apps gibt es auf iOS nicht) UND in die App Group, damit
-                // die shout-Tastatur den Text nach dem Zurückwischen einfügen kann.
+                // die VoiceAffAIrs-Tastatur den Text nach dem Zurückwischen einfügen kann.
                 UIPasteboard.general.string = final
                 AppGroup.setPendingDictation(final)
                 lastResult = final
@@ -378,7 +378,7 @@ final class MobileEngine: ObservableObject {
         encoder.outputFormatting = [.prettyPrinted]
         encoder.dateEncodingStrategy = .iso8601
         guard let data = try? encoder.encode(bundle) else { return nil }
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("shout-backup.json")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("VoiceAffAIrs-backup.json")
         do { try data.write(to: url, options: .atomic); return url } catch { return nil }
     }
 

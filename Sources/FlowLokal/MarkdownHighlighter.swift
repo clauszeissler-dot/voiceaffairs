@@ -14,7 +14,7 @@ final class MarkdownHighlighter: NSObject, NSTextStorageDelegate {
         static let text = NSColor(white: 0.90, alpha: 1)
         static let dim = NSColor(white: 0.42, alpha: 1)
         /// Wie `Color.shoutLive`.
-        static let accent = NSColor(red: 1.0, green: 0.29, blue: 0.04, alpha: 1)
+        static let accent = NSColor(red: 0.957, green: 0.467, blue: 0.0, alpha: 1)  // A-011 #F47700
         static let codeBackground = NSColor(white: 1, alpha: 0.06)
         static let body = NSFont.systemFont(ofSize: bodySize)
         static let mono = NSFont.monospacedSystemFont(ofSize: bodySize - 1, weight: .regular)

@@ -47,7 +47,7 @@ private struct RootView: View {
             MobileOnboardingView(engine: engine) { didOnboard = true }
                 .interactiveDismissDisabled()
         }
-        // Aus der shout-Tastatur geöffnet: auf den Diktier-Tab und aufnehmen.
+        // Aus der VoiceAffAIrs-Tastatur geöffnet: auf den Diktier-Tab und aufnehmen.
         .onOpenURL { url in
             guard url.scheme == "shout" else { return }
             switch url.host {

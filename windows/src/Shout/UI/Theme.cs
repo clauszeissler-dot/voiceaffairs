@@ -9,25 +9,29 @@ namespace Shout.UI;
 /// </summary>
 internal static class Theme
 {
-    // MARK: Farben (identische Werte wie Theme.swift / ConsoleUI.swift)
+    // MARK: Farben nach KI-AffAIrs-Designkit V23 (A-011, identisch mit Theme.swift)
 
-    /// „live"-Signalfarbe — Aufnahme, aktive Schalter, Akzente.
-    public static readonly Color Live = Color.FromArgb(255, 74, 10);
+    /// „live"-Signalfarbe: KI-AffAIrs-Orange #F47700 — Aufnahme, aktive Schalter, Akzente.
+    public static readonly Color Live = Color.FromArgb(244, 119, 0);
+    /// Teal #00939D für Flächen und Linien.
+    public static readonly Color Teal = Color.FromArgb(0, 147, 157);
+    /// Teal als Schrift #4BBCC6.
+    public static readonly Color TealText = Color.FromArgb(75, 188, 198);
     /// Fenster-Hintergrund (dunkler als die Karten, damit sie sich abheben).
-    public static readonly Color Window = Color.FromArgb(27, 27, 32);
+    public static readonly Color Window = Color.FromArgb(26, 26, 26);
     /// Seitenleiste (noch etwas dunkler als das Fenster).
-    public static readonly Color Sidebar = Color.FromArgb(22, 22, 26);
+    public static readonly Color Sidebar = Color.FromArgb(20, 20, 20);
     /// Karten-Fläche, die zusammengehörige Einstellungen bündelt.
-    public static readonly Color Card = Color.FromArgb(42, 42, 42);
+    public static readonly Color Card = Color.FromArgb(33, 33, 33);
     /// Vertiefte Flächen: Schalter-Bahnen, Eingabefelder, Tastenkappen.
-    public static readonly Color Track = Color.FromArgb(28, 28, 28);
+    public static readonly Color Track = Color.FromArgb(21, 21, 21);
     /// Aktives Feld im Segment-Umschalter.
-    public static readonly Color SegActive = Color.FromArgb(69, 69, 69);
+    public static readonly Color SegActive = Color.FromArgb(51, 51, 51);
     /// Flacher Knopf.
-    public static readonly Color Button = Color.FromArgb(56, 56, 56);
+    public static readonly Color Button = Color.FromArgb(42, 42, 42);
 
     public static readonly Color Ink = Color.FromArgb(240, 240, 240);
-    public static readonly Color InkMuted = Color.FromArgb(153, 153, 153);
+    public static readonly Color InkMuted = Color.FromArgb(166, 166, 166);
     public static readonly Color InkFaint = Color.FromArgb(115, 115, 115);
 
     /// Karten-/Kapsel-Rand: Weiß mit 7 % Deckkraft.
@@ -168,6 +172,18 @@ internal static class Theme
 
     /// Breite ohne seitliche Polsterung — für nahtlos aneinandergesetzte Teile
     /// wie die Wortmarke „shout" + „.".
+    /// Wortmarke „VoiceAffAIrs": „AI" in Orange, der Rest in Teal. Gibt die Breite zurück.
+    public static int DrawWordmark(Graphics g, Point at)
+    {
+        var x = at.X;
+        foreach (var (part, color) in new[] { ("VoiceAff", TealText), ("AI", Live), ("rs", TealText) })
+        {
+            DrawTight(g, part, Wordmark, color, new Point(x, at.Y));
+            x += MeasureTight(part, Wordmark);
+        }
+        return x - at.X;
+    }
+
     public static int MeasureTight(string text, Font font)
         => TextRenderer.MeasureText(text, font, MaxSize, Tight).Width;
 

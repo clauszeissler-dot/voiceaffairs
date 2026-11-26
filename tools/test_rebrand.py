@@ -23,6 +23,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.inthezone.flowlokal
+        PRODUCT_NAME: "shout"
   ShoutMobile:
     settings:
       base:
@@ -87,6 +88,8 @@ class RebrandTests(unittest.TestCase):
         self.assertIn('Loc.t("Über VoiceAffAIrs …")', swift)
         self.assertIn('CFBundleDisplayName: "VoiceAffAIrs"', yml)
         self.assertIn('PRODUCT_BUNDLE_IDENTIFIER: com.kiaffairs.voiceaffairs\n', yml)
+        # A-010: app/process name shown in System Settings (microphone, accessibility)
+        self.assertIn('PRODUCT_NAME: "VoiceAffAIrs"', yml)
         self.assertIn('com.kiaffairs.voiceaffairs.ios', yml)
         self.assertIn('group.com.kiaffairs.voiceaffairs', swift)
         self.assertIn('com.kiaffairs.voiceaffairs.provider', swift)
@@ -99,6 +102,35 @@ class RebrandTests(unittest.TestCase):
         swift = self.read('Sources/FlowLokal/About.swift')
         self.assertIn('https://github.com/LiLoLama/shout"', swift)   # GPL credit stays visible
         self.assertIn('"shout.startDictation"', swift)              # internal identifier, not UI text
+
+    def test_remaining_visible_shout_names_are_found_and_renamed(self):
+        # A-010: names without the dot that users see (audio device, notes folder, backup, keyboard).
+        (self.root / 'Sources' / 'FlowLokal' / 'Rest.swift').write_text(
+            'description.name = "shout"\n'
+            'kAudioAggregateDeviceNameKey: "shout Mitschnitt",\n'
+            '.appendingPathComponent(deutsch ? "shout Notizen" : "shout Notes", isDirectory: true)\n'
+            '"Dann in der shout-Tastatur auf Einfügen tippen."\n'
+            'let dir = base.appendingPathComponent("shout", isDirectory: true)\n'
+            'NSLog("shout: Notiz gesichert")\n', encoding='utf-8')
+        (self.root / 'windows' / 'src' / 'Shout' / 'Core' / 'Sync.cs').write_text(
+            'FileName = "shout-backup.json", Filter = Loc.T("shout-Backup (*.json)|*.json")\n'
+            'Theme.DrawTight(g, "shout", Theme.Wordmark, Color.White, p);\n', encoding='utf-8')
+        self.assertTrue(any('Rest.swift:1' in p for p in rebrand.check(self.root)))
+        self.assertTrue(any('Sync.cs:2' in p for p in rebrand.check(self.root)))
+        rebrand.apply(self.root)
+        rest = self.read('Sources/FlowLokal/Rest.swift')
+        sync = self.read('windows/src/Shout/Core/Sync.cs')
+        for expected in ('description.name = "VoiceAffAIrs"', '"VoiceAffAIrs Mitschnitt"', '"VoiceAffAIrs Notizen"',
+                         '"VoiceAffAIrs Notes"', 'VoiceAffAIrs-Tastatur'):
+            self.assertIn(expected, rest)
+        self.assertIn('"VoiceAffAIrs-backup.json"', sync)
+        self.assertIn('VoiceAffAIrs-Backup (*.json)', sync)
+        # internal: app data folder and log prefix stay, so existing settings are kept
+        self.assertIn('appendingPathComponent("shout", isDirectory: true)', rest)
+        self.assertIn('NSLog("shout: ', rest)
+        # the hand-drawn wordmark is not rewritten by the script, only reported
+        self.assertEqual([p for p in rebrand.check(self.root) if 'Rest.swift' in p], [])
+        self.assertTrue(any('Sync.cs:2' in p for p in rebrand.check(self.root)))
 
     def test_apply_is_idempotent_and_check_is_clean_afterwards(self):
         rebrand.apply(self.root)

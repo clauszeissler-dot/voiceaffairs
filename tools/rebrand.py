@@ -31,6 +31,23 @@ IDS = [
     ('z. B. inthezone)', 'z. B. AffAIrs)'),
     ('e.g. inthezone)', 'e.g. AffAIrs)'),
 ]
+# A-010: visible names without the dot. App data folder and log prefixes stay internal.
+NAMES = [
+    ('description.name = "shout"', 'description.name = "VoiceAffAIrs"'),
+    ('"shout Mitschnitt"', '"VoiceAffAIrs Mitschnitt"'),
+    ('"shout Notizen"', '"VoiceAffAIrs Notizen"'),
+    ('"shout Notes"', '"VoiceAffAIrs Notes"'),
+    ('shout-Tastatur', 'VoiceAffAIrs-Tastatur'),
+    ('shout keyboard', 'VoiceAffAIrs keyboard'),
+    ('"shout-backup.json"', '"VoiceAffAIrs-backup.json"'),
+    ('shout-Backup', 'VoiceAffAIrs-Backup'),
+    ('shout-backup.json', 'VoiceAffAIrs-backup.json'),
+    ('shout backup (*.json)', 'VoiceAffAIrs backup (*.json)'),
+    ('PRODUCT_NAME: "shout"', 'PRODUCT_NAME: "VoiceAffAIrs"'),
+]
+REST = re.compile(r'"shout(?=["\s])|\bshout-(?:Backup|backup\.json|Tastatur)|\bshout keyboard')
+INTERNAL = re.compile(r'appendingPathComponent\("shout", isDirectory|ApplicationData\), "shout"|"shout", "models"|scheme == "shout"')
+TEST_DIRS = ('Tests/', 'windows/tests/')  # test data such as dictation samples, not UI
 SPARKLE_KEYS = re.compile(r'^[ \t]*SU(?:FeedURL|PublicEDKey):[^\n]*\n', re.M)
 UPDATER_REPO = re.compile(r'(RepoUrl\s*=\s*")https://github\.com/LiLoLama/shout(")')
 
@@ -58,7 +75,7 @@ def _write(p: Path, text: str, bom: bool):
 
 def transform(path: Path, text: str) -> str:
     text = VISIBLE.sub(NAME, text)
-    for old, new in IDS:
+    for old, new in IDS + NAMES:
         text = text.replace(old, new)
     if path.name == 'project.yml':
         text = SPARKLE_KEYS.sub('', text)
@@ -87,6 +104,8 @@ def check(root: Path) -> list[str]:
         for no, line in enumerate(text.splitlines(), 1):
             if VISIBLE.search(line):
                 problems.append(f'{rel}:{no}: shout. im Text')
+            if REST.search(line) and not INTERNAL.search(line) and not rel.startswith(TEST_DIRS):
+                problems.append(f'{rel}:{no}: shout als sichtbarer Name')
             if 'inthezone' in line:
                 problems.append(f'{rel}:{no}: com.inthezone-Kennung')
             if p.name == 'project.yml' and re.match(r'\s*SU(FeedURL|PublicEDKey):', line):

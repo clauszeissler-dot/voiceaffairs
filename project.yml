@@ -110,7 +110,7 @@ targets:
         # bestehende Accessibility-Freigabe trotz Umbenennung erhalten bleibt.
         PRODUCT_BUNDLE_IDENTIFIER: com.kiaffairs.voiceaffairs
         # Datei-/Produktname ohne Punkt (sonst "VoiceAffAIrs.app"); Anzeigename mit Punkt.
-        PRODUCT_NAME: "shout"
+        PRODUCT_NAME: "VoiceAffAIrs"
         MARKETING_VERSION: "1.14.2"
         CURRENT_PROJECT_VERSION: "42"
         # Selbstsigniertes Zertifikat → stabile Code-Identität → Accessibility-Freigabe
@@ -252,7 +252,7 @@ targets:
       base:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         PRODUCT_BUNDLE_IDENTIFIER: com.kiaffairs.voiceaffairs.ios
-        PRODUCT_NAME: "shout"
+        PRODUCT_NAME: "VoiceAffAIrs"
         MARKETING_VERSION: "1.1.0"
         CURRENT_PROJECT_VERSION: "4"
         TARGETED_DEVICE_FAMILY: "1,2"

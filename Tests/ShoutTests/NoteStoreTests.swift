@@ -153,7 +153,7 @@ final class NoteStoreTests: XCTestCase {
     /// Die Vorgabe in „Dokumente“ entsteht erst beim ersten Sichern — wer die
     /// Seite nur ansieht, bekommt keinen leeren Ordner.
     func testVorgabeordnerEntstehtErstBeimSichern() throws {
-        let vorgabe = u.wurzel.appendingPathComponent("Dokumente/shout Notizen", isDirectory: true)
+        let vorgabe = u.wurzel.appendingPathComponent("Dokumente/VoiceAffAIrs Notizen", isDirectory: true)
         let s = u.store(ordner: vorgabe, createIfMissing: true)
         XCTAssertEqual(s.folderState, .ok)
         XCTAssertFalse(FileManager.default.fileExists(atPath: vorgabe.path))

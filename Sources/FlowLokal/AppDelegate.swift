@@ -1184,7 +1184,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         guard let data = try? encoder.encode(bundle) else { return Loc.t("Export fehlgeschlagen.") }
 
         let panel = NSSavePanel()
-        panel.nameFieldStringValue = "shout-backup.json"
+        panel.nameFieldStringValue = "VoiceAffAIrs-backup.json"
         panel.allowedContentTypes = [.json]
         guard panel.runModal() == .OK, let url = panel.url else { return Loc.t("Export abgebrochen.") }
         do {

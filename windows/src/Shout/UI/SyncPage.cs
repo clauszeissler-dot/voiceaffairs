@@ -66,8 +66,8 @@ internal sealed class SyncPage : PageBase
     {
         using var dialog = new SaveFileDialog
         {
-            FileName = "shout-backup.json",
-            Filter = Loc.T("shout-Backup (*.json)|*.json"),
+            FileName = "VoiceAffAIrs-backup.json",
+            Filter = Loc.T("VoiceAffAIrs-Backup (*.json)|*.json"),
         };
         if (dialog.ShowDialog() != DialogResult.OK) return;
         try
@@ -83,7 +83,7 @@ internal sealed class SyncPage : PageBase
 
     private void Import()
     {
-        using var dialog = new OpenFileDialog { Filter = Loc.T("shout-Backup (*.json)|*.json") };
+        using var dialog = new OpenFileDialog { Filter = Loc.T("VoiceAffAIrs-Backup (*.json)|*.json") };
         if (dialog.ShowDialog() != DialogResult.OK) return;
         if (MessageBox.Show(
                 Loc.T("Import ERSETZT Wörterbuch, Verlauf und Statistiken auf diesem Gerät. Fortfahren?"),

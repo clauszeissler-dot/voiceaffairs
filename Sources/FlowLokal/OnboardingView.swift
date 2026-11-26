@@ -45,10 +45,7 @@ struct OnboardingView: View {
 
     private var header: some View {
         HStack(spacing: 10) {
-            HStack(spacing: 0) {
-                Text("shout").font(.system(size: 20, weight: .bold))
-                Text(".").font(.system(size: 20, weight: .bold)).foregroundStyle(Color.shoutLive)
-            }
+            BrandWordmark(size: 20)
             Spacer()
             HStack(spacing: 6) {
                 ForEach(0..<stepCount, id: \.self) { i in

@@ -19,8 +19,8 @@ final class NotesFolderTests: XCTestCase {
     }
 
     func testVorgabe() {
-        XCTAssertEqual(NotesFolder.defaultURL(german: true, home: home).path, "/Users/test/Documents/shout Notizen")
-        XCTAssertEqual(NotesFolder.defaultURL(german: false, home: home).path, "/Users/test/Documents/shout Notes")
+        XCTAssertEqual(NotesFolder.defaultURL(german: true, home: home).path, "/Users/test/Documents/VoiceAffAIrs Notizen")
+        XCTAssertEqual(NotesFolder.defaultURL(german: false, home: home).path, "/Users/test/Documents/VoiceAffAIrs Notes")
     }
 
     /// Die Vorgabe wird beim ersten Aufruf festgeschrieben. Sonst hieße der
@@ -29,7 +29,7 @@ final class NotesFolderTests: XCTestCase {
         let deutsch = NotesFolder.current(defaults: defaults, german: true, home: home)
         let spaeter = NotesFolder.current(defaults: defaults, german: false, home: home)
         XCTAssertEqual(spaeter.path, deutsch.path)
-        XCTAssertEqual(defaults.string(forKey: NotesFolder.defaultsKey), "/Users/test/Documents/shout Notizen")
+        XCTAssertEqual(defaults.string(forKey: NotesFolder.defaultsKey), "/Users/test/Documents/VoiceAffAIrs Notizen")
     }
 
     func testGewaehlterOrdner() {

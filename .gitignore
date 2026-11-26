@@ -27,3 +27,4 @@ build-ios/
 # Interne Unterlagen (Nutzerentscheid 18.11.2026)
 docs/handoffs/
 pruefung/
+__pycache__/

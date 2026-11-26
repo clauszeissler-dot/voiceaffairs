@@ -15,3 +15,9 @@ Ziel: [ZIEL.md](ZIEL.md) · Anforderungen: [AENDERUNGEN.md](AENDERUNGEN.md) · A
 - Mini-PC: Windows-Teil als Patch angewendet (kein Push), 123/123 Tests, Publish, App ersetzt, läuft in Sitzung 1 als Produkt „VoiceAffAIrs“.
 - Nicht gelaufen: Swift-Testsuite (ShoutTests). Sichtprüfung der Oberfläche steht bei Claus aus.
 - Nächster Schritt: Claus richtet die App am Mac ein; Symbol (A-008) nach Logo-Freigabe.
+
+## 26.11.2026 – A-010/A-011 Rest-Branding und Farben
+- Rot: test_rebrand neue Prüfung (Rest-Namen nicht erkannt) → grün 7/7. `rebrand.py --check` OK.
+- Mac Release gebaut (VoiceAffAIrs.app, Signatur ok, kein get-task-allow), installiert, läuft. Windows: Patch am Mini-PC, 123/123 Tests, veröffentlicht, läuft (Sitzung 1).
+- Swift-Testsuite nicht ausgeführt; Notizordner-Tests auf neuen Ordnernamen angepasst.
+- A-012…A-015 erfasst (Pille mit drei Aktionen, Notizen/Transkripte, Live-Transkription, Transkript-Chat).

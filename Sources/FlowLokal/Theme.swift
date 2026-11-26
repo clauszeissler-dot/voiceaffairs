@@ -1,17 +1,38 @@
 import SwiftUI
 
-/// Farbwelt „Mischpult, sanft": dunkles Graphit-Panel, ein warmes Vermillion
-/// als „live"/Aktiv-Akzent.
+/// Farbwelt nach KI-AffAIrs-Designkit V23 (A-011): dunkler Grund, Orange als
+/// „live"/Aktiv-Akzent, Teal für Marke und ruhige Hervorhebung.
+/// Namen `shout…` bleiben, damit Upstream-Code ohne Umbau weiterläuft.
 extension Color {
-    /// „live"-Signalfarbe (kräftiges, sattes Rot-Orange) — Aufnahme, aktive Schalter, Lern-Akzent.
-    static let shoutLive = Color(red: 1.0, green: 0.29, blue: 0.04)
-    /// Fenster-/Panel-Hintergrund (Graphit).
-    static let shoutPanel = Color(red: 0.145, green: 0.145, blue: 0.165)
-    static let shoutPanelHi = Color(red: 0.19, green: 0.19, blue: 0.21)
+    /// „live"-Signalfarbe: KI-AffAIrs-Orange #F47700 — Aufnahme, aktive Schalter, Lern-Akzent.
+    static let shoutLive = Color(red: 0.957, green: 0.467, blue: 0.0)
+    /// Teal #00939D für Flächen und Linien.
+    static let brandTeal = Color(red: 0.0, green: 0.576, blue: 0.616)
+    /// Teal als Schrift #4BBCC6 (Teal-Flächenfarbe ist für Text zu dunkel).
+    static let brandTealText = Color(red: 0.294, green: 0.737, blue: 0.776)
+    /// Panel-Fläche #212121.
+    static let shoutPanel = Color(red: 0.129, green: 0.129, blue: 0.129)
+    static let shoutPanelHi = Color(red: 0.165, green: 0.165, blue: 0.165)
     /// Vertiefte Flächen (Inset).
-    static let shoutInset = Color(red: 0.10, green: 0.10, blue: 0.12)
-    /// Fenster-Hintergrund (dunkler als die Panels, damit sie sich abheben).
-    static let shoutWindow = Color(red: 0.105, green: 0.105, blue: 0.125)
-    /// Seitenleisten-Hintergrund (noch etwas dunkler).
-    static let shoutSidebar = Color(red: 0.085, green: 0.085, blue: 0.10)
+    static let shoutInset = Color(red: 0.082, green: 0.082, blue: 0.082)
+    /// Fenster-Hintergrund: Grund #1A1A1A.
+    static let shoutWindow = Color(red: 0.102, green: 0.102, blue: 0.102)
+    /// Seitenleisten-Hintergrund (etwas dunkler als der Grund).
+    static let shoutSidebar = Color(red: 0.078, green: 0.078, blue: 0.078)
+}
+
+/// Wortmarke „VoiceAffAIrs": „AI" in Orange, der Rest in Teal (Designkit-Regel).
+struct BrandWordmark: View {
+    var size: CGFloat = 20
+
+    var body: some View {
+        HStack(spacing: 0) {
+            Text("VoiceAff").foregroundStyle(Color.brandTealText)
+            Text("AI").foregroundStyle(Color.shoutLive)
+            Text("rs").foregroundStyle(Color.brandTealText)
+        }
+        .font(.system(size: size, weight: .bold))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("VoiceAffAIrs")
+    }
 }

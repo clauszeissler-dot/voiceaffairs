@@ -100,11 +100,7 @@ struct DashboardView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Button { model.showAbout.toggle() } label: {
                     HStack(spacing: 8) {
-                        HStack(spacing: 0) {
-                            Text("shout").font(.system(size: 23, weight: .bold))
-                            Text(".").font(.system(size: 23, weight: .bold)).foregroundStyle(Color.shoutLive)
-                        }
-                        .foregroundStyle(Color.white)
+                        BrandWordmark(size: 23)
                         Text("Open Source")
                             .font(.system(size: 10, weight: .semibold))
                             .padding(.horizontal, 7).padding(.vertical, 2)

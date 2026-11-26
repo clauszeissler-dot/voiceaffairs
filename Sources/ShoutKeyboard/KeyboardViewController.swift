@@ -5,7 +5,7 @@ import UIKit
 /// Zwei-Schritt-Weg und hält dessen Zustand zwischen Host-App und VoiceAffAIrs sichtbar.
 final class KeyboardViewController: UIInputViewController {
 
-    private let accent = UIColor(red: 1.0, green: 0.29, blue: 0.04, alpha: 1)
+    private let accent = UIColor(red: 0.957, green: 0.467, blue: 0.0, alpha: 1)  // A-011 #F47700
 
     private let titleLabel = UILabel()
     private let flowLabel = UILabel()

@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 namespace Shout.Core;
 
 /// <summary>
-/// Backup-Bundle — dasselbe JSON-Format wie die Mac-/iOS-App (shout-backup.json),
+/// Backup-Bundle — dasselbe JSON-Format wie die Mac-/iOS-App (VoiceAffAIrs-backup.json),
 /// damit Wörterbuch, Verlauf und Statistiken zwischen ALLEN Plattformen
 /// übertragbar sind. Unbekannte Felder werden beim Import ignoriert.
 /// </summary>
