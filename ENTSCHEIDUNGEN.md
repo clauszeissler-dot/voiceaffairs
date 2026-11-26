@@ -93,6 +93,16 @@ Regeln wie in der Vorlage: E-NNN gehört zu A-NNN, Änderungen als datierter Nac
 - Nachtrag 26.11.2026 15:12: Mit `kAudioAggregateDeviceTapAutoStartKey = true` liefert das Aggregat ohne Wiedergabe keine Daten (Gerätetest 0,00 s von 20 s, Messprogramm 0 Aufrufe); mit false 20,02 s von 20,01 s in Stille. Bei 44,1 kHz mit Ton 19,97/20,01 s.
 
 
+## E-017 (A-017) Messung des Erkennungswegs an Kursvideos (Zwischenstand)
+- Problem: Nach A-016 fehlte ein Beleg zur Transkriptqualität; das Verarbeiten per Klick blieb 3 Stunden aus, die App bietet keinen Aufruf von außen.
+- Lösung: Wegwerf-Testprogramm aus den App-Quellen (Stand 4c5ae52, MediaDecoder → Transcriber → LocalSpeechEngine, large-v3 turbo, Sprache de) gegen 5 Videos mit Plattform-Transkript, Netzwerk per `sandbox-exec` gesperrt, Ausgabe nur Zahlen. Abweichung vom App-Weg: Modell direkt über `modelFolder` geladen (siehe A-023), ohne Sprechertrennung, Wörterbuch, Sprachbefehle und Aufbereitung.
+- Ergebnis: Abweichung 8,2 % gesamt (5,6 bis 10,8 %) von 4620 Referenzwörtern; 0 Floskeln; Dauer vollständig (letzter Abschnitt am Dateiende); längste Auslassung 4 Wörter, größte Zeitlücke 2,4 s; 27 Minuten Ton in 157 s gerechnet, Modell erstmalig in 77 s geladen. Die Referenz ist ein Plattform-Transkript, keine geprüfte Abschrift.
+- Verworfen: Testziel in `project.yml` um WhisperKit erweitern; Audio an einen Anbieter geben.
+- Entscheidung: Claude, 26.11.2026, Auftrag Claus („mit vorhandenen Videos und Transkripten testen“).
+- Live seit: kein Produktivcode geändert.
+- Beleg: Ausgabe von `tools/asr_compare.py` in dieser Sitzung; Testdateien danach gelöscht.
+- Offen: Inhalt und Pegel einer echten Mitschnitt-Aufnahme (Aufnahmeweg aus A-016), Wispr-Vergleich, installierte App nicht mit diesem Lauf geprüft.
+
 ## E-018 (A-018) Aufnahme in Pille und Sidebar sichtbar
 - Problem: Eine laufende Meetingaufnahme ist beim Seitenwechsel bzw. in der Pille nicht ausreichend erkennbar.
 - Lösung: `MeetingWaveformView` mit einer gemeinsamen puren Höhenfunktion (`RecordingWaveform.height`), orange vertikale Balken, ruhige Bewegung bei Stille, zeitlich stehende Balken bei Pause/Bewegung reduzieren. Sidebar-Kachel zeigt Dauer und öffnet Meeting auf jeder Dashboard-Seite; Navigation scrollt bei knapper Höhe. Pille öffnet weiterhin die drei Aktionen. CombineLatest reicht Aufnahme/Pegel/Pause desselben MeetingRecorder durch; eine Meetingaufnahme hält die Pille auch ohne Dauerpillen-Einstellung sichtbar.

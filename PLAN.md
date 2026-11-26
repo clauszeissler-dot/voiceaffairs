@@ -47,7 +47,7 @@ Stand: 26.11.2026
 | 6 | A-012, A-013 | Pille mit drei Aktionen, Notizen/Transkripte in der App | 5 | in Arbeit | A-012: Tests/Build; Sichtprüfung nach Meeting |
 | 7 | A-014, A-015 | Live-Transkription und Transkript-Chat lokal | 6 | offen | Probe mit echtem Meeting |
 | 8 | A-016 | Abtastrate des Systemton-Abgriffs korrigieren und Ratenwechsel abfangen | 6 | umgesetzt | SystemAudioRateTests, SystemAudioDeviceTests |
-| 9 | A-017 | Vergleich mit Wispr Flow nach Fix, Floskelfilter, ggf. zweiter Lauf | 8 | offen | Vergleichszahlen |
+| 9 | A-017, A-023 | Vergleich mit Wispr Flow nach Fix, Floskelfilter, ggf. zweiter Lauf; Laden des Rückfallmodells beheben | 8 | offen | Vergleichszahlen |
 | 10 | A-008, A-018, A-020, A-021, A-022 | Aufnahmeanzeige, Startseite, Logo/App-Icon, Modelle-Seite | 8 | umgesetzt | isolierte Tests grün; native Abnahme/Build offen, Menüleiste zurückgestellt |
 | 11 | A-019 | Live-Transkript während der Aufnahme (mit A-014) | 10 | offen | Probe mit Meeting |
 

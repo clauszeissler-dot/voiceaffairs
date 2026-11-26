@@ -26,3 +26,8 @@ Status: `beobachtet`, `kandidat`, `bestätigt/aktiv`, `ersetzt`.
 - Konsequenz: Änderungen am Aufnahmeweg mit SystemAudioDeviceTests (AUDIO_GERAET) belegen; „testbereit“ nur mit gemessener Probeaufnahme melden.
 - Prüfpunkt: nächste Änderung am Aufnahmeweg.
 
+## L-005 – Prüfungen selbst ausführbar machen, bevor ein Nutzerklick verlangt wird
+- Datum / Quelle: 26.11.2026, A-017. Status: bestätigt.
+- Beobachtung: Der Test wartete 3 Stunden auf fünf Klicks; ein Testprogramm aus den App-Quellen lief danach in wenigen Minuten ohne Klick.
+- Konsequenz: Zuerst einen Weg ohne Nutzeraktion prüfen (Quellen direkt ausführen), erst dann um Klicks bitten.
+- Prüfpunkt: nächste Abnahme, die eine Aktion in der App braucht.

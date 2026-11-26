@@ -44,3 +44,8 @@ Ziel: [ZIEL.md](ZIEL.md) · Anforderungen: [AENDERUNGEN.md](AENDERUNGEN.md) · A
 - Weitere Nachweise: `python3 -m unittest discover -s tools -p 'test_rebrand.py'`: 7/7 grün. `python3 tools/rebrand.py --check`: `OK: kein Original-Branding, keine Update-Quelle des Originals` (`rebrand.log`). `git diff --check`: sauber. CRA-update gemäß Bereichs-AGENTS: grün, keine Änderungen (`cra.log`). S0: keine neue Netzwerk-/Auth-/Datenlöschgrenze, keine Geheimnisse oder Nutzerdaten in Tests; vollständige App-Freigabe nicht behauptet.
 - Abschlussabgleich 2026-11-26 15:10 CET: A-008/A-018/A-020/A-021/A-022 umgesetzt, komponentenweise geprüft; bewusst nicht auf vollständig „geprüft“ gesetzt. Offen beim Reviewer: Vollbuild/volle Suite, native Animation bei Stille/Pause/Reduce Motion, Pille weiter drei Aktionen, Sidebar auf jeder Seite, Logo-/Fensterlayout, langer Text/Kopieren (auch Bestätigungsreset nach Wegscrollen) und persistenter Modellschalter/Cacheerkennung. Keine App gestartet/beendet/installiert, kein xcodebuild, kein Commit/Push und kein globaler Arbeitslogbucheintrag gemäß Nutzerauftrag.
 - Review Claude 15:13: Codex-Stand (A-018/A-020/A-021/A-022) durchgesehen, App-Symbol angesehen; volle Suite grün inkl. DashboardPresentationTests und Gerätetest in Stille; Release signiert, 0× get-task-allow. Version 2 noch nicht installiert; native Sichtprüfung offen.
+
+## 26.11.2026 – A-017 Erkennungstest (Claude)
+- 5 Kursvideos lokal ohne Netzwerk transkribiert: 8,2 % Abweichung zum Plattform-Transkript, 0 Floskeln, keine Auslassung über 4 Wörter. Details E-017.
+- Neuer Befund A-023: Rückfall auf das lokale Modell lädt nicht. Nicht behoben.
+- Testdateien aus dem Aufnahmeordner entfernt, keine Installation.
