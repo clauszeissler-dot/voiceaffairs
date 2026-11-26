@@ -1,4 +1,20 @@
-# Aktueller Arbeitsplan
+# Aktueller Auftrag A-018/A-020/A-021/A-022 (26.11.2026)
+
+**Sichtbares Ergebnis / Zielort:** Pegelanzeige in Pille und Sidebar, Startseite mit Statistik und kopierbaren Diktaten, offizielles Logo/App-Icon, reduzierte Modellliste in diesem Arbeitsbaum.
+**Abschlussnachweis:** isolierte swiftc/XCTest-Rot-Grün-Läufe unter /tmp, mögliche View-Typechecks, Rebrand-Check OK. Vollbuild und native Sicht-/Bedienprüfung beim Reviewer; keine Apps starten/beenden, kein xcodebuild, keine Installation, kein Commit/Push, kein globales Log.
+**Beginn:** 2026-11-26 14:59 CET. **Letzter Zielabgleich:** 2026-11-26 15:10 CET: Umsetzung im Arbeitsbaum; Logik/Icon/Rebrand grün. Rest: Reviewer-Build/volle Suite und native Abnahme; exakte State-View-Typechecks sandboxblockiert.
+**Outcome:** Claus erkennt eine Meetingaufnahme auf jeder Seite und erreicht aktuelle Diktate und passende Modelle direkt. Dauerhaftes lokales Werkzeug; Owner Claus. Ziel: alle vier UI-Anforderungen im Arbeitsbaum, native Abnahme nach Reviewer-Build.
+**S0 Security Contract:** Swift/SwiftUI/AppKit; lokale vorhandene Stores, UserDefaults nur für Modellfilter. Kein neuer Aufnahmeweg, Netzwerkzugriff oder Löschweg. Verlauf bleibt Text; Kopieren nur nach Klick. Pegel werden auf endliche Werte begrenzt. Fehlende/pausierte Aufnahme erzeugt keine Aktivität. Nachweise: pure Grenzwert-/Zustandstests, Typecheck, Diffprüfung. S1 N/A: keine neue Vertrauensgrenze.
+
+1. Erledigt — A-018/A-020/A-022: pure Verhaltenstests rot, minimale Logik grün (5/0).
+2. Umgesetzt — A-018/A-020/A-022: vorhandene Recorder-/Store-Daten in UI einbinden.
+3. Umgesetzt — A-021/A-008: Original-Logo und reproduzierbare App-Icons; Menüleiste bleibt offen gemäß Auftrag.
+4. Erledigt — XCTest, Icon und Rebrand grün, Pille/Wellenform typgeprüft; weitere native Views nur Syntax bzw. Diagnosekopie (State-Makro blockiert). Entscheidungen/Projektlog aktualisiert.
+5. Reviewer: vollständige Suite, Build, native Layout-/Animations-/Kopierprüfung (offenes Gate).
+
+---
+
+## Historischer Arbeitsplan A-012
 
 **A-012 Arbeitsziel:** Drei Aktionen in der nicht aktivierenden macOS-Pille; Zielort ausschließlich dieser Arbeitsbaum. Nachweis: XCTest Rot/Grün, Release-Build, Rebrand-Check. Keine Installation, kein App-Start, kein Commit/Push, kein globales Log.
 **Arbeitsbeginn:** 26.11.2026 12:49 CET. **Letzter Zielabgleich:** 26.11.2026 12:54 CET: Code und isolierte Tests fertig; Xcode-Test/Release sandboxblockiert, native Abnahme offen.
@@ -32,7 +48,7 @@ Stand: 26.11.2026
 | 7 | A-014, A-015 | Live-Transkription und Transkript-Chat lokal | 6 | offen | Probe mit echtem Meeting |
 | 8 | A-016 | Abtastrate des Systemton-Abgriffs korrigieren und Ratenwechsel abfangen | 6 | umgesetzt | SystemAudioRateTests, SystemAudioDeviceTests |
 | 9 | A-017 | Vergleich mit Wispr Flow nach Fix, Floskelfilter, ggf. zweiter Lauf | 8 | offen | Vergleichszahlen |
-| 10 | A-008, A-018, A-020, A-021, A-022 | Aufnahmeanzeige, Startseite, Logo und Symbole, Modelle-Seite | 8 | offen | Tests, Sichtprüfung |
+| 10 | A-008, A-018, A-020, A-021, A-022 | Aufnahmeanzeige, Startseite, Logo/App-Icon, Modelle-Seite | 8 | umgesetzt | isolierte Tests grün; native Abnahme/Build offen, Menüleiste zurückgestellt |
 | 11 | A-019 | Live-Transkript während der Aufnahme (mit A-014) | 10 | offen | Probe mit Meeting |
 
 ## Nächster konkreter Schritt

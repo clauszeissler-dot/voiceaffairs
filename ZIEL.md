@@ -22,7 +22,8 @@
 - Erlaubte Datenänderungen und Außenwirkungen: nur lokale App-Dateien und Einstellungen.
 - Leitplanken: GPL-3.0 bleibt, Hinweis auf das Original (Liam, LiLoLama/shout) bleibt sichtbar. Upstream-Änderungen sollen weiter übernehmbar sein, deshalb erfolgt das Umbranding per wiederholbarem Skript.
 - Nicht gebaut: iPad und Android (zurückgestellt, Claus 26.11.2026 „Fokus auf Produktivität am Rechner“). Eigener Update-Kanal (erst bei Bedarf).
-- Offene entscheidende Angaben: App-Symbol, braucht freigegebenes Logo von Claus.
+- Logo seit 26.11.2026 freigegeben (A-021/E-021); Menüleisten-Symbol weiterhin zur Entscheidung offen.
+- Aktueller Auftrag A-018/A-020/A-021/A-022: nur dieser Arbeitsbaum und Nachweise unter /tmp; keine Installation, App-Starts/-Stopps, xcodebuild, Commits/Pushes oder globalen Logeinträge. Reviewer übernimmt Build, vollständige Suite und native Abnahme.
 
 ## Zieländerungen
 

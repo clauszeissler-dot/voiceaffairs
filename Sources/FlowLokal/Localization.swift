@@ -76,6 +76,15 @@ final class Loc: ObservableObject {
     }
 
     private static let english: [String: String] = [
+        "Start": "Home",
+        "VoiceAffAIrs": "VoiceAffAIrs",
+        "Aufnahme läuft": "Recording in progress",
+        "Aufnahme pausiert": "Recording paused",
+        "Meeting öffnen": "Open meeting",
+        "Wörter pro Minute": "Words per minute",
+        "Serie (Tage)": "Streak (days)",
+        "Letzte Diktate": "Recent dictations",
+        "Alle Modelle anzeigen": "Show all models",
         "Notetaker starten": "Start notetaker",
         "Notetaker stoppen": "Stop notetaker",
         "Notetaker": "Notetaker",

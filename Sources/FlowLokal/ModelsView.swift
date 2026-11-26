@@ -15,6 +15,7 @@ struct ModelsView: View {
     let onEngineChanged: (EnginePurpose) async -> Void
 
     /// „local" oder „remote", je Verarbeitungsschritt.
+    @AppStorage("showAllModels") private var showAllModels = false
     @AppStorage("asrEngine") private var asrEngine = "local"
     @AppStorage("formatEngine") private var formatEngine = "local"
     @ObservedObject private var loc = Loc.shared
@@ -49,6 +50,50 @@ struct ModelsView: View {
     private var asrRemote: Bool { asrEngine == "remote" || !Hardware.lokaleModelle }
     private var formatRemote: Bool { formatEngine == "remote" || !Hardware.lokaleModelle }
 
+    private var visibleASR: [ModelCatalog.Option] {
+        ModelVisibility.filter(ModelCatalog.asr, showAll: showAllModels, selected: asrID,
+                               recommended: recASR.id, downloaded: downloadedASR, id: { $0.id })
+    }
+
+    private var downloadedASR: Set<String> {
+        // Same default as WhisperKit's HubApi; MLX uses a different cache.
+        let base = pfade.gewaehlterBasisordner ?? FileManager.default
+            .urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("huggingface")
+        let repo = base.appendingPathComponent("models/argmaxinc/whisperkit-coreml")
+        let folders = (try? FileManager.default.contentsOfDirectory(at: repo, includingPropertiesForKeys: nil)) ?? []
+        return Set(ModelCatalog.asr.filter { option in
+            folders.contains { folder in
+                guard folder.lastPathComponent == option.id || folder.lastPathComponent.hasSuffix("_" + option.id) else { return false }
+                return ["AudioEncoder", "MelSpectrogram", "TextDecoder"].allSatisfy { component in
+                    ["mlmodelc", "mlpackage"].contains { ext in
+                        FileManager.default.fileExists(atPath: folder.appendingPathComponent(component + "." + ext).path)
+                    }
+                }
+            }
+        }.map(\.id))
+    }
+
+    private func downloadedText(_ ids: [String]) -> Set<String> {
+        Set(ids.filter { id in
+            switch zustand(fuer: id) {
+            case .eigen, .fremd: return true
+            case .nichtVorhanden, .nichtAuffindbar: return false
+            }
+        })
+    }
+
+    private var visibleFormatting: [ModelCatalog.Option] {
+        ModelVisibility.filter(ModelCatalog.formatting, showAll: showAllModels, selected: formatID,
+                               recommended: recFormat.id,
+                               downloaded: downloadedText(ModelCatalog.formatting.map(\.id)), id: { $0.id })
+    }
+
+    private var visibleRemote: [RemoteModel] {
+        ModelVisibility.filter(remote, showAll: showAllModels, selected: formatID,
+                               recommended: remoteRecommended?.id,
+                               downloaded: downloadedText(remote.map(\.id)), id: { $0.id })
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
@@ -65,6 +110,8 @@ struct ModelsView: View {
                 }
 
                 hardwarePanel
+                Toggle(Loc.t("Alle Modelle anzeigen"), isOn: $showAllModels)
+                    .tint(Color.shoutLive)
 
                 ConsolePanel(title: Loc.t("Transkription (Sprache → Text)")) {
                     VStack(spacing: 0) {
@@ -75,8 +122,7 @@ struct ModelsView: View {
                         if asrRemote {
                             ProviderPanel(purpose: .audio) { await onEngineChanged(.audio) }
                         } else {
-                            ForEach(ModelCatalog.asr.indices, id: \.self) { i in
-                                let o = ModelCatalog.asr[i]
+                            ForEach(Array(visibleASR.enumerated()), id: \.element.id) { i, o in
                                 // Ohne Herkunft: Die Whisper-Modelle legt WhisperKit in
                                 // einem eigenen Format ab (`<basis>/models/org/repo/`),
                                 // das `ModelStore` nicht auflöst — ein Abzeichen wäre
@@ -84,7 +130,7 @@ struct ModelsView: View {
                                 modelRow(o, selected: asrID == o.id, recommended: recASR.id == o.id,
                                          loading: loadingASR == o.id, zustand: .nichtVorhanden,
                                          progress: loadingASR == o.id ? model.asrProgress : nil) { selectASR(o.id) }
-                                if i < ModelCatalog.asr.count - 1 { ConsoleDivider() }
+                                if i < visibleASR.count - 1 { ConsoleDivider() }
                             }
                         }
                     }
@@ -99,12 +145,11 @@ struct ModelsView: View {
                         if formatRemote {
                             ProviderPanel(purpose: .text) { await onEngineChanged(.text) }
                         } else {
-                            ForEach(ModelCatalog.formatting.indices, id: \.self) { i in
-                                let o = ModelCatalog.formatting[i]
+                            ForEach(Array(visibleFormatting.enumerated()), id: \.element.id) { i, o in
                                 modelRow(o, selected: formatID == o.id, recommended: recFormat.id == o.id,
                                          loading: loadingFormat == o.id, zustand: zustand(fuer: o.id),
                                          progress: loadingFormat == o.id ? model.formatProgress : nil) { selectFormat(o.id) }
-                                if i < ModelCatalog.formatting.count - 1 { ConsoleDivider() }
+                                if i < visibleFormatting.count - 1 { ConsoleDivider() }
                             }
                         }
                     }
@@ -170,10 +215,13 @@ struct ModelsView: View {
     /// an der eines Wörterbuchs hängen und bei jedem Aufbau anders sein.
     private var gefundeneModelle: [(kennung: String, pfad: URL)] {
         let imKatalog = Set(ModelCatalog.formatting.map(\.id))
-        return pfade.funde
+        let funde = pfade.funde
             .filter { !imKatalog.contains($0.key) }
             .map { (kennung: $0.key, pfad: $0.value) }
             .sorted { $0.kennung < $1.kennung }
+        return ModelVisibility.filter(funde, showAll: showAllModels, selected: formatID,
+                                      recommended: nil, downloaded: downloadedText(funde.map(\.kennung)),
+                                      id: { $0.kennung })
     }
 
     /// Die Funde als auswählbare Zeilen — nur für die Aufbereitung.
@@ -266,12 +314,12 @@ struct ModelsView: View {
                 } else if remote.isEmpty {
                     infoLine(Loc.t("Keine Modelle gefunden."))
                 } else {
-                    ForEach(Array(remote.enumerated()), id: \.element.id) { i, m in
+                    ForEach(Array(visibleRemote.enumerated()), id: \.element.id) { i, m in
                         remoteRow(m, selected: formatID == m.id,
                                   recommended: remoteRecommended?.id == m.id,
                                   loading: loadingFormat == m.id, zustand: zustand(fuer: m.id),
                                   progress: loadingFormat == m.id ? model.formatProgress : nil) { selectFormat(m.id) }
-                        if i < remote.count - 1 { ConsoleDivider() }
+                        if i < visibleRemote.count - 1 { ConsoleDivider() }
                     }
                 }
             }

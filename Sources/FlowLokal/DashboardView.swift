@@ -3,8 +3,8 @@ import SwiftUI
 /// Hält die ausgewählte Dashboard-Seite (von Menüpunkten steuerbar).
 @MainActor
 final class DashboardModel: ObservableObject {
-    enum Tab: Hashable { case aufnahme, meeting, dateien, notizen, woerterbuch, verlauf, statistik, modelle, sync, unterstuetzen, neuigkeiten }
-    @Published var tab: Tab = .aufnahme
+    enum Tab: Hashable { case start, aufnahme, meeting, dateien, notizen, woerterbuch, verlauf, statistik, modelle, sync, unterstuetzen, neuigkeiten }
+    @Published var tab: Tab = .start
 
     // Modell-Zustand zentral (überlebt Tab-Wechsel, damit Spinner/Auswahl
     // konsistent bleiben und Modellwechsel sich nicht überlappen können).
@@ -100,12 +100,7 @@ struct DashboardView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Button { model.showAbout.toggle() } label: {
                     HStack(spacing: 8) {
-                        BrandWordmark(size: 23)
-                        Text("Open Source")
-                            .font(.system(size: 10, weight: .semibold))
-                            .padding(.horizontal, 7).padding(.vertical, 2)
-                            .background(Capsule().fill(Color.shoutLive.opacity(0.20)))
-                            .foregroundStyle(Color.shoutLive)
+                        BrandIdentity(size: 23)
                     }
                     .contentShape(Rectangle())
                 }
@@ -126,28 +121,44 @@ struct DashboardView: View {
             }
             .padding(.horizontal, 18).padding(.top, 42).padding(.bottom, 20)
 
-            navRow(.aufnahme, Loc.t("Aufnahme & Text"), "mic.fill")
-            navRow(.meeting, Loc.t("Meeting"), "record.circle")
-            navRow(.dateien, Loc.t("Dateien"), "doc.text.below.ecg")
-            navRow(.notizen, Loc.t("Notizen"), "note.text")
-            navRow(.woerterbuch, Loc.t("Wörterbuch"), "text.book.closed.fill")
-            navRow(.verlauf, Loc.t("Verlauf"), "clock.arrow.circlepath")
-            navRow(.statistik, Loc.t("Statistiken"), "chart.bar.xaxis")
-            navRow(.modelle, Loc.t("Modelle"), "cpu")
-            navRow(.sync, Loc.t("Sync & Geräte"), "arrow.triangle.2.circlepath")
-            navRow(.unterstuetzen, Loc.t("Unterstützen"), "heart.fill")
-            navRow(.neuigkeiten, Loc.t("Neuigkeiten"), "sparkles")
+            ScrollView {
+                VStack(spacing: 0) {
+                    navRow(.start, Loc.t("Start"), "StartPageIcon", asset: true)
+                    navRow(.aufnahme, Loc.t("Aufnahme & Text"), "mic.fill")
+                    navRow(.meeting, Loc.t("Meeting"), "record.circle")
+                    navRow(.dateien, Loc.t("Dateien"), "doc.text.below.ecg")
+                    navRow(.notizen, Loc.t("Notizen"), "note.text")
+                    navRow(.woerterbuch, Loc.t("Wörterbuch"), "text.book.closed.fill")
+                    navRow(.verlauf, Loc.t("Verlauf"), "clock.arrow.circlepath")
+                    navRow(.statistik, Loc.t("Statistiken"), "chart.bar.xaxis")
+                    navRow(.modelle, Loc.t("Modelle"), "cpu")
+                    navRow(.sync, Loc.t("Sync & Geräte"), "arrow.triangle.2.circlepath")
+                    navRow(.unterstuetzen, Loc.t("Unterstützen"), "heart.fill")
+                    navRow(.neuigkeiten, Loc.t("Neuigkeiten"), "sparkles")
 
-            Spacer()
+                }
+            }
+
+            if meetingRecorder.isRecording {
+                MeetingRecordingTile(recorder: meetingRecorder) { model.tab = .meeting }
+                    .padding(10)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func navRow(_ tab: DashboardModel.Tab, _ title: String, _ icon: String, soon: Bool = false) -> some View {
+    private func navRow(_ tab: DashboardModel.Tab, _ title: String, _ icon: String, soon: Bool = false, asset: Bool = false) -> some View {
         let active = model.tab == tab
         return Button { model.tab = tab } label: {
             HStack(spacing: 10) {
-                Image(systemName: icon).font(.system(size: 13)).frame(width: 20)
+                Group {
+                    if asset {
+                        Image(icon).renderingMode(.template).resizable().scaledToFit()
+                            .frame(width: 16, height: 16).accessibilityHidden(true)
+                    } else {
+                        Image(systemName: icon).font(.system(size: 13))
+                    }
+                }.frame(width: 20)
                 Text(title).font(.system(size: 13, weight: active ? .semibold : .regular))
                 Spacer(minLength: 4)
                 if soon {
@@ -171,6 +182,8 @@ struct DashboardView: View {
 
     @ViewBuilder private var detail: some View {
         switch model.tab {
+        case .start:
+            StartView(stats: stats, history: history)
         case .aufnahme:
             SettingsView(settings: settings, onRecordHotkey: onRecordHotkey,
                          onPersistentPillChanged: onPersistentPillChanged,

@@ -90,4 +90,42 @@ Regeln wie in der Vorlage: E-NNN gehört zu A-NNN, Änderungen als datierter Nac
 - Lösung: Rate aus der nominalen Rate des Aggregats, Überwachung per Property-Listener, Rate je Sample-Paket an `TapResampler`, der bei Wechsel den Converter neu baut.
 - Verworfen: Stream-Format; feste 48 kHz; Reparatur alter Dateien (Höhen über ca. 2,7 kHz verloren).
 - Entscheidung: Claus 26.11.2026 („absolut dringend“), Umsetzung Claude. Live seit: noch nicht installiert. Beleg: SystemAudioRateTests rot→grün, volle Suite grün, Gerätetest 20,00 s bei 20,02 s Uhrzeit (16 kHz). Offen: Wechsel mitten in der Aufnahme, 48-kHz-Zustand, Probe durch Claus.
+- Nachtrag 26.11.2026 15:12: Mit `kAudioAggregateDeviceTapAutoStartKey = true` liefert das Aggregat ohne Wiedergabe keine Daten (Gerätetest 0,00 s von 20 s, Messprogramm 0 Aufrufe); mit false 20,02 s von 20,01 s in Stille. Bei 44,1 kHz mit Ton 19,97/20,01 s.
 
+
+## E-018 (A-018) Aufnahme in Pille und Sidebar sichtbar
+- Problem: Eine laufende Meetingaufnahme ist beim Seitenwechsel bzw. in der Pille nicht ausreichend erkennbar.
+- Lösung: `MeetingWaveformView` mit einer gemeinsamen puren Höhenfunktion (`RecordingWaveform.height`), orange vertikale Balken, ruhige Bewegung bei Stille, zeitlich stehende Balken bei Pause/Bewegung reduzieren. Sidebar-Kachel zeigt Dauer und öffnet Meeting auf jeder Dashboard-Seite; Navigation scrollt bei knapper Höhe. Pille öffnet weiterhin die drei Aktionen. CombineLatest reicht Aufnahme/Pegel/Pause desselben MeetingRecorder durch; eine Meetingaufnahme hält die Pille auch ohne Dauerpillen-Einstellung sichtbar.
+- Verworfen: zweiter Recorder, zweite Pegelberechnung, eigener Aufnahmetimer; Änderungen am Audioweg.
+- Entscheidung: Claus, 26.11.2026, konkreter Umsetzungsauftrag; Umsetzung Codex.
+- Live seit: nicht installiert, ausschließlich Arbeitsbaum.
+- Beleg: `/tmp/voiceaffairs-ui-tests/red.log` (4 Tests, 6 erwartete fachliche Fehler gegen Minimalbaseline), `final-logic.log` (nach Dauer-Test 5/0); `wave-typecheck.log`; Syntaxprüfung. Native Abnahme offen.
+- Offen: Reviewer prüft Pille/Menu, Pause, Stille, Reduce Motion und Sidebar auf allen Seiten an der laufenden App nach eigenem Build.
+
+## E-020 (A-020) Startseite
+- Problem: Statistik und letzte kopierbare Diktate sind erst nach Navigation erreichbar.
+- Lösung: erster und voreingestellter Tab „Start“; Wörter gesamt, durchschnittliche Wörter pro Minute und aktuelle Tagesserie direkt aus StatsStore (keine neue Statistikrechnung). Letzte 20 Diktate aus DictationHistory, absteigend nach Zeitpunkt, gruppiert Heute/Gestern/Datum, mit Uhrzeit und ungekürztem Text über die Inhaltsbreite. Kopierknopf je Eintrag bestätigt für 1,5 Sekunden; ältere Bestätigung wird bei erneutem Klick abgebrochen. Leerzustand, deutsche Loc.t-Texte und englische Einträge; bestehende Verlauf-/Statistikseiten bleiben.
+- Verworfen: paralleler History-/Statistikstore, Kürzen langer Diktate, automatische Zwischenablageänderung.
+- Entscheidung: Claus, 26.11.2026, konkreter Umsetzungsauftrag; Umsetzung Codex.
+- Live seit: nicht installiert, ausschließlich Arbeitsbaum.
+- Beleg: pure Gruppierung und Dauerformatter isoliert rot→grün, 5/0 XCTest; StartView-Syntaxprüfung. Exakter View-Typecheck wegen SwiftUI.State-Makroprozess sandboxblockiert; zusätzliche Diagnosekopie mit explizitem State-Speicher typgeprüft (kein Ersatz für Originalbuild).
+- Offen: Reviewer prüft Fensterbreiten, volle Texte, Kopieren/Bestätigung und Startnavigation nativ; vollständige Suite/Build.
+
+## E-021 (A-021 / A-008) Freigegebenes Logo und App-Symbol
+- Problem: Die Wortmarke bricht in der Sidebar um; App-Symbol stammt vom Original.
+- Lösung: Quelle ist das freigegebene Original `/Users/kiaffairs/Movies/kiaffairs_Designkit/assets/Logos/ki-affairs-logo-verlauf.png`, 483×502 px, README daneben gelesen. Byteidentisch als `BrandLogo` eingebunden. Dashboard, About und Onboarding verwenden das Logo aspect-fit, 64 pt breit, ohne Neufärbung/Beschnitt/Verzerrung/Schatten; Produktname einzeilig mit lineLimit/fixedSize. Im Onboarding/About horizontale Anordnung zur Begrenzung der Höhe.
+- App-Symbol: `tools/make_brand_icon.py` (Pillow) erzeugt aus dem lokalen Original einen 1024px-Master: dunkle #1A1A1A-Platte 824×824 px, Radius 184 px, transparenter Rand 100 px, Logo zentriert in nativen 483×502 px ohne Hochskalierung. Alle sieben vorhandenen PNG-Größen aus Contents.json generiert; Quellbild bleibt unverändert. Reproduktion: `python3 tools/make_brand_icon.py`.
+- Verworfen: synthetische Wortmarke, Logo-Retusche, Hochskalieren, Änderung des Menüleisten-Symbols.
+- Entscheidung: Logo-Freigabe Claus 26.11.2026 und konkreter Auftrag dieser Sitzung; Menüleisten-Symbol bleibt ausdrücklich bis Nutzerentscheidung unverändert. Umsetzung Codex.
+- Live seit: nicht installiert, ausschließlich Arbeitsbaum.
+- Beleg: `tools/test_brand_icon.py` rot (fehlende Platte)→grün; Quellhash und Bildgeometrie geprüft; Master mit lokalem Bildwerkzeug angesehen. Keine App gestartet.
+- Offen: native Icon-/Layoutabnahme durch Reviewer; Menüleisten-Symbol gesondert entscheiden.
+
+## E-022 (A-022) Überschaubare Modellauswahl
+- Problem: Der vollständige Katalog überlädt die Modelle-Seite.
+- Lösung: pure `ModelVisibility.filter` behält ausgewählte, lokal vorhandene und für RAM empfohlene Modelle in Katalogreihenfolge. Gilt für ASR, Textkatalog und live entdeckte Textmodelle; gescannte lokale Modelle bleiben sichtbar, soweit vorhanden oder ausgewählt (veraltete Funde nur mit Alle-Schalter). Textmodell-Status kommt aus ModelStore; ASR wird am bestehenden WhisperKit-Cachepfad (ausdrücklich gewählter Basisordner bzw. Documents/huggingface) anhand vorhandener CoreML-Komponenten erkannt. „Alle Modelle anzeigen“ ist standardmäßig aus und über AppStorage/showAllModels gespeichert.
+- Verworfen: Modelle löschen, Auswahl ändern, neuen Modell-Ladeweg bauen, MLX-Cache fälschlich als WhisperKit-Standard verwenden.
+- Entscheidung: Claus, 26.11.2026, konkreter Umsetzungsauftrag; Umsetzung Codex.
+- Live seit: nicht installiert, ausschließlich Arbeitsbaum.
+- Beleg: Filtertest rot (unpassende Modelle sichtbar)→grün, gesamter isolierter Swift-Lauf 5/0; Syntaxprüfung. Exakter ModelsView-Typecheck durch SwiftUI.State-Makroprozess sandboxblockiert.
+- Offen: Reviewer-Build/volle Suite und native Prüfung von Auswahl, Cacheerkennung, Filterumschaltung und Persistenz nach erneutem Öffnen.

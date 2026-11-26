@@ -348,6 +348,7 @@ targets:
     platform: macOS
     sources:
       - path: Tests/ShoutTests
+      - path: Sources/FlowLokal/DashboardPresentation.swift
       - path: Sources/FlowLokal/DoubleTapDetector.swift
       - path: Sources/FlowLokal/TranscriptPlausibility.swift
       - path: Sources/FlowLokal/FormattingGuard.swift

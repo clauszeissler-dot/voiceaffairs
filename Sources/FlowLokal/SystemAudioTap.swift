@@ -141,7 +141,9 @@ final class SystemAudioTap {
             // Privat: Das Gerät taucht in keiner Geräteliste des Systems auf.
             kAudioAggregateDeviceIsPrivateKey: true,
             kAudioAggregateDeviceIsStackedKey: false,
-            kAudioAggregateDeviceTapAutoStartKey: true,
+            // A-016: Mit Autostart wartet das Aggregat auf den ersten Ton und liefert in
+            // der Stille nichts — Pausen fehlten dann in der Länge des Mitschnitts.
+            kAudioAggregateDeviceTapAutoStartKey: false,
             kAudioAggregateDeviceMainSubDeviceKey: outputUID,
             kAudioAggregateDeviceSubDeviceListKey: subDevices,
             kAudioAggregateDeviceTapListKey: [[kAudioSubTapUIDKey: tapUID,

@@ -379,9 +379,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
                 notetakerShortcutAvailable = true
             }
         } catch { notetakerShortcutAvailable = false }
-        pillMeetingObserver = meetingRecorder.$isRecording.sink { [weak self] running in
-            self?.recIndicator.setMeetingRecording(running)
-        }
+        pillMeetingObserver = meetingRecorder.$isRecording
+            .combineLatest(meetingRecorder.$level, meetingRecorder.$isPaused)
+            .sink { [weak self] running, level, paused in
+                self?.recIndicator.setMeetingRecording(running, level: level, paused: paused)
+            }
         recIndicator.setPersistent(PillPreferences.isEnabled(in: .standard))
 
         // Zuletzt aktive Fremd-App verfolgen (Ziel fürs Einfügen aus dem Verlauf).

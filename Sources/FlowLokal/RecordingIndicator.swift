@@ -24,6 +24,8 @@ final class RecordingIndicator {
     final class PillModel: ObservableObject {
         @Published var menuOpen = false
         @Published var meetingRecording = false
+        @Published var meetingPaused = false
+        @Published var meetingLevel: Float = 0
         var onMenu: () -> Void = {}
         var onAction: (PillAction) -> Void = { _ in }
         var shortcut: (PillAction) -> String = { _ in "" }
@@ -97,7 +99,14 @@ final class RecordingIndicator {
         }
     }
 
-    func setMeetingRecording(_ running: Bool) { model.meetingRecording = running }
+    func setMeetingRecording(_ running: Bool, level: Float, paused: Bool) {
+        let changed = model.meetingRecording != running
+        model.meetingRecording = running
+        model.meetingLevel = level
+        model.meetingPaused = paused
+        if changed && running && panel == nil { showIdle() }
+        if changed && !running && !persistent && model.mode == .idle { hide() }
+    }
 
     private func closeMenu() {
         model.menuOpen = false
@@ -149,14 +158,14 @@ final class RecordingIndicator {
     }
 
     /// Nach Abschluss/Abbruch: idle-Pille zeigen (wenn dauerhaft) oder ausblenden.
-    func finish() { persistent ? showIdle() : hide() }
+    func finish() { (persistent || model.meetingRecording) ? showIdle() : hide() }
 
     /// Schaltet den Dauer-Modus um.
     func setPersistent(_ on: Bool) {
         persistent = on
         if on {
             if panel == nil { showIdle() }          // aus dem Nichts einblenden
-        } else if model.mode == .idle {
+        } else if model.mode == .idle && !model.meetingRecording {
             hide()                                    // nur die reine Idle-Pille ausblenden
         }
     }
@@ -652,12 +661,17 @@ private struct RecordingPill: View {
     /// Ruhezustand: derselbe Körper, nur mit Mikrofon — und klickbar wie bisher.
     private var micButton: some View {
         Button(action: model.onMenu) {
-            Image(model.meetingRecording ? "PillNotetaker" : "PillDictation").renderingMode(.template)
-                .resizable().scaledToFit().frame(width: 16, height: 16)
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(model.meetingRecording ? Color.shoutLive : Color.brandTealText)
-                .frame(width: 40, height: 26)
-                .contentShape(Capsule())
+            Group {
+                if model.meetingRecording {
+                    MeetingWaveformView(level: model.meetingLevel, paused: model.meetingPaused)
+                } else {
+                    Image("PillDictation").renderingMode(.template)
+                        .resizable().scaledToFit().frame(width: 16, height: 16)
+                        .foregroundStyle(Color.brandTealText)
+                }
+            }
+            .frame(width: 40, height: 26)
+            .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .help(Loc.t("Aktionen öffnen"))

@@ -4,6 +4,9 @@ import SwiftUI
 /// „live"/Aktiv-Akzent, Teal für Marke und ruhige Hervorhebung.
 /// Namen `shout…` bleiben, damit Upstream-Code ohne Umbau weiterläuft.
 extension Color {
+    static let brandText = Color(white: 0.94)
+    static let brandSecondaryText = Color(white: 0.64)
+
     /// „live"-Signalfarbe: KI-AffAIrs-Orange #F47700 — Aufnahme, aktive Schalter, Lern-Akzent.
     static let shoutLive = Color(red: 0.957, green: 0.467, blue: 0.0)
     /// Teal #00939D für Flächen und Linien.
@@ -34,5 +37,24 @@ struct BrandWordmark: View {
         .font(.system(size: size, weight: .bold))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("VoiceAffAIrs")
+    }
+}
+
+/// Approved logo, unchanged; the product name always occupies a single line.
+struct BrandIdentity: View {
+    var size: CGFloat = 20
+    var horizontal = false
+    var body: some View {
+        let layout = horizontal ? AnyLayout(HStackLayout(spacing: 12)) : AnyLayout(VStackLayout(spacing: 8))
+        layout {
+            Image("BrandLogo").resizable().scaledToFit()
+                .frame(width: 64, height: 67)
+                .accessibilityHidden(true)
+            Text(Loc.t("VoiceAffAIrs"))
+                .font(.system(size: size, weight: .bold))
+                .foregroundStyle(Color.brandTealText)
+                .lineLimit(1).minimumScaleFactor(0.75)
+                .fixedSize(horizontal: true, vertical: false)
+        }
     }
 }

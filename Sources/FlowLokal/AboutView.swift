@@ -66,12 +66,8 @@ struct AboutView: View {
 
     private var header: some View {
         HStack(alignment: .top, spacing: 13) {
-            if let icon = NSApp.applicationIconImage {
-                Image(nsImage: icon)
-                    .resizable().frame(width: 52, height: 52)
-            }
             VStack(alignment: .leading, spacing: 3) {
-                BrandWordmark(size: 20)
+                BrandIdentity(size: 20, horizontal: true)
                 Text(Loc.t("Lokale Diktier-App für macOS"))
                     .font(.system(size: 11)).foregroundStyle(Color(white: 0.55))
                 Button {

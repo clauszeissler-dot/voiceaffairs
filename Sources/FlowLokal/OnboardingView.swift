@@ -45,7 +45,7 @@ struct OnboardingView: View {
 
     private var header: some View {
         HStack(spacing: 10) {
-            BrandWordmark(size: 20)
+            BrandIdentity(size: 20, horizontal: true)
             Spacer()
             HStack(spacing: 6) {
                 ForEach(0..<stepCount, id: \.self) { i in
