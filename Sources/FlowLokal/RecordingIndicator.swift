@@ -7,8 +7,8 @@ extension Notification.Name {
     static let shoutPillMoved = Notification.Name("shout.pillMoved")
 }
 
-/// Schwebende Pille unten am Bildschirm. Vier Modi:
-///  - `.idle`      — nur sichtbar, wenn „Pille immer anzeigen" aktiv ist; klickbar zum Starten.
+/// Schwebende Pille am Bildschirmrand. Vier Modi:
+///  - `.idle`      — nur sichtbar, wenn „Pille immer anzeigen" aktiv ist; klickbar für die drei Aktionen.
 ///  - `.armed`     — nur im Doppeltipp-Modus: der erste Tipp ist da, ein pulsierender
 ///                   Punkt wartet auf den zweiten. Nimmt keine Klicks an.
 ///  - `.recording` — pegel-reaktive Wellenform, flankiert von X (abbrechen) und ✓ (absenden).
@@ -22,6 +22,11 @@ final class RecordingIndicator {
     enum Mode: Equatable { case idle, armed, recording, processing }
 
     final class PillModel: ObservableObject {
+        @Published var menuOpen = false
+        @Published var meetingRecording = false
+        var onMenu: () -> Void = {}
+        var onAction: (PillAction) -> Void = { _ in }
+        var shortcut: (PillAction) -> String = { _ in "" }
         @Published var level: Float = 0
         @Published var mode: Mode = .idle
         /// Senkrecht statt waagerecht — hängt davon ab, wo die Pille steht.
@@ -78,6 +83,27 @@ final class RecordingIndicator {
         model.onSubmit = submit
     }
 
+    func setLauncher(action: @escaping (PillAction) -> Void,
+                     shortcut: @escaping (PillAction) -> String) {
+        model.onAction = { [weak self] selected in
+            self?.closeMenu()
+            action(selected)
+        }
+        model.shortcut = shortcut
+        model.onMenu = { [weak self] in
+            guard let self else { return }
+            self.model.menuOpen.toggle()
+            self.applyLayout(for: self.model.mode)
+        }
+    }
+
+    func setMeetingRecording(_ running: Bool) { model.meetingRecording = running }
+
+    private func closeMenu() {
+        model.menuOpen = false
+        applyLayout(for: model.mode)
+    }
+
     // MARK: - Modus-Steuerung
 
     /// Aufnahme läuft: Wellenform + X/✓.
@@ -95,6 +121,7 @@ final class RecordingIndicator {
     /// Zeigt einen Zustand — immer in Bewegung. Entsteht die Pille gerade erst,
     /// startet sie klein und poppt auf; stand sie schon da, formt sie sich um.
     private func present(_ mode: Mode) {
+        model.menuOpen = false
         model.motionReduced = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         guard panel == nil else { setMode(mode); return }
 
@@ -140,6 +167,7 @@ final class RecordingIndicator {
     }
 
     func hide() {
+        model.menuOpen = false
         guard let panel else { return }
         self.panel = nil
         fadingPanel = panel
@@ -178,6 +206,7 @@ final class RecordingIndicator {
     }
 
     private func size(for mode: Mode) -> NSSize {
+        if model.menuOpen { return NSSize(width: 310, height: 158) }
         let base = baseSize(for: mode)
         // Senkrecht ist dieselbe Pille, nur gekippt.
         return model.vertical ? NSSize(width: base.height, height: base.width) : base
@@ -235,11 +264,12 @@ final class RecordingIndicator {
     private static func alignment() -> Alignment {
         let d = UserDefaults.standard
         guard !d.bool(forKey: "pillCustom") else { return .center }
-        switch d.string(forKey: "pillAnchor") ?? "bottomCenter" {
+        switch PillPreferences.anchor(in: d) {
         case "bottomLeft":  return .bottomLeading
         case "bottomRight": return .bottomTrailing
         case "topLeft":     return .topLeading
         case "topRight":    return .topTrailing
+        case "rightCenter": return .trailing
         case "topCenter":   return .top
         default:            return .bottom
         }
@@ -275,14 +305,15 @@ final class RecordingIndicator {
         }
         let vf = NSScreen.main?.visibleFrame ?? .zero
         let m = Self.margin
-        let anchor = d.string(forKey: "pillAnchor") ?? "bottomCenter"
+        let anchor = PillPreferences.anchor(in: d)
         let x: CGFloat
         switch anchor {
         case "bottomLeft", "topLeft":   x = vf.minX + m
-        case "bottomRight", "topRight": x = vf.maxX - s.width - m
+        case "bottomRight", "topRight", "rightCenter": x = vf.maxX - s.width - m
         default:                         x = vf.midX - s.width / 2
         }
-        let y = anchor.hasPrefix("top") ? (vf.maxY - s.height - m) : (vf.minY + m)
+        let y = anchor == "rightCenter" ? vf.midY - s.height / 2
+            : anchor.hasPrefix("top") ? (vf.maxY - s.height - m) : (vf.minY + m)
         return NSPoint(x: x, y: y)
     }
 
@@ -326,7 +357,9 @@ final class RecordingIndicator {
         default: break
         }
         // Feste Anker sitzen alle oben oder unten.
-        guard UserDefaults.standard.bool(forKey: "pillCustom") else { return false }
+        guard UserDefaults.standard.bool(forKey: "pillCustom") else {
+            return PillPreferences.anchor(in: .standard) == "rightCenter"
+        }
         return PillPlacement.prefersVertical(at: customSpot().fraction)
     }
 
@@ -357,11 +390,12 @@ final class RecordingIndicator {
         fadingPanel = nil
         let s = size(for: model.mode)
 
-        let hosting = FirstMouseHostingView(rootView: RecordingPill(model: model))
+        let hosting = FirstMouseHostingView(rootView: PillLauncherView(model: model))
+        hosting.allowsDrag = { [weak self] in self?.model.menuOpen == false }
         hosting.frame = NSRect(origin: .zero, size: s)
         hosting.autoresizingMask = [.width, .height]
 
-        let panel = NSPanel(
+        let panel = PillPanel(
             contentRect: NSRect(origin: .zero, size: s),
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered, defer: false
@@ -392,13 +426,63 @@ final class RecordingIndicator {
 /// verschiebt (`performDrag`) — flüssiges Echtzeit-Tracking ohne key/aktives
 /// Fenster. Ein reiner Klick (ohne Ziehen) löst `mouseDragged` nicht aus und
 /// bleibt damit den SwiftUI-Buttons (Start/✕/✓) vorbehalten.
+private final class PillPanel: NSPanel {
+    override var canBecomeKey: Bool { false }
+    override var canBecomeMain: Bool { false }
+}
+
+private struct PillLauncherView: View {
+    @ObservedObject var model: RecordingIndicator.PillModel
+    @ObservedObject private var language = Loc.shared
+
+    var body: some View {
+        if model.menuOpen {
+            VStack(spacing: 4) {
+                Button("VoiceAffAIrs", action: model.onMenu)
+                    .font(.caption).foregroundStyle(Color.brandTealText)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                ForEach(PillAction.allCases, id: \.self) { action in
+                    Button { model.onAction(action) } label: {
+                        HStack(spacing: 10) {
+                            Image(asset(for: action)).renderingMode(.template)
+                                .resizable().scaledToFit().frame(width: 18, height: 18)
+                                .accessibilityHidden(true)
+                            Text(Loc.t(action.title(isMeetingRecording: model.meetingRecording)))
+                            Spacer()
+                            Text(model.shortcut(action)).font(.caption.monospaced())
+                        }
+                        .foregroundStyle(action == .notetaker && model.meetingRecording
+                                         ? Color.shoutLive : Color.brandTealText)
+                        .padding(8).background(Color.shoutInset, in: RoundedRectangle(cornerRadius: 7))
+                        .contentShape(Rectangle())
+                    }
+                    .accessibilityLabel(Loc.t(action.title(isMeetingRecording: model.meetingRecording)))
+                }
+            }
+            .buttonStyle(.plain).padding(10)
+            .background(Color.shoutPanel, in: RoundedRectangle(cornerRadius: 12))
+        } else {
+            RecordingPill(model: model)
+        }
+    }
+
+    private func asset(for action: PillAction) -> String {
+        switch action {
+        case .dictation: return "PillDictation"
+        case .notetaker: return "PillNotetaker"
+        case .scratchpad: return "PillScratchpad"
+        }
+    }
+}
+
 private final class FirstMouseHostingView<Content: View>: NSHostingView<Content> {
+    var allowsDrag: () -> Bool = { true }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
     override func mouseDragged(with event: NSEvent) {
         // Fixiert: Das Fenster bleibt liegen. Sonst verschiebt ein Klick daneben
         // die Pille ungewollt — wer sie einmal platziert hat, will das nicht.
-        guard !UserDefaults.standard.bool(forKey: "pillLocked"), let window else {
+        guard allowsDrag(), !UserDefaults.standard.bool(forKey: "pillLocked"), let window else {
             super.mouseDragged(with: event)
             return
         }
@@ -567,15 +651,17 @@ private struct RecordingPill: View {
 
     /// Ruhezustand: derselbe Körper, nur mit Mikrofon — und klickbar wie bisher.
     private var micButton: some View {
-        Button(action: model.onStart) {
-            Image(systemName: "mic.fill")
+        Button(action: model.onMenu) {
+            Image(model.meetingRecording ? "PillNotetaker" : "PillDictation").renderingMode(.template)
+                .resizable().scaledToFit().frame(width: 16, height: 16)
                 .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(Color.shoutLive)
+                .foregroundStyle(model.meetingRecording ? Color.shoutLive : Color.brandTealText)
                 .frame(width: 40, height: 26)
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .help(Loc.t("Aufnahme starten"))
+        .help(Loc.t("Aktionen öffnen"))
+        .accessibilityLabel(Loc.t(model.meetingRecording ? "Notetaker läuft – Aktionen öffnen" : "Aktionen öffnen"))
         .opacity(model.mode == .idle ? 1 : 0)
         .allowsHitTesting(model.mode == .idle)
         .animation(.easeOut(duration: 0.14), value: model.mode)

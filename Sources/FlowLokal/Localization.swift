@@ -76,6 +76,13 @@ final class Loc: ObservableObject {
     }
 
     private static let english: [String: String] = [
+        "Notetaker starten": "Start notetaker",
+        "Notetaker stoppen": "Stop notetaker",
+        "Notetaker": "Notetaker",
+        "Aktionen öffnen": "Open actions",
+        "Notetaker läuft – Aktionen öffnen": "Notetaker recording – open actions",
+        "Rechts Mitte": "Middle right",
+        "Zeigt die Pille am Bildschirmrand. Ein Klick öffnet Diktieren, Notetaker und Scratchpad.": "Shows the pill at the screen edge. Click to open dictation, notetaker and scratchpad.",
         // MARK: - Menüleiste und Zustände
 
         "VoiceAffAIrs beenden": "Quit VoiceAffAIrs",

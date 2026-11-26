@@ -174,6 +174,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     /// nicht der Ansicht, damit eine laufende Aufnahme das Schließen des
     /// Dashboard-Fensters übersteht.
     private let meetingRecorder = MeetingRecorder()
+    private let notetakerKey = GlobalHotkey()
+    private var notetakerShortcutAvailable = false
+    private var pillMeetingObserver: AnyCancellable?
 
     /// Merkt von selbst, dass ein Meeting läuft, und die Karte, die dann fragt.
     private let meetingDetector = MeetingDetector()
@@ -347,7 +350,39 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
             submit: { [weak self] in guard let self, self.state == .recording else { return }; self.stopAndProcess() }
         )
         // Dauer-Modus („Pille immer anzeigen") aus den Einstellungen übernehmen.
-        recIndicator.setPersistent(UserDefaults.standard.bool(forKey: "persistentPill"))
+        recIndicator.setLauncher(action: { [weak self] action in
+            guard let self else { return }
+            action.perform(
+                dictation: { guard self.state == .idle else { return }; self.startRecording() },
+                notetaker: { self.toggleNotetaker() },
+                scratchpad: { self.scratchpadPanel.show(focus: false) })
+        }, shortcut: { [weak self] action in
+            guard let self else { return "" }
+            switch action {
+            case .dictation: return self.settings.hotkeyDescription
+            case .notetaker: return self.notetakerShortcutAvailable ? "⌃⌥M" : Loc.t("Keine")
+            case .scratchpad:
+                return self.scratchpadSettings.isEnabled
+                    ? self.scratchpadSettings.combo(for: .scratchpad)?.display ?? Loc.t("Keine") : Loc.t("Keine")
+            }
+        })
+        notetakerKey.onPress = { [weak self] in self?.toggleNotetaker() }
+        do {
+            let combo = HotkeyCombo(keyCode: 46, flags: [.control, .option])
+            let dictationConflict = !settings.isModifierOnly && settings.keyCode == combo.keyCode
+                && settings.modifiers == combo.modifiers
+            let scratchpadConflict = ScratchpadSettings.Role.allCases.contains {
+                scratchpadSettings.isEnabled && scratchpadSettings.combo(for: $0) == combo
+            }
+            if !dictationConflict && !scratchpadConflict {
+                try notetakerKey.register(combo)
+                notetakerShortcutAvailable = true
+            }
+        } catch { notetakerShortcutAvailable = false }
+        pillMeetingObserver = meetingRecorder.$isRecording.sink { [weak self] running in
+            self?.recIndicator.setMeetingRecording(running)
+        }
+        recIndicator.setPersistent(PillPreferences.isEnabled(in: .standard))
 
         // Zuletzt aktive Fremd-App verfolgen (Ziel fürs Einfügen aus dem Verlauf).
         NSWorkspace.shared.notificationCenter.addObserver(
@@ -565,6 +600,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         handoffTarget.update(nil)
     }
 
+    /// Derselbe Recorder und dieselbe Warteschlange wie auf der Meeting-Seite.
+    private func toggleNotetaker() {
+        if meetingRecorder.isRecording {
+            finishMeetingRecording()
+            return
+        }
+        guard state != .recording && state != .working else { return }
+        do {
+            try meetingRecorder.start(source: MeetingSource(rawValue:
+                UserDefaults.standard.string(forKey: "meetingSource") ?? "") ?? .microphone)
+        } catch {
+            meetingPrompt.showDone(appName: Loc.t("Notetaker"), icon: nil,
+                                   message: error.localizedDescription,
+                                   onOpen: { [weak self] in self?.openDashboard(.meeting) })
+            return
+        }
+        showMeetingRecordingCard(appName: Loc.t("Meeting"), icon: nil)
+    }
+
     // MARK: - Meeting-Erkennung
 
     private func setupMeetingDetection() {
@@ -665,13 +719,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         autoMeeting = meeting
         // Wer hier einmal aufgenommen hat, kennt den Hinweis — er steht auf der Karte.
         UserDefaults.standard.set(true, forKey: "meetingLegalHintShown")
+        showMeetingRecordingCard(appName: meeting.name, icon: icon)
+    }
+
+    /// Startton und Karte mit Uhr, Pegel und Stopp. Für jeden Start außerhalb der
+    /// Meeting-Seite: Eine Aufnahme darf nie unbemerkt laufen, auch ohne Pille.
+    private func showMeetingRecordingCard(appName: String, icon: NSImage?) {
         sounds.play(.start)
-        meetingPrompt.showRecording(appName: meeting.name, icon: icon) { [weak self] in
+        meetingPrompt.showRecording(appName: appName, icon: icon) { [weak self] in
             self?.finishMeetingRecording()
         }
+        meetingTicker?.invalidate()
         let ticker = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
             Task { @MainActor in
-                guard let self, self.meetingRecorder.isRecording else { return }
+                guard let self, self.meetingTicker != nil else { return }
+                guard self.meetingRecorder.isRecording else {
+                    // Auf der Meeting-Seite gestoppt: Karte schließen.
+                    self.meetingTicker?.invalidate()
+                    self.meetingTicker = nil
+                    self.meetingPrompt.dismiss()
+                    return
+                }
                 self.meetingPrompt.update(
                     duration: self.meetingRecorder.duration,
                     level: self.meetingRecorder.level,
@@ -1763,6 +1831,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     /// Kombinationen, die für feste Funktionen bzw. das synthetische Einfügen
     /// belegt sind und daher nicht als Diktier-Hotkey aufgenommen werden dürfen.
     private func isReservedCombo(keyCode: UInt16, mods: NSEvent.ModifierFlags) -> Bool {
+        if keyCode == 46, mods.intersection([.command, .option, .control, .shift]) == [.control, .option] { return true }
         if mods == [.command, .option], keyCode == 8 { return true }    // ⌥⌘C
         if mods == [.command, .control], keyCode == 9 { return true }   // ⌃⌘V
         if mods == [.command], keyCode == 9 { return true }             // ⌘V (synthetisches Paste)

@@ -13,8 +13,8 @@ struct SettingsView: View {
     @AppStorage("transcriptionLanguage") private var language = "de"
     @AppStorage(Loc.storageKey) private var uiLanguage = "system"
     @AppStorage("soundCuesEnabled") private var soundCues = true
-    @AppStorage("persistentPill") private var persistentPill = false
-    @AppStorage("pillAnchor") private var pillAnchor = "bottomCenter"
+    @AppStorage("persistentPill") private var persistentPill = true
+    @AppStorage("pillAnchor") private var pillAnchor = "rightCenter"
     @AppStorage("pillCustom") private var pillCustom = false
     /// Fixiert: Die Pille lässt sich nicht mehr aus Versehen verschieben.
     @AppStorage("pillLocked") private var pillLocked = false
@@ -68,7 +68,7 @@ struct SettingsView: View {
                     }
                     ConsoleDivider()
                     FieldRow(title: Loc.t("Pille immer anzeigen"),
-                             help: Loc.t("Zeigt die Aufnahme-Pille dauerhaft am Bildschirmrand — per Klick starten, mit ✕/✓ abbrechen oder einfügen.")) {
+                             help: Loc.t("Zeigt die Pille am Bildschirmrand. Ein Klick öffnet Diktieren, Notetaker und Scratchpad.")) {
                         Toggle("", isOn: $persistentPill).labelsHidden().toggleStyle(.switch).tint(Color.shoutLive)
                     }
                     ConsoleDivider()
@@ -85,6 +85,7 @@ struct SettingsView: View {
                                 onPillPositionChanged()
                             }
                         )) {
+                            Text(Loc.t("Rechts Mitte")).tag("rightCenter")
                             Text(Loc.t("Unten Mitte")).tag("bottomCenter")
                             Text(Loc.t("Unten links")).tag("bottomLeft")
                             Text(Loc.t("Unten rechts")).tag("bottomRight")
