@@ -60,8 +60,7 @@ final class MeetingRecorder: ObservableObject {
     #if os(macOS)
     private var tap: Any?
     /// Wandelt die Mono-Samples des Taps ins Dateiformat.
-    private var tapConverter: AVAudioConverter?
-    private var tapFormat: AVAudioFormat?
+    private var tapResampler: TapResampler?
     #endif
 
     private static let sampleRate = 16_000.0
@@ -298,25 +297,16 @@ final class MeetingRecorder: ObservableObject {
                                   limitedTo processObject: UInt32?) throws {
         guard #available(macOS 14.2, *) else { throw MeetingRecorderError.systemAudioUnsupported }
         let capture = SystemAudioTap()
+        tapResampler = TapResampler(outputFormat: writeFormat)
         try capture.start(includeMicrophone: includeMicrophone,
                           microphoneUID: microphoneUID,
-                          onlyProcesses: processObject.map { [$0] } ?? []) { [weak self] samples, microphonePeak in
-            self?.handleTap(samples, microphonePeak: microphonePeak)
+                          onlyProcesses: processObject.map { [$0] } ?? []) { [weak self] samples, rate, microphonePeak in
+            self?.handleTap(samples, rate: rate, microphonePeak: microphonePeak)
         }
         listensToMicrophone = includeMicrophone
         microphoneName = capture.microphoneUID.flatMap { uid in
             AudioDevices.inputDevices().first { $0.uid == uid }?.name
         }
-        // Format erst NACH dem Start: Die Rate richtet sich nach dem Ausgabegerät.
-        guard let format = AVAudioFormat(commonFormat: .pcmFormatFloat32,
-                                         sampleRate: capture.sampleRate,
-                                         channels: 1, interleaved: false),
-              let converter = AVAudioConverter(from: format, to: writeFormat) else {
-            capture.stop()
-            throw MeetingRecorderError.converterFailed
-        }
-        tapFormat = format
-        tapConverter = converter
         tap = capture
     }
     #else
@@ -406,8 +396,7 @@ final class MeetingRecorder: ObservableObject {
         #if os(macOS)
         if #available(macOS 14.2, *) { (tap as? SystemAudioTap)?.stop() }
         tap = nil
-        tapConverter = nil
-        tapFormat = nil
+        tapResampler = nil
         #endif
         noSignal = false
         noMicrophone = false
@@ -459,38 +448,19 @@ final class MeetingRecorder: ObservableObject {
     #if os(macOS)
     /// Mono-Samples aus dem Systemton-Tap: in einen Puffer packen, umrechnen,
     /// schreiben. Läuft auf dem Audio-Thread des Aggregats.
-    private nonisolated func handleTap(_ samples: [Float], microphonePeak: Float?) {
+    private nonisolated func handleTap(_ samples: [Float], rate: Double, microphonePeak: Float?) {
         Task { @MainActor [weak self] in
             guard let self, self.isRecording else { return }
             if let microphonePeak, Self.isMicrophoneSignal(microphonePeak) {
                 self.sawMicrophoneSignal = true
                 self.noMicrophone = false
             }
-            guard let format = self.tapFormat, let converter = self.tapConverter,
-                  let source = AVAudioPCMBuffer(pcmFormat: format,
-                                                frameCapacity: AVAudioFrameCount(samples.count)),
-                  let channel = source.floatChannelData?[0] else { return }
-            samples.withUnsafeBufferPointer { channel.update(from: $0.baseAddress!, count: samples.count) }
-            source.frameLength = AVAudioFrameCount(samples.count)
+            guard let converted = self.tapResampler?.convert(samples, rate: rate) else { return }
 
-            let peak = Self.peak(of: source)
+            let peak = Self.peak(of: converted)
             self.level = self.isPaused ? 0 : peak
             if peak > 0.0001 { self.sawSignal = true; self.noSignal = false }
             guard !self.paused else { return }
-
-            let ratio = converter.outputFormat.sampleRate / format.sampleRate
-            let capacity = AVAudioFrameCount(Double(samples.count) * ratio) + 1_024
-            guard let converted = AVAudioPCMBuffer(pcmFormat: converter.outputFormat,
-                                                   frameCapacity: capacity) else { return }
-            var delivered = false
-            var error: NSError?
-            converter.convert(to: converted, error: &error) { _, status in
-                if delivered { status.pointee = .noDataNow; return nil }
-                delivered = true
-                status.pointee = .haveData
-                return source
-            }
-            guard error == nil, converted.frameLength > 0 else { return }
             self.write(converted)
         }
     }

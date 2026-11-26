@@ -20,3 +20,9 @@ Status: `beobachtet`, `kandidat`, `bestätigt/aktiv`, `ersetzt`.
 - Konsequenz: Standardeingabe schließen und kurz nach dem Start prüfen, dass das Log eine Sitzung zeigt, bevor „läuft“ gemeldet wird.
 - Prüfpunkt: nächster Codex-Auftrag.
 
+## L-004 – Abtastrate am echten Gerät messen
+- Datum / Quelle: 26.11.2026, A-016. Status: bestätigt.
+- Beobachtung: 945 grüne Tests, aber jeder Headset-Mitschnitt war defekt; kein Test verglich Dateidauer mit der Uhr am Gerät. Dem Nutzer war die Aufnahme als testbereit gemeldet worden, ohne Probeaufnahme.
+- Konsequenz: Änderungen am Aufnahmeweg mit SystemAudioDeviceTests (AUDIO_GERAET) belegen; „testbereit“ nur mit gemessener Probeaufnahme melden.
+- Prüfpunkt: nächste Änderung am Aufnahmeweg.
+

@@ -1,7 +1,48 @@
 #if os(macOS)
 import AVFoundation
 import CoreAudio
+import os
 import Foundation
+
+/// Rechnet die Tap-Samples ins Dateiformat um und baut den Converter neu, sobald
+/// sich die Eingangsrate ändert — sonst stimmt die Länge des Mitschnitts nicht.
+final class TapResampler {
+    let outputFormat: AVAudioFormat
+    private var inputFormat: AVAudioFormat?
+    private var converter: AVAudioConverter?
+
+    init(outputFormat: AVAudioFormat) { self.outputFormat = outputFormat }
+
+    func convert(_ samples: [Float], rate: Double) -> AVAudioPCMBuffer? {
+        guard rate > 0, !samples.isEmpty else { return nil }
+        if inputFormat?.sampleRate != rate {
+            guard let format = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: rate,
+                                             channels: 1, interleaved: false),
+                  let next = AVAudioConverter(from: format, to: outputFormat) else { return nil }
+            inputFormat = format
+            converter = next
+        }
+        guard let inputFormat, let converter,
+              let source = AVAudioPCMBuffer(pcmFormat: inputFormat,
+                                            frameCapacity: AVAudioFrameCount(samples.count)),
+              let channel = source.floatChannelData?[0] else { return nil }
+        samples.withUnsafeBufferPointer { channel.update(from: $0.baseAddress!, count: samples.count) }
+        source.frameLength = AVAudioFrameCount(samples.count)
+
+        let capacity = AVAudioFrameCount(Double(samples.count) * outputFormat.sampleRate / rate) + 1_024
+        guard let converted = AVAudioPCMBuffer(pcmFormat: outputFormat, frameCapacity: capacity) else { return nil }
+        var delivered = false
+        var error: NSError?
+        converter.convert(to: converted, error: &error) { _, status in
+            if delivered { status.pointee = .noDataNow; return nil }
+            delivered = true
+            status.pointee = .haveData
+            return source
+        }
+        guard error == nil, converted.frameLength > 0 else { return nil }
+        return converted
+    }
+}
 
 /// Greift den **Systemton** ab — den Ton, den andere Programme ausgeben (Zoom,
 /// Teams, Meet). Ab macOS 14.2 über einen Core-Audio-Process-Tap.
@@ -22,9 +63,9 @@ import Foundation
 @available(macOS 14.2, *)
 final class SystemAudioTap {
 
-    /// Mono-Samples in der Rate des Aggregats, dazu der Spitzenpegel des Mikrofons
-    /// allein (`nil` ohne Mikrofon). Wird auf dem Audio-Thread gerufen.
-    private var onSamples: (([Float], Float?) -> Void)?
+    /// Mono-Samples, die Rate, in der sie gerade kommen, und der Spitzenpegel des
+    /// Mikrofons allein (`nil` ohne Mikrofon). Wird auf dem Audio-Thread gerufen.
+    private var onSamples: (([Float], Double, Float?) -> Void)?
 
     /// UID des Mikrofons, das tatsächlich im Aggregat steckt — für den Hinweis,
     /// wenn von dort nichts kommt.
@@ -34,8 +75,12 @@ final class SystemAudioTap {
     private var aggregate = AudioObjectID(kAudioObjectUnknown)
     private var procID: AudioDeviceIOProcID?
 
-    /// Abtastrate des Aggregats — sie richtet sich nach dem Ausgabegerät.
-    private(set) var sampleRate: Double = 48_000
+    /// Abtastrate des Aggregats — sie richtet sich nach dem Ausgabegerät und kann
+    /// während der Aufnahme wechseln (Bluetooth-Headset: 48 kHz Musik, 16 kHz Gespräch).
+    var sampleRate: Double { rate.withLock { $0 } }
+    private let rate = OSAllocatedUnfairLock(initialState: 48_000.0)
+    private var rateListener: AudioObjectPropertyListenerBlock?
+    private static let rateQueue = DispatchQueue(label: "shout.meeting.rate")
     /// Sollen die Eingänge der Sub-Geräte (Mikrofon) mit aufgenommen werden?
     private var includeSubDevices = false
 
@@ -55,7 +100,7 @@ final class SystemAudioTap {
     func start(includeMicrophone: Bool,
                microphoneUID: String? = nil,
                onlyProcesses: [AudioObjectID] = [],
-               onSamples: @escaping ([Float], Float?) -> Void) throws {
+               onSamples: @escaping ([Float], Double, Float?) -> Void) throws {
         self.onSamples = onSamples
         self.includeSubDevices = includeMicrophone
 
@@ -112,17 +157,54 @@ final class SystemAudioTap {
         var size = UInt32(MemoryLayout<AudioStreamBasicDescription>.size)
         try Self.check(AudioObjectGetPropertyData(aggregate, &address, 0, nil, &size, &asbd),
                        "Format lesen")
-        sampleRate = asbd.mSampleRate > 0 ? asbd.mSampleRate : 48_000
+        // Nicht dem Stream-Format glauben: Es meldet die Rate des Taps (48 kHz),
+        // geliefert wird im Takt des Aggregats.
+        let streamRate = asbd.mSampleRate
+        refreshRate(streamRate: streamRate)
+        let listener: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
+            self?.refreshRate(streamRate: streamRate)
+        }
+        var rateAddress = Self.nominalRateAddress
+        try Self.check(AudioObjectAddPropertyListenerBlock(aggregate, &rateAddress, Self.rateQueue, listener),
+                       "Rate überwachen")
+        rateListener = listener
 
         try Self.check(AudioDeviceCreateIOProcIDWithBlock(&procID, aggregate, nil) {
             [weak self] _, input, _, _, _ in
             self?.handle(input)
         }, "IOProc anlegen")
         try Self.check(AudioDeviceStart(aggregate, procID), "Aufnahme starten")
+        refreshRate(streamRate: streamRate)
+    }
+
+    /// Die Rate, in der die Samples wirklich kommen: die nominale Rate des Aggregats.
+    nonisolated static func effectiveRate(nominal: Double, stream: Double) -> Double {
+        if nominal > 0 { return nominal }
+        return stream > 0 ? stream : 48_000
+    }
+
+    private static var nominalRateAddress: AudioObjectPropertyAddress {
+        AudioObjectPropertyAddress(mSelector: kAudioDevicePropertyNominalSampleRate,
+                                   mScope: kAudioObjectPropertyScopeGlobal,
+                                   mElement: kAudioObjectPropertyElementMain)
+    }
+
+    private func refreshRate(streamRate: Double) {
+        var address = Self.nominalRateAddress
+        var nominal = 0.0
+        var size = UInt32(MemoryLayout<Double>.size)
+        if AudioObjectGetPropertyData(aggregate, &address, 0, nil, &size, &nominal) != noErr { nominal = 0 }
+        let value = Self.effectiveRate(nominal: nominal, stream: streamRate)
+        rate.withLock { $0 = value }
     }
 
     func stop() {
         if aggregate != AudioObjectID(kAudioObjectUnknown) {
+            if let rateListener {
+                var address = Self.nominalRateAddress
+                AudioObjectRemovePropertyListenerBlock(aggregate, &address, Self.rateQueue, rateListener)
+            }
+            rateListener = nil
             AudioDeviceStop(aggregate, procID)
             if let procID { AudioDeviceDestroyIOProcID(aggregate, procID) }
             AudioHardwareDestroyAggregateDevice(aggregate)
@@ -143,7 +225,7 @@ final class SystemAudioTap {
         guard let callback = onSamples else { return }
         let result = Self.mix(list, includeSubDevices: includeSubDevices)
         guard !result.samples.isEmpty else { return }
-        callback(result.samples, result.microphonePeak)
+        callback(result.samples, sampleRate, result.microphonePeak)
     }
 
     /// Mischt die Puffer zu Mono und misst nebenbei das Mikrofon für sich.
