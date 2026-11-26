@@ -75,7 +75,7 @@ struct OnboardingView: View {
     }
 
     private var welcomeStep: some View {
-        stepBody(icon: "mic.fill", title: Loc.t("Willkommen bei shout."),
+        stepBody(icon: "mic.fill", title: Loc.t("Willkommen bei VoiceAffAIrs"),
                  text: Loc.t("Diktieren in jede App — komplett lokal auf deinem Mac. Keine Cloud, keine Konten. In vier kurzen Schritten ist alles startklar.")) {
             EmptyView()
         }
@@ -87,8 +87,8 @@ struct OnboardingView: View {
                         iconColor: granted ? .green : Color.shoutLive,
                         title: Loc.t("Mikrofon"),
                         text: granted
-                            ? Loc.t("Perfekt — shout. darf dein Mikrofon nutzen.")
-                            : Loc.t("shout. braucht Zugriff auf dein Mikrofon, um deine Sprache lokal in Text umzuwandeln.")) {
+                            ? Loc.t("Perfekt — VoiceAffAIrs darf dein Mikrofon nutzen.")
+                            : Loc.t("VoiceAffAIrs braucht Zugriff auf dein Mikrofon, um deine Sprache lokal in Text umzuwandeln.")) {
             if !granted {
                 if micStatus == .denied || micStatus == .restricted {
                     Button(Loc.t("In Systemeinstellungen öffnen")) {
@@ -110,8 +110,8 @@ struct OnboardingView: View {
                  iconColor: axTrusted ? .green : Color.shoutLive,
                  title: Loc.t("Bedienungshilfen"),
                  text: axTrusted
-                    ? Loc.t("Alles bereit — shout. kann Text an der Cursor-Position einfügen.")
-                    : Loc.t("Damit shout. den fertigen Text an der Cursor-Position einfügen kann, aktiviere es unter „Bedienungshilfen“. Danach erkennt shout. die Freigabe automatisch.")) {
+                    ? Loc.t("Alles bereit — VoiceAffAIrs kann Text an der Cursor-Position einfügen.")
+                    : Loc.t("Damit VoiceAffAIrs den fertigen Text an der Cursor-Position einfügen kann, aktiviere es unter „Bedienungshilfen“. Danach erkennt VoiceAffAIrs die Freigabe automatisch.")) {
             if !axTrusted {
                 Button(Loc.t("Bedienungshilfen öffnen")) {
                     let opts = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
@@ -128,9 +128,9 @@ struct OnboardingView: View {
         let icon = ready ? "checkmark.circle.fill" : (failed ? "exclamationmark.triangle.fill" : "arrow.down.circle.fill")
         let text: String = {
             if ready { return Loc.t("Das Sprachmodell ist geladen und liegt lokal auf deinem Mac.") }
-            if !Hardware.lokaleModelle { return Loc.t("Auf Intel-Macs erkennt shout. Sprache nur über einen Anbieter. Richte ihn unter „Modelle“ ein.") }
+            if !Hardware.lokaleModelle { return Loc.t("Auf Intel-Macs erkennt VoiceAffAIrs Sprache nur über einen Anbieter. Richte ihn unter „Modelle“ ein.") }
             if failed { return Loc.t("Das Sprachmodell konnte nicht geladen werden — meist fehlt beim ersten Start die Internet-Verbindung. Prüfe die Verbindung und versuch es erneut.") }
-            return Loc.t("Beim ersten Start lädt shout. das Sprachmodell einmalig herunter (danach läuft alles offline). Das kann je nach Verbindung ein paar Minuten dauern.")
+            return Loc.t("Beim ersten Start lädt VoiceAffAIrs das Sprachmodell einmalig herunter (danach läuft alles offline). Das kann je nach Verbindung ein paar Minuten dauern.")
         }()
         return stepBody(icon: icon,
                         iconColor: ready ? .green : Color.shoutLive,
@@ -157,7 +157,7 @@ struct OnboardingView: View {
                 .padding(.top, 4)
             // Ebenfalls kein eigener Schritt: Wer schon Modelle auf der Platte
             // hat (z. B. aus LM Studio), soll das hier erfahren — genau an der
-            // Stelle, an der shout. sonst mehrere Gigabyte neu herunterladen
+            // Stelle, an der VoiceAffAIrs sonst mehrere Gigabyte neu herunterladen
             // will. Der Abschnitt dazu liegt auf der Modelle-Seite.
             Button(Loc.t("Schon Modelle auf dem Rechner?")) {
                 zeigeModelleSeite()

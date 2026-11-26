@@ -4,7 +4,7 @@ import XCTest
 final class ChatGPTAuthTests: XCTestCase {
 
     /// Eigene Service-Kennung: Die Tests fassen die echte Anmeldung nicht an.
-    private let service = "com.inthezone.flowlokal.chatgpt.tests"
+    private let service = "com.kiaffairs.voiceaffairs.chatgpt.tests"
 
     private final class Uhr: @unchecked Sendable {
         var jetzt = Date(timeIntervalSince1970: 1_790_000_000)

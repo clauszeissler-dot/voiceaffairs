@@ -144,7 +144,7 @@ final class HotkeyTests: XCTestCase {
         let diktat: (keyCode: UInt16, modifiers: UInt, isModifierOnly: Bool) = (61, 0, true)
         // Ohne ⌃ oder ⌥ würde die Taste Kürzel anderer Apps abfangen.
         XCTAssertNotNil(s.rejection(for: HotkeyCombo(keyCode: 45, flags: [.command]), role: .scratchpad, dictationKey: diktat))
-        // Feste Kürzel von shout.
+        // Feste Kürzel von VoiceAffAIrs
         XCTAssertNotNil(s.rejection(for: HotkeyCombo(keyCode: 8, flags: [.command, .option]), role: .scratchpad, dictationKey: diktat))
         // Schon von der anderen Rolle belegt.
         XCTAssertNotNil(s.rejection(for: .inboxDefault, role: .scratchpad, dictationKey: diktat))

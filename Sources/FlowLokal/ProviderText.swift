@@ -39,7 +39,7 @@ enum ProviderText {
         case .signInRequired:
             return Loc.t("Die Anmeldung bei ChatGPT ist abgelaufen. Bitte neu anmelden.")
         case .planLimitReached:
-            return Loc.t("Das Limit deines ChatGPT-Abos ist erreicht. Bis es wieder frei ist, fügt shout. den Rohtext ein.")
+            return Loc.t("Das Limit deines ChatGPT-Abos ist erreicht. Bis es wieder frei ist, fügt VoiceAffAIrs den Rohtext ein.")
         case .planNotEligible:
             return Loc.t("Für dieses ChatGPT-Konto ist die Nutzung in anderen Apps nicht freigegeben. Nötig ist Plus oder Pro.")
         }
@@ -60,7 +60,7 @@ enum ProviderText {
         case .missingUsageScope:
             return Loc.t("Angemeldet, aber ohne Erlaubnis, dein Abo zu nutzen. Bitte neu anmelden und die Nutzung erlauben.")
         case .listenerFailed:
-            return Loc.t("shout. konnte den Rückruf für die Anmeldung nicht bereitstellen.")
+            return Loc.t("VoiceAffAIrs konnte den Rückruf für die Anmeldung nicht bereitstellen.")
         case .timedOut:
             return Loc.t("Die Anmeldung hat zu lange gedauert. Bitte noch einmal versuchen.")
         case .network:

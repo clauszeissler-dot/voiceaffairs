@@ -2,7 +2,7 @@ import UIKit
 
 /// Die Extension ist bewusst kein vermeintliches Inline-Mikrofon: iOS erlaubt
 /// Tastatur-Erweiterungen keinen Mikrofonzugriff. Sie erklärt deshalb den echten
-/// Zwei-Schritt-Weg und hält dessen Zustand zwischen Host-App und shout. sichtbar.
+/// Zwei-Schritt-Weg und hält dessen Zustand zwischen Host-App und VoiceAffAIrs sichtbar.
 final class KeyboardViewController: UIInputViewController {
 
     private let accent = UIColor(red: 1.0, green: 0.29, blue: 0.04, alpha: 1)
@@ -54,7 +54,7 @@ final class KeyboardViewController: UIInputViewController {
     // MARK: - Aufbau
 
     private func buildUI() {
-        titleLabel.text = "shout."
+        titleLabel.text = "VoiceAffAIrs"
         titleLabel.font = dynamicFont(.subheadline, weight: .heavy)
         titleLabel.adjustsFontForContentSizeCategory = true
 
@@ -73,17 +73,17 @@ final class KeyboardViewController: UIInputViewController {
 
         configureButton(
             recordButton,
-            title: Loc.t("In shout. aufnehmen"),
+            title: Loc.t("In VoiceAffAIrs aufnehmen"),
             image: "mic.fill",
             prominence: .primary
         )
         recordButton.addTarget(self, action: #selector(recordTapped), for: .touchUpInside)
-        recordButton.accessibilityHint = Loc.t("Öffnet shout. für die Aufnahme. Kehre danach zu diesem Textfeld zurück.")
+        recordButton.accessibilityHint = Loc.t("Öffnet VoiceAffAIrs für die Aufnahme. Kehre danach zu diesem Textfeld zurück.")
         recordButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 56).isActive = true
 
         configureButton(insertButton, title: Loc.t("Diktat einfügen"), image: "text.insert", prominence: .secondary)
         insertButton.addTarget(self, action: #selector(insertTapped), for: .touchUpInside)
-        insertButton.accessibilityHint = Loc.t("Fügt das zuletzt in shout. aufgenommene Diktat in dieses Textfeld ein.")
+        insertButton.accessibilityHint = Loc.t("Fügt das zuletzt in VoiceAffAIrs aufgenommene Diktat in dieses Textfeld ein.")
         insertButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 48).isActive = true
 
         configureButton(setupButton, title: Loc.t("Vollzugriff einrichten"), image: "gearshape", prominence: .secondary)
@@ -244,7 +244,7 @@ final class KeyboardViewController: UIInputViewController {
             showStatus(
                 icon: "lock.fill",
                 title: Loc.t("Zum Einfügen fehlt noch Vollzugriff"),
-                detail: Loc.t("Öffne die Anleitung. shout. verarbeitet weiterhin alles lokal auf deinem Gerät.")
+                detail: Loc.t("Öffne die Anleitung. VoiceAffAIrs verarbeitet weiterhin alles lokal auf deinem Gerät.")
             )
             return
         }
@@ -262,17 +262,17 @@ final class KeyboardViewController: UIInputViewController {
         insertButton.isHidden = true
         switch AppGroup.phase() {
         case .openingApp:
-            showStatus(icon: "arrow.up.forward.app", title: Loc.t("shout. wird geöffnet …"),
+            showStatus(icon: "arrow.up.forward.app", title: Loc.t("VoiceAffAIrs wird geöffnet …"),
                        detail: Loc.t("Nimm dort auf und kehre danach zu diesem Textfeld zurück."))
         case .recording:
-            showStatus(icon: "waveform", title: Loc.t("Aufnahme läuft in shout."),
+            showStatus(icon: "waveform", title: Loc.t("Aufnahme läuft in VoiceAffAIrs"),
                        detail: Loc.t("Stoppe dort die Aufnahme und kehre anschließend hierher zurück."))
         case .processing:
             showStatus(icon: "ellipsis.circle", title: Loc.t("Diktat wird verarbeitet …"),
                        detail: Loc.t("Kehre gleich zu diesem Textfeld zurück."))
         case .failed:
             showStatus(icon: "exclamationmark.triangle", title: Loc.t("Kein neues Diktat"),
-                       detail: Loc.t("Öffne shout. und versuch die Aufnahme erneut."))
+                       detail: Loc.t("Öffne VoiceAffAIrs und versuch die Aufnahme erneut."))
         case .cancelled:
             showStatus(icon: "xmark.circle", title: Loc.t("Aufnahme verworfen"),
                        detail: Loc.t("Du kannst jederzeit ein neues Diktat aufnehmen."))
@@ -283,7 +283,7 @@ final class KeyboardViewController: UIInputViewController {
             showStatus(icon: "checkmark", title: Loc.t("Diktat eingefügt"),
                        detail: Loc.t("Du kannst direkt weiterarbeiten oder erneut aufnehmen."))
         case .idle, .ready:
-            showStatus(icon: "1.circle", title: Loc.t("Zuerst in shout. aufnehmen"),
+            showStatus(icon: "1.circle", title: Loc.t("Zuerst in VoiceAffAIrs aufnehmen"),
                        detail: Loc.t("Danach zurückkehren und hier auf Einfügen tippen."))
         }
     }

@@ -75,7 +75,7 @@ internal sealed class StatisticsPage : PageBase, IRefreshablePage
 
     /// <summary>
     /// Was diesen Monat bei Anbietern verbraucht wurde — gemessen, nicht geschätzt:
-    /// Die Token stehen in jeder Antwort, die Audio-Sekunden zählt shout. selbst.
+    /// Die Token stehen in jeder Antwort, die Audio-Sekunden zählt VoiceAffAIrs selbst.
     ///
     /// <para>Eigene Karte und NICHT unter den Diktier-Statistiken: Ausgaben sind
     /// gerätebezogen und wandern anders als der Verlauf nicht im Backup mit. Die
@@ -142,7 +142,7 @@ internal sealed class StatisticsPage : PageBase, IRefreshablePage
         var profile = Settings.Shared.VoiceProfile;
         box.Add(profile.Length > 0
             ? new TextBlock(profile, Theme.Body, Theme.Gray(0.9))
-            : TextBlock.Body(Loc.T("shout. kann aus deinen Diktaten ein kurzes Profil deines Sprachstils erstellen — vollständig lokal.")), 0);
+            : TextBlock.Body(Loc.T("VoiceAffAIrs kann aus deinen Diktaten ein kurzes Profil deines Sprachstils erstellen — vollständig lokal.")), 0);
 
         if (!app.FormatterReady && !generating)
         {

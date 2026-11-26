@@ -24,7 +24,7 @@ struct ShoutDownloader: Downloader {
                   useLatest: Bool,
                   progressHandler: @Sendable @escaping (Progress) -> Void) async throws -> URL {
 
-        // Wohin shout. selbst ablegt: mit Wahl der gewählte Ordner, ohne Wahl
+        // Wohin VoiceAffAIrs selbst ablegt: mit Wahl der gewählte Ordner, ohne Wahl
         // der Standard-Cache des Hubs. Genau dieser Ordner geht unten auch an
         // den `HubClient` — die beiden dürfen nicht auseinanderlaufen.
         let eigenerDownloadOrdner = gewaehlterBasisordner ?? HubCache.default.cacheDirectory
@@ -50,12 +50,12 @@ struct ShoutDownloader: Downloader {
            let vorhanden = store.abkuerzbarerFund(id, eigenerDownloadOrdner: eigenerDownloadOrdner) {
             // Nur HIER wird verknüpft, und zwar genau dann, wenn ein FREMDER
             // Ordner tatsächlich mitbenutzt wird: Dieser Pfad kann verschwinden
-            // (Platte ab, LM Studio aufgeräumt), ohne dass shout. etwas dafür
+            // (Platte ab, LM Studio aufgeräumt), ohne dass VoiceAffAIrs etwas dafür
             // kann. Erst die Verknüpfung macht daraus später `nichtAuffindbar`
             // statt `nichtVorhanden` — sonst böte die Oberfläche einen
             // Multi-GB-Download an, obwohl bloß eine Platte fehlt.
             //
-            // Unterhalb dieser Stelle lädt shout. in den EIGENEN Ordner. Dort
+            // Unterhalb dieser Stelle lädt VoiceAffAIrs in den EIGENEN Ordner. Dort
             // wird nichts gemerkt: Ein eigener Download ist kein fremdes
             // Modell, und die Suche findet ihn von allein wieder.
             //

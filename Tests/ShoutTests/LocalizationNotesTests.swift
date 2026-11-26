@@ -12,7 +12,7 @@ final class LocalizationNotesTests: XCTestCase {
         "Neuigkeiten …",
         "Video ansehen",
         "Keine Neuigkeiten gefunden.",
-        "Neu in shout. %@",
+        "Neu in VoiceAffAIrs %@",
         "Überspringen",
         "Fertig",
         "Abspielen",

@@ -194,7 +194,7 @@ internal sealed class RecordingPage : PageBase
         // MARK: Mikrofon
 
         // Der NAME ist die Auswahl, nicht der Index: Der verschiebt sich beim
-        // An- und Abstecken anderer Geräte, und shout. nähme dann ein anderes
+        // An- und Abstecken anderer Geräte, und VoiceAffAIrs nähme dann ein anderes
         // Mikrofon, ohne es zu sagen.
         var mic = new ConsoleDropdown(220);
         var devices = new List<(string, string)> { ("", Loc.T("Systemstandard")) };
@@ -232,9 +232,9 @@ internal sealed class RecordingPage : PageBase
 
         var system = new ConsolePanel { Title = Loc.T("System") };
         system.Add(Loc.T("Mit Windows starten"),
-                   Loc.T("shout. läuft nach der Anmeldung von selbst im Infobereich."), startAtLogin);
+                   Loc.T("VoiceAffAIrs läuft nach der Anmeldung von selbst im Infobereich."), startAtLogin);
         system.Add(Loc.T("Automatisch nach Aktualisierungen suchen"),
-                   Loc.T("Beim Start still prüfen und im Hintergrund laden. Melden tut sich shout. erst, wenn eine Version bereitliegt."),
+                   Loc.T("Beim Start still prüfen und im Hintergrund laden. Melden tut sich VoiceAffAIrs erst, wenn eine Version bereitliegt."),
                    autoUpdate);
         Push(system);
         Push(startHint, 4);

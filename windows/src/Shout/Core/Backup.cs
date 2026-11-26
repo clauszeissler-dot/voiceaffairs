@@ -76,7 +76,7 @@ public sealed class BackupBundle
         }
         if (bundle == null) return Loc.T("Ungültige Backup-Datei.");
         if (bundle.Version > CurrentVersion)
-            return Loc.F("Dieses Backup stammt aus einer neueren Version von shout. (Fassung {0}). Bitte zuerst shout. aktualisieren.",
+            return Loc.F("Dieses Backup stammt aus einer neueren Version von VoiceAffAIrs (Fassung {0}). Bitte zuerst VoiceAffAIrs aktualisieren.",
                          bundle.Version);
 
         dictionary.ReplaceContents(bundle.Dictionary);

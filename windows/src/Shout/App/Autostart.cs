@@ -10,7 +10,7 @@ namespace Shout.App;
 public static class Autostart
 {
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string ValueName = "shout.";
+    private const string ValueName = "VoiceAffAIrs";
 
     /// <summary>
     /// Der Pfad, der eingetragen wird. Bei einer per Setup installierten Kopie ist das

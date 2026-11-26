@@ -1,0 +1,255 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:8c57625b-fa64-35ae-812b-665a29a0cf06",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-11-26T06:05:18Z",
+    "tools": {
+      "components": [
+        {
+          "group": "@cyclonedx",
+          "name": "cdxgen",
+          "version": "12.9.1",
+          "purl": "pkg:npm/%40cyclonedx/cdxgen@12.9.1",
+          "type": "application",
+          "bom-ref": "pkg:npm/@cyclonedx/cdxgen@12.9.1",
+          "publisher": "OWASP Foundation",
+          "authors": [
+            {
+              "name": "OWASP Foundation"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "name": "cra-dokumentation",
+          "version": "1.0.0",
+          "bom-ref": "urn:cra-dokumentation:1.0.0"
+        }
+      ]
+    },
+    "authors": [
+      {
+        "name": "KI AffAIrs"
+      }
+    ],
+    "lifecycles": [
+      {
+        "phase": "pre-build"
+      }
+    ],
+    "component": {
+      "name": "VoiceAffAIrs",
+      "description": "Rendert die Erklär-Animationen aus Resources/Explainers Bild für Bild zu MP4.",
+      "purl": "pkg:generic/VoiceAffAIrs@unversioniert",
+      "bom-ref": "pkg:generic/VoiceAffAIrs@unversioniert",
+      "properties": [
+        {
+          "name": "cdx:npm:scripts",
+          "value": "render, stills"
+        },
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "no archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "NOASSERTION"
+        }
+      ],
+      "type": "application",
+      "version": "unversioniert",
+      "manufacturer": {
+        "name": "KI AffAIrs",
+        "url": [
+          "https://affairs-consulting.de"
+        ],
+        "contact": [
+          {
+            "name": "KI AffAIrs",
+            "email": "info@affairs-consulting.de"
+          }
+        ]
+      }
+    },
+    "properties": [
+      {
+        "name": "cdx:bom:componentTypes",
+        "value": "npm"
+      },
+      {
+        "name": "cdx:bom:componentSrcFiles",
+        "value": "Support/explainer-video/package-lock.json"
+      }
+    ],
+    "manufacturer": {
+      "name": "KI AffAIrs",
+      "url": [
+        "https://affairs-consulting.de"
+      ],
+      "contact": [
+        {
+          "name": "KI AffAIrs",
+          "email": "info@affairs-consulting.de"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "group": "",
+      "name": "playwright-core",
+      "version": "1.63.0",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "ad80ac045fcce478d4721e766dbb5538d1058efe97bbcb26f21ef674d951e5bcc81357ef0bf6f182ca7392349f53e3307843263ccf0a25e6c6ea79f2c68e660a"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "url": "https://opensource.org/licenses/Apache-2.0",
+            "properties": [
+              {
+                "name": "cdx:license:category",
+                "value": "Permissive"
+              },
+              {
+                "name": "cdx:license:foss",
+                "value": "true"
+              },
+              {
+                "name": "cdx:license:osiApproved",
+                "value": "true"
+              },
+              {
+                "name": "cdx:license:fsfLibre",
+                "value": "true"
+              },
+              {
+                "name": "cdx:license:deprecated",
+                "value": "false"
+              }
+            ]
+          }
+        }
+      ],
+      "purl": "pkg:npm/playwright-core@1.63.0",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/playwright-core/-/playwright-core-1.63.0.tgz"
+        }
+      ],
+      "type": "framework",
+      "bom-ref": "pkg:npm/playwright-core@1.63.0",
+      "properties": [
+        {
+          "name": "ImportedModules",
+          "value": "playwright-core,chromium,playwright-core/chromium"
+        },
+        {
+          "name": "ResolvedUrl",
+          "value": "https://registry.npmjs.org/playwright-core/-/playwright-core-1.63.0.tgz"
+        },
+        {
+          "name": "SrcFile",
+          "value": "Support/explainer-video/package-lock.json"
+        },
+        {
+          "name": "cdx:license:category",
+          "value": "Permissive"
+        },
+        {
+          "name": "cdx:npm:bin",
+          "value": "playwright-core"
+        },
+        {
+          "name": "cdx:npm:binPaths",
+          "value": "Support/explainer-video/node_modules/.bin/playwright-core"
+        },
+        {
+          "name": "cdx:npm:has_binary",
+          "value": "true"
+        },
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
+          "name": "bsi:component:executable",
+          "value": "executable"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "archive"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "structured"
+        },
+        {
+          "name": "bsi:component:effectiveLicence",
+          "value": "Apache-2.0"
+        },
+        {
+          "name": "bsi:component:filename",
+          "value": "playwright-core-1.63.0.tgz"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 1,
+                "value": "Support/explainer-video/package-lock.json"
+              }
+            ],
+            "concludedValue": "Support/explainer-video/package-lock.json"
+          }
+        ],
+        "occurrences": [
+          {
+            "location": "Support/explainer-video/render.mjs",
+            "line": 10
+          },
+          {
+            "location": "Support/explainer-video/render.mjs",
+            "line": 41
+          }
+        ]
+      },
+      "tags": [
+        "framework"
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "pkg:generic/VoiceAffAIrs@unversioniert",
+      "dependsOn": [
+        "pkg:npm/playwright-core@1.63.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/playwright-core@1.63.0",
+      "dependsOn": []
+    }
+  ]
+}

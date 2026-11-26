@@ -241,12 +241,12 @@ actor ChatGPTAuth {
     /// eingestellte Oberflächensprache nicht kennt — und die Seite nur einen
     /// Satz lang zu sehen ist.
     private static let fertigSeite = """
-    <!doctype html><html><head><meta charset="utf-8"><title>shout.</title>
+    <!doctype html><html><head><meta charset="utf-8"><title>VoiceAffAIrs</title>
     <style>body{font:16px -apple-system,sans-serif;background:#111;color:#eee;
     display:flex;align-items:center;justify-content:center;height:100vh;margin:0}
     p{max-width:28em;text-align:center;line-height:1.5}</style></head>
-    <body><p><b>shout.</b><br>Du kannst dieses Fenster schließen und zu shout. zurückkehren.<br>
-    <span style="color:#999">You can close this window and return to shout.</span></p></body></html>
+    <body><p><b>VoiceAffAIrs</b><br>Du kannst dieses Fenster schließen und zu VoiceAffAIrs zurückkehren.<br>
+    <span style="color:#999">You can close this window and return to VoiceAffAIrs</span></p></body></html>
     """
 }
 

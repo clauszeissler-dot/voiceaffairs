@@ -26,8 +26,8 @@ enum TransformError: Error, Equatable {
 /// geladen, das Diktat zu kurz oder tritt ein Fehler auf, kommt der Rohtext zurück.
 actor Formatter {
 
-    /// Abfragbar per `log show --predicate 'subsystem == "com.inthezone.flowlokal"'`.
-    private static let log = Logger(subsystem: "com.inthezone.flowlokal", category: "aufbereitung")
+    /// Abfragbar per `log show --predicate 'subsystem == "com.kiaffairs.voiceaffairs"'`.
+    private static let log = Logger(subsystem: "com.kiaffairs.voiceaffairs", category: "aufbereitung")
 
     struct Config {
         /// Diktate kürzer als das fügen wir roh ein (spart LLM-Latenz).

@@ -39,7 +39,7 @@ internal sealed class TranscriptForm : Form
         // Ohne Protokoll gibt es nur den Rohtext — dann ist er auch die aktive Fassung.
         active = job.MinutesText.Length > 0 ? KeyMinutes : KeyRaw;
 
-        Text = $"shout. — {job.Name}";
+        Text = $"VoiceAffAIrs — {job.Name}";
         BackColor = Theme.Window;
         ClientSize = new Size(880, 620);
         MinimumSize = new Size(640, 460);

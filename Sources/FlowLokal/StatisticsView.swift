@@ -135,7 +135,7 @@ struct StatisticsView: View {
                     }
                 } else {
                     if voiceProfile.isEmpty {
-                        Text(Loc.t("shout. kann aus deinen Diktaten ein kurzes Profil deines Sprachstils erstellen — vollständig lokal."))
+                        Text(Loc.t("VoiceAffAIrs kann aus deinen Diktaten ein kurzes Profil deines Sprachstils erstellen — vollständig lokal."))
                             .font(.system(size: 13)).foregroundStyle(Color(white: 0.6))
                             .fixedSize(horizontal: false, vertical: true)
                     } else {

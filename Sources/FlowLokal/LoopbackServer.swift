@@ -14,7 +14,7 @@ final class LoopbackServer: @unchecked Sendable {
     private(set) var port: UInt16 = 0
     private let path: String
     private let page: String
-    private let queue = DispatchQueue(label: "com.inthezone.flowlokal.loopback")
+    private let queue = DispatchQueue(label: "com.kiaffairs.voiceaffairs.loopback")
     private var listener: NWListener?
     private var ergebnis: Result<[URLQueryItem], Error>?
     private var wartender: CheckedContinuation<[URLQueryItem], Error>?

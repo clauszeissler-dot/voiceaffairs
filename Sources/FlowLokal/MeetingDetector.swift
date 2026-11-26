@@ -10,7 +10,7 @@ extension Notification.Name {
     static let shoutMeetingDetectChanged = Notification.Name("shout.meetingDetectChanged")
 }
 
-/// Merkt von selbst, dass ein Online-Meeting läuft, damit shout. einen Mitschnitt
+/// Merkt von selbst, dass ein Online-Meeting läuft, damit VoiceAffAIrs einen Mitschnitt
 /// anbieten kann.
 ///
 /// **Das Signal ist der Ausgabestrom, nicht das Mikrofon.** Das ist der Kern

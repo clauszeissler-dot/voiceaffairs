@@ -99,7 +99,7 @@ struct MobileFilesView: View {
                 if let job = pendingRemoval, MeetingRecorder.isOwnRecording(job.url) {
                     Text(Loc.t("Die Aufnahme und ihr Transkript werden vom Gerät entfernt. Das lässt sich nicht rückgängig machen."))
                 } else {
-                    Text(Loc.t("Der Auftrag und sein Transkript werden aus shout. entfernt. Die ursprüngliche Datei bleibt erhalten."))
+                    Text(Loc.t("Der Auftrag und sein Transkript werden aus VoiceAffAIrs entfernt. Die ursprüngliche Datei bleibt erhalten."))
                 }
             }
         }

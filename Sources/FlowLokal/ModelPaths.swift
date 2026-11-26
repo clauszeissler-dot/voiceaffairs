@@ -20,7 +20,7 @@ struct ModelPaths {
     /// nie fest verdrahtet (siehe `laden(aus:vorgabe:)`).
     private let vorgabeBasisordner: URL
 
-    /// Wohin shout. selbst herunterlädt — immer ein konkreter Pfad.
+    /// Wohin VoiceAffAIrs selbst herunterlädt — immer ein konkreter Pfad.
     ///
     /// Oberfläche und `ModelStore` brauchen einen Ordner zum Anzeigen und
     /// Auflösen, auch wenn der Nutzer nie etwas eingestellt hat. Zum Weiterreichen
@@ -161,7 +161,7 @@ struct ModelPaths {
 
     /// Vergisst alle Funde, die unter `ordner` liegen — beim Entfernen eines
     /// Suchordners. Wer einen Ordner aus der Liste nimmt, will nicht, dass
-    /// shout. weiter daraus lädt.
+    /// VoiceAffAIrs weiter daraus lädt.
     mutating func fundeVergessen(unter ordner: URL) {
         funde = funde.filter { !ModelStore.istUnterhalb($0.value, ordner) }
     }
@@ -200,7 +200,7 @@ struct ModelPaths {
     ///
     /// Der bisherige Ordner rutscht an die erste Stelle der Suchordner: Sonst
     /// gälten alle bisher geladenen Modelle mit einem Schlag als verschwunden,
-    /// und shout. böte an, Gigabytes erneut zu laden, die schon da sind.
+    /// und VoiceAffAIrs böte an, Gigabytes erneut zu laden, die schon da sind.
     /// Ein Umzug über Laufwerksgrenzen dauert Minuten und kann abbrechen —
     /// dafür ist der Gewinn zu klein.
     mutating func basisordnerWechseln(zu neu: URL) {

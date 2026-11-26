@@ -18,10 +18,10 @@ struct DictionaryView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
-                ConsolePanel(title: Loc.t("Wörter, die shout. richtig schreiben soll")) {
+                ConsolePanel(title: Loc.t("Wörter, die VoiceAffAIrs richtig schreiben soll")) {
                     VStack(alignment: .leading, spacing: 12) {
                         HStack(spacing: 8) {
-                            consoleField(Loc.t("Neuer Begriff (z. B. inthezone)"), text: $newTerm) { addTerm() }
+                            consoleField(Loc.t("Neuer Begriff (z. B. AffAIrs)"), text: $newTerm) { addTerm() }
                             Button(Loc.t("Hinzufügen"), action: addTerm)
                                 .buttonStyle(ConsoleButtonStyle())
                                 .disabled(newTerm.trimmingCharacters(in: .whitespaces).isEmpty)
@@ -49,7 +49,7 @@ struct DictionaryView: View {
                 ConsolePanel(title: Loc.t("Automatisch verbessert")) {
                     VStack(alignment: .leading, spacing: 12) {
                         FieldRow(title: Loc.t("Ausbesserungen von selbst lernen"),
-                                 help: Loc.t("Verbesserst du nach dem Diktat ein Wort im Text, merkt sich shout. das Paar. Abgeschaltet bleibt das Wörterbuch unberührt — und kein fremdes Textfeld wird beobachtet.")) {
+                                 help: Loc.t("Verbesserst du nach dem Diktat ein Wort im Text, merkt sich VoiceAffAIrs das Paar. Abgeschaltet bleibt das Wörterbuch unberührt — und kein fremdes Textfeld wird beobachtet.")) {
                             Toggle("", isOn: $autoLearn).labelsHidden().toggleStyle(.switch).tint(Color.shoutLive)
                         }
                         .padding(.horizontal, -16).padding(.top, -4)
@@ -64,7 +64,7 @@ struct DictionaryView: View {
                                           || newRight.trimmingCharacters(in: .whitespaces).isEmpty)
                         }
                         if dictionary.contents.corrections.isEmpty {
-                            Text(Loc.t("Noch keine Korrekturen — shout. lernt sie auch automatisch, wenn du ein Wort ausbesserst."))
+                            Text(Loc.t("Noch keine Korrekturen — VoiceAffAIrs lernt sie auch automatisch, wenn du ein Wort ausbesserst."))
                                 .font(.system(size: 12)).foregroundStyle(Color(white: 0.5))
                                 .fixedSize(horizontal: false, vertical: true)
                         } else {

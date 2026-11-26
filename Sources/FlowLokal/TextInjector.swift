@@ -4,7 +4,7 @@ import AppKit
 ///
 /// Ablauf: Text in die Zwischenablage → kurz warten (damit sie sicher bereit
 /// ist) → synthetisches ⌘V → danach die vorherige Zwischenablage
-/// wiederherstellen, damit shout. sie nicht dauerhaft überschreibt.
+/// wiederherstellen, damit VoiceAffAIrs sie nicht dauerhaft überschreibt.
 /// Braucht die Bedienungshilfen-Freigabe (für ⌘V).
 final class TextInjector {
 

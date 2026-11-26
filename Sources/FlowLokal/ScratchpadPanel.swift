@@ -9,7 +9,7 @@ final class ScratchpadMicState: ObservableObject {
 
 /// Das schwebende Fenster. Nicht aktivierend: Es nimmt der App davor den Fokus
 /// nicht; erst ein Klick in den Text macht es zum Key-Fenster — ohne dass
-/// shout. aktiv wird (kein Dock-Symbol, „vorige App“ bleibt die App davor).
+/// VoiceAffAIrs aktiv wird (kein Dock-Symbol, „vorige App“ bleibt die App davor).
 final class ScratchpadPanel: NSPanel, HidesOnEscape {
     var onHide: (() -> Void)?
     /// ⌃⇥ (+1) und ⌃⇧⇥ (−1): nächster bzw. voriger Tab.

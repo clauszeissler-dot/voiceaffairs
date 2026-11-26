@@ -8,12 +8,14 @@ struct UpdateBridge {
     var lastCheck: () -> Date? = { nil }
     var automatic: () -> Bool = { true }
     var setAutomatic: (Bool) -> Void = { _ in }
+    /// false: kein Update-Kanal konfiguriert (VoiceAffAIrs-Fork) — Abschnitt ausblenden.
+    var available = false
 
     /// Fallback für Vorschauen/Tests: tut nichts.
     static let disabled = UpdateBridge()
 }
 
-/// „Über shout." — hängt am Klick auf die Wortmarke in der Seitenleiste.
+/// „Über VoiceAffAIrs" — hängt am Klick auf die Wortmarke in der Seitenleiste.
 /// Zeigt Version und Build, sucht nach Aktualisierungen und verlinkt Projekt,
 /// Lizenz und Unterstützen. Bewusst kompakt als Popover statt eigenem Fenster.
 struct AboutView: View {
@@ -37,8 +39,10 @@ struct AboutView: View {
         VStack(alignment: .leading, spacing: 0) {
             header
             divider
-            updateSection
-            divider
+            if updates.available {
+                updateSection
+                divider
+            }
             links
             Text(Loc.t("Alles lokal — Sprache, Text und Verlauf verlassen deinen Mac nicht."))
                 .font(.system(size: 10.5)).foregroundStyle(Color(white: 0.45))
@@ -76,7 +80,7 @@ struct AboutView: View {
                     .font(.system(size: 11)).foregroundStyle(Color(white: 0.55))
                 Button {
                     NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString("shout. \(version) (\(build))", forType: .string)
+                    NSPasteboard.general.setString("VoiceAffAIrs \(version) (\(build))", forType: .string)
                     copied = true
                 } label: {
                     Text(copied ? Loc.t("Kopiert") : Loc.f("Version %@ (Build %@)", version, build))

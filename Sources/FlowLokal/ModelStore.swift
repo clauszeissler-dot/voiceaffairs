@@ -4,7 +4,7 @@ import Foundation
 ///
 /// `nichtAuffindbar` ist der Zustand, der diese Erweiterung überhaupt
 /// rechtfertigt: Ein verknüpftes Modell aus einem fremden Ordner kann
-/// verschwinden, ohne dass shout. etwas dafür kann (Platte ab, Ordner
+/// verschwinden, ohne dass VoiceAffAIrs etwas dafür kann (Platte ab, Ordner
 /// aufgeräumt). Das ist etwas anderes als "nie da gewesen", und die Oberfläche
 /// muss es anders beantworten.
 enum ModelZustand: Equatable {
@@ -60,7 +60,7 @@ struct ModelStore {
     /// `..`. `/tmp/x` und `/private/tmp/x` bezeichnen denselben Ordner, gälten
     /// aber als verschieden. Daran hängt die Sperre in `abkuerzbarerFund`:
     /// Über die jeweils andere Schreibweise wäre der eigene Cache nicht mehr
-    /// als eigener zu erkennen, und shout. kürzte ausgerechnet dort ab, wo es
+    /// als eigener zu erkennen, und VoiceAffAIrs kürzte ausgerechnet dort ab, wo es
     /// das nicht darf. Jeder Ortsvergleich läuft deshalb hierüber — auch in
     /// `ModelPaths` und in der Oberfläche.
     static func vergleichsform(_ ordner: URL) -> URL {
@@ -115,7 +115,7 @@ struct ModelStore {
             // Zweistufige Form: LM Studio legt unter <org>/<repo>/ ab — genau
             // die Form, die `ModelScan.kennung` ausdrücklich mitliest. Ohne
             // sie meldete die Modelle-Seite „1 Modelle gefunden" für
-            // ~/.lmstudio/models, und shout. lüde dieselben Gigabyte trotzdem
+            // ~/.lmstudio/models, und VoiceAffAIrs lüde dieselben Gigabyte trotzdem
             // erneut: gefunden, aber nie aufgelöst.
             if let zweistufig = Self.zweistufigerOrdner(in: ort, fuer: kennung),
                Self.istVollstaendig(zweistufig) {
@@ -165,7 +165,7 @@ struct ModelStore {
 
     /// Der Fund, der einen Download **abkürzen** darf — oder `nil`.
     ///
-    /// `eigenerDownloadOrdner` ist genau der Ordner, in den shout. selbst
+    /// `eigenerDownloadOrdner` ist genau der Ordner, in den VoiceAffAIrs selbst
     /// ablegt: ohne ausdrückliche Wahl der Standard-Cache des Hubs, mit Wahl
     /// der gewählte Ordner. Liegt der Fund dort, wird NICHT abgekürzt.
     ///

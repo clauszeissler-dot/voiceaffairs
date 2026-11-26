@@ -30,7 +30,7 @@ struct MobileOnboardingView: View {
                     .accessibilityHidden(true)
 
                 VStack(spacing: 10) {
-                    Text(Loc.t("Willkommen bei shout."))
+                    Text(Loc.t("Willkommen bei VoiceAffAIrs"))
                         .font(.title2.bold())
                     Text(Loc.t("Diktieren direkt auf deinem Gerät — die Spracherkennung läuft komplett lokal. Keine Cloud, keine Konten, nichts verlässt dein Gerät."))
                         .font(.subheadline).foregroundStyle(.secondary)
@@ -44,7 +44,7 @@ struct MobileOnboardingView: View {
                             ? Loc.t("Mikrofon erlaubt")
                             : (micDenied ? Loc.t("Mikrofon noch nicht erlaubt") : Loc.t("Mikrofon erlauben")),
                         subtitle: micDenied
-                            ? Loc.t("Du kannst shout. ansehen und den Zugriff später beim ersten Diktat erlauben.")
+                            ? Loc.t("Du kannst VoiceAffAIrs ansehen und den Zugriff später beim ersten Diktat erlauben.")
                             : Loc.t("Für die Aufnahme deiner Diktate. Du kannst das auch später entscheiden."),
                         actionTitle: micDenied ? Loc.t("Einstellungen öffnen") : Loc.t("Erlauben")
                     ) {

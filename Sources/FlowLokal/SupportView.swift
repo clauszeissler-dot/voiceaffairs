@@ -1,7 +1,7 @@
 import SwiftUI
 import AppKit
 
-/// „Unterstützen" — shout. ist ein Open-Source-Projekt. Keine Lizenz, kein Kauf:
+/// „Unterstützen" — VoiceAffAIrs ist ein Open-Source-Projekt. Keine Lizenz, kein Kauf:
 /// Wer mag, kann die Weiterentwicklung freiwillig unterstützen.
 struct SupportView: View {
 
@@ -12,7 +12,7 @@ struct SupportView: View {
         [
             ("lock.open.fill", Loc.t("Frei & quelloffen"), Loc.t("Der komplette Quellcode ist öffentlich — nutzen, anpassen, weitergeben.")),
             ("lock.fill", Loc.t("Lokal & privat"), Loc.t("Keine Cloud, keine Konten, keine Datenweitergabe. Alles bleibt auf deinem Mac.")),
-            ("arrow.triangle.branch", Loc.t("Aktiv gepflegt"), Loc.t("Ich bemühe mich, shout. aktuell zu halten, zu verbessern und zu erweitern.")),
+            ("arrow.triangle.branch", Loc.t("Aktiv gepflegt"), Loc.t("Ich bemühe mich, VoiceAffAIrs aktuell zu halten, zu verbessern und zu erweitern.")),
         ]
     }
 
@@ -26,13 +26,13 @@ struct SupportView: View {
                         HStack(spacing: 12) {
                             Image(systemName: "heart.fill").font(.system(size: 30)).foregroundStyle(Color.shoutLive)
                             VStack(alignment: .leading, spacing: 3) {
-                                Text(Loc.t("shout. ist Open Source")).font(.system(size: 19, weight: .semibold)).foregroundStyle(Color(white: 0.95))
+                                Text(Loc.t("VoiceAffAIrs ist Open Source")).font(.system(size: 19, weight: .semibold)).foregroundStyle(Color(white: 0.95))
                                 Text(Loc.t("Kostenlos, quelloffen und komplett lokal.")).font(.system(size: 12)).foregroundStyle(Color(white: 0.58))
                             }
                             Spacer()
                         }
 
-                        Text(Loc.t("Ich entwickle shout. in meiner freien Zeit und bemühe mich, die App aktuell zu halten, zu verbessern und zu erweitern. Wenn dir shout. hilft und du die Weiterentwicklung unterstützen möchtest, freue ich mich riesig — freiwillig, ohne Verpflichtung."))
+                        Text(Loc.t("Ich entwickle VoiceAffAIrs in meiner freien Zeit und bemühe mich, die App aktuell zu halten, zu verbessern und zu erweitern. Wenn dir VoiceAffAIrs hilft und du die Weiterentwicklung unterstützen möchtest, freue ich mich riesig — freiwillig, ohne Verpflichtung."))
                             .font(.system(size: 13)).foregroundStyle(Color(white: 0.62))
                             .fixedSize(horizontal: false, vertical: true)
                             .lineSpacing(3)
@@ -56,7 +56,7 @@ struct SupportView: View {
                     .padding(16)
                 }
 
-                ConsolePanel(title: Loc.t("Was shout. ausmacht")) {
+                ConsolePanel(title: Loc.t("Was VoiceAffAIrs ausmacht")) {
                     VStack(spacing: 0) {
                         ForEach(points.indices, id: \.self) { i in
                             let p = points[i]

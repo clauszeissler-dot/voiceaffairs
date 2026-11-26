@@ -1,0 +1,68 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:905ab90a-7ea7-cd42-1d1f-bc03232d01a6",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "cra-dokumentation",
+          "version": "1.0.0",
+          "bom-ref": "urn:cra-dokumentation:1.0.0"
+        }
+      ]
+    },
+    "authors": [
+      {
+        "name": "KI AffAIrs"
+      }
+    ],
+    "manufacturer": {
+      "name": "KI AffAIrs",
+      "url": [
+        "https://affairs-consulting.de"
+      ],
+      "contact": [
+        {
+          "name": "KI AffAIrs",
+          "email": "info@affairs-consulting.de"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "pkg:generic/VoiceAffAIrs@unversioniert",
+      "name": "VoiceAffAIrs",
+      "version": "unversioniert",
+      "purl": "pkg:generic/VoiceAffAIrs@unversioniert",
+      "manufacturer": {
+        "name": "KI AffAIrs",
+        "url": [
+          "https://affairs-consulting.de"
+        ],
+        "contact": [
+          {
+            "name": "KI AffAIrs",
+            "email": "info@affairs-consulting.de"
+          }
+        ]
+      }
+    },
+    "properties": [
+      {
+        "name": "kiaffairs:cbom:methode",
+        "value": "statische Mustererkennung im Quelltext (ohne Tests, Abhängigkeiten und Build-Ordner)"
+      }
+    ],
+    "timestamp": "2026-11-26T06:05:19Z"
+  },
+  "components": [],
+  "dependencies": [
+    {
+      "ref": "pkg:generic/VoiceAffAIrs@unversioniert",
+      "dependsOn": []
+    }
+  ]
+}

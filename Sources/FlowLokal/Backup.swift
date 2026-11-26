@@ -1,6 +1,6 @@
 import Foundation
 
-/// Alles, was shout. lokal speichert — als eine Datei zum manuellen Übertragen
+/// Alles, was VoiceAffAIrs lokal speichert — als eine Datei zum manuellen Übertragen
 /// auf ein anderes Gerät. Kein Server, keine Cloud.
 struct BackupBundle: Codable {
     static let currentVersion = 1

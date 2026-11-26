@@ -330,7 +330,7 @@ struct ProviderPanel: View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: "checkmark.circle").font(.system(size: 11))
                 .foregroundStyle(Color.shoutLive)
-            Text(Loc.t("Die Aufbereitung läuft jetzt über dein ChatGPT-Abo. Wie viel shout. davon nutzen darf, legst du in den ChatGPT-Einstellungen fest."))
+            Text(Loc.t("Die Aufbereitung läuft jetzt über dein ChatGPT-Abo. Wie viel VoiceAffAIrs davon nutzen darf, legst du in den ChatGPT-Einstellungen fest."))
                 .font(.system(size: 11)).foregroundStyle(Color(white: 0.7))
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
@@ -351,7 +351,7 @@ struct ProviderPanel: View {
 
     private var nutzungHilfe: String {
         if plan.limitReachedAt != nil {
-            return Loc.t("Das Limit deines ChatGPT-Abos ist erreicht. Bis es wieder frei ist, fügt shout. den Rohtext ein.")
+            return Loc.t("Das Limit deines ChatGPT-Abos ist erreicht. Bis es wieder frei ist, fügt VoiceAffAIrs den Rohtext ein.")
         }
         return Loc.t("Läuft über dein ChatGPT-Abo — keine Kosten pro Aufruf.")
     }
@@ -384,7 +384,7 @@ struct ProviderPanel: View {
         probeOK = nil
         probeText = nil
         lastError = bestaetigt ? nil
-            : Loc.t("Abgemeldet. OpenAI hat den Widerruf nicht bestätigt — trennen kannst du shout. auch in den ChatGPT-Einstellungen.")
+            : Loc.t("Abgemeldet. OpenAI hat den Widerruf nicht bestätigt — trennen kannst du VoiceAffAIrs auch in den ChatGPT-Einstellungen.")
         await onChanged()
     }
 

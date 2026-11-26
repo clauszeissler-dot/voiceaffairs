@@ -20,7 +20,7 @@ struct CorrectionView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(Loc.t("Letztes Diktat korrigieren")).font(.headline)
-            Text(Loc.t("Bessere falsch erkannte Wörter aus. shout. lernt die Korrekturen fürs nächste Mal — in jeder App."))
+            Text(Loc.t("Bessere falsch erkannte Wörter aus. VoiceAffAIrs lernt die Korrekturen fürs nächste Mal — in jeder App."))
                 .font(.caption).foregroundStyle(.secondary)
 
             TextEditor(text: $edited)

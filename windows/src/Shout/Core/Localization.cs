@@ -67,11 +67,11 @@ public static class Loc
         ["{0} halten"] = "hold {0}",
         ["Ich höre zu …"] = "Listening…",
         ["Verarbeite …"] = "Processing…",
-        ["shout. — lokale Diktier-App"] = "shout. — local dictation app",
+        ["VoiceAffAIrs — lokale Diktier-App"] = "VoiceAffAIrs — local dictation app",
         ["Der Hotkey ist bereits belegt — bitte in den Einstellungen ändern."] =
             "That hotkey is already taken — please pick another one in the settings.",
-        ["{0} ist von einem anderen Programm belegt — shout. hört jetzt auf {1}. Ändern kannst du das unter „Aufnahme & Text“."] =
-            "{0} is taken by another program — shout. now listens for {1}. You can change that under “Recording & text”.",
+        ["{0} ist von einem anderen Programm belegt — VoiceAffAIrs hört jetzt auf {1}. Ändern kannst du das unter „Aufnahme & Text“."] =
+            "{0} is taken by another program — VoiceAffAIrs now listens for {1}. You can change that under “Recording & text”.",
         ["Aufnahme konnte nicht gestartet werden: {0}"] = "Could not start recording: {0}",
 
         // MARK: Seitenleiste
@@ -151,24 +151,24 @@ public static class Loc
         ["Zurück"] = "Back",
         ["Weiter"] = "Continue",
         ["Los geht’s"] = "Let’s go",
-        ["Willkommen bei shout."] = "Welcome to shout.",
+        ["Willkommen bei VoiceAffAIrs"] = "Welcome to VoiceAffAIrs",
         ["Diktieren in jede App — komplett lokal auf deinem PC. Keine Cloud, keine Konten. In vier kurzen Schritten ist alles startklar."] =
             "Dictate into any app — entirely local on your PC. No cloud, no accounts. Four short steps and you’re set.",
-        ["shout. braucht dein Mikrofon, um Sprache lokal in Text zu verwandeln. Mach kurz die Probe — sprich, und der Balken schlägt aus."] =
-            "shout. needs your microphone to turn speech into text locally. Give it a quick try — speak, and the bar moves.",
+        ["VoiceAffAIrs braucht dein Mikrofon, um Sprache lokal in Text zu verwandeln. Mach kurz die Probe — sprich, und der Balken schlägt aus."] =
+            "VoiceAffAIrs needs your microphone to turn speech into text locally. Give it a quick try — speak, and the bar moves.",
         ["Mikrofon prüfen"] = "Test microphone",
         ["Läuft …"] = "Running…",
         ["Sprich einfach los — der Balken zeigt, was ankommt."] =
             "Just start talking — the bar shows what comes in.",
-        ["Perfekt — shout. hört dein Mikrofon."] = "Perfect — shout. can hear your microphone.",
+        ["Perfekt — VoiceAffAIrs hört dein Mikrofon."] = "Perfect — VoiceAffAIrs can hear your microphone.",
         ["Es kam kein Ton an. Prüf, ob oben das richtige Mikrofon steht — und ob Windows Desktop-Apps den Zugriff erlaubt."] =
             "No sound came in. Check whether the right microphone is selected above — and whether Windows lets desktop apps use it.",
         ["Windows meldet kein Aufnahmegerät. Schließ ein Mikrofon oder Headset an und probier es erneut."] =
             "Windows reports no recording device. Connect a microphone or headset and try again.",
         ["Mikrofon-Einstellungen öffnen"] = "Open microphone settings",
         ["Tastenkombination"] = "Key combination",
-        ["Mit {0} startest du das Diktat — in jeder App. Ist die Kombination von einem anderen Programm belegt, sucht shout. sich selbst eine freie und sagt es dir."] =
-            "{0} starts a dictation — in any app. If another program already uses that combination, shout. picks a free one and tells you.",
+        ["Mit {0} startest du das Diktat — in jeder App. Ist die Kombination von einem anderen Programm belegt, sucht VoiceAffAIrs sich selbst eine freie und sagt es dir."] =
+            "{0} starts a dictation — in any app. If another program already uses that combination, VoiceAffAIrs picks a free one and tells you.",
         ["Sprachmodell"] = "Speech model",
         ["Das Sprachmodell ist geladen und liegt lokal auf deinem PC."] =
             "The speech model is loaded and stored locally on your PC.",
@@ -176,8 +176,8 @@ public static class Loc
             "The speech model could not be loaded — usually the internet connection is missing on first start. Check the connection and try again.",
         ["Das Sprachmodell wird geladen … {0} %. Das passiert nur dieses eine Mal, danach läuft alles offline."] =
             "Loading the speech model… {0}%. This happens only once; everything runs offline afterwards.",
-        ["Beim ersten Start lädt shout. das Sprachmodell einmalig herunter (danach läuft alles offline). Das kann je nach Verbindung ein paar Minuten dauern."] =
-            "On first start shout. downloads the speech model once (everything runs offline afterwards). Depending on your connection this can take a few minutes.",
+        ["Beim ersten Start lädt VoiceAffAIrs das Sprachmodell einmalig herunter (danach läuft alles offline). Das kann je nach Verbindung ein paar Minuten dauern."] =
+            "On first start VoiceAffAIrs downloads the speech model once (everything runs offline afterwards). Depending on your connection this can take a few minutes.",
         ["Erneut versuchen"] = "Try again",
         ["Probier es aus"] = "Give it a try",
         ["Klick ins Feld, {0} und sprich einen Satz. Dein Text erscheint direkt hier."] =
@@ -186,8 +186,8 @@ public static class Loc
             "Tip: you can change the recording style and key later under “Recording & text”.",
 
         // MARK: Wörterbuch
-        ["Wörter, die shout. richtig schreiben soll"] = "Words shout. should spell correctly",
-        ["Neuer Begriff (z. B. inthezone)"] = "New term (e.g. inthezone)",
+        ["Wörter, die VoiceAffAIrs richtig schreiben soll"] = "Words VoiceAffAIrs should spell correctly",
+        ["Neuer Begriff (z. B. AffAIrs)"] = "New term (e.g. AffAIrs)",
         ["Hinzufügen"] = "Add",
         ["Aus Datei (CSV/TXT) …"] = "From file (CSV/TXT)…",
         ["Begriffe importieren"] = "Import terms",
@@ -220,8 +220,8 @@ public static class Loc
         ["Meistgenutztes Wort"] = "Most used word",
         ["Dein Sprachprofil"] = "Your speech profile",
         ["Wird nach {0} weiteren Diktaten freigeschaltet."] = "Unlocks after {0} more dictations.",
-        ["shout. kann aus deinen Diktaten ein kurzes Profil deines Sprachstils erstellen — vollständig lokal."] =
-            "shout. can build a short profile of your speaking style from your dictations — entirely local.",
+        ["VoiceAffAIrs kann aus deinen Diktaten ein kurzes Profil deines Sprachstils erstellen — vollständig lokal."] =
+            "VoiceAffAIrs can build a short profile of your speaking style from your dictations — entirely local.",
         ["Profil erstellen"] = "Create profile",
         ["Erstelle …"] = "Creating…",
         ["Aktualisieren"] = "Refresh",
@@ -271,8 +271,8 @@ public static class Loc
 
         // MARK: Sync & Geräte
         ["Daten übertragen"] = "Transfer data",
-        ["shout. speichert alles lokal — keine Cloud. Für ein zweites Gerät exportierst du eine Datei, kopierst sie hinüber (USB-Stick, Netzwerk …) und importierst sie dort. Die Datei passt auch zur Mac- und iPhone-App."] =
-            "shout. keeps everything local — no cloud. For a second device you export a file, copy it over (USB stick, network…) and import it there. The file also works with the Mac and iPhone app.",
+        ["VoiceAffAIrs speichert alles lokal — keine Cloud. Für ein zweites Gerät exportierst du eine Datei, kopierst sie hinüber (USB-Stick, Netzwerk …) und importierst sie dort. Die Datei passt auch zur Mac- und iPhone-App."] =
+            "VoiceAffAIrs keeps everything local — no cloud. For a second device you export a file, copy it over (USB stick, network…) and import it there. The file also works with the Mac and iPhone app.",
         ["Exportieren …"] = "Export…",
         ["Importieren …"] = "Import…",
         ["Exportiert nach {0}."] = "Exported to {0}.",
@@ -292,7 +292,7 @@ public static class Loc
 
         // MARK: Unterstützen und Aktualisierung
         ["Aktualisierung"] = "Update",
-        ["shout. {0} für Windows"] = "shout. {0} for Windows",
+        ["VoiceAffAIrs {0} für Windows"] = "VoiceAffAIrs {0} for Windows",
         ["Nach Aktualisierungen suchen"] = "Check for updates",
         ["Nach Aktualisierungen suchen …"] = "Check for updates…",
         ["Jetzt laden"] = "Download now",
@@ -300,8 +300,8 @@ public static class Loc
         ["Releases auf GitHub öffnen"] = "Open releases on GitHub",
         ["Noch nicht nach Aktualisierungen gesucht."] = "Haven’t checked for updates yet.",
         ["Suche nach Aktualisierungen …"] = "Checking for updates…",
-        ["shout. ist aktuell."] = "shout. is up to date.",
-        ["shout. {0} ist aktuell."] = "shout. {0} is up to date.",
+        ["VoiceAffAIrs ist aktuell."] = "VoiceAffAIrs is up to date.",
+        ["VoiceAffAIrs {0} ist aktuell."] = "VoiceAffAIrs {0} is up to date.",
         ["Version {0} ist verfügbar."] = "Version {0} is available.",
         ["Wird geladen … {0} %"] = "Downloading… {0}%",
         ["Version {0} ist bereit — beim Neustart wird sie übernommen."] =
@@ -314,12 +314,12 @@ public static class Loc
         ["Automatische Aktualisierung steht nur in der installierten Version zur Verfügung (Setup.exe von der Releases-Seite). Diese Kopie läuft aus einem Programmordner."] =
             "Automatic updates are only available in the installed version (Setup.exe from the releases page). This copy runs from a program folder.",
 
-        ["shout. ist Open Source"] = "shout. is open source",
+        ["VoiceAffAIrs ist Open Source"] = "VoiceAffAIrs is open source",
         ["Kostenlos, quelloffen und komplett lokal."] = "Free, open source and entirely local.",
-        ["shout. entsteht in meiner freien Zeit. Wenn dir die App hilft und du die Weiterentwicklung unterstützen möchtest, freue ich mich riesig — freiwillig, ohne Verpflichtung."] =
-            "shout. is built in my spare time. If the app helps you and you’d like to support its development, I’d be delighted — entirely voluntary, no obligation.",
+        ["VoiceAffAIrs entsteht in meiner freien Zeit. Wenn dir die App hilft und du die Weiterentwicklung unterstützen möchtest, freue ich mich riesig — freiwillig, ohne Verpflichtung."] =
+            "VoiceAffAIrs is built in my spare time. If the app helps you and you’d like to support its development, I’d be delighted — entirely voluntary, no obligation.",
         ["Quellcode auf GitHub"] = "Source code on GitHub",
-        ["Was shout. ausmacht"] = "What makes shout. shout.",
+        ["Was VoiceAffAIrs ausmacht"] = "What makes VoiceAffAIrs VoiceAffAIrs",
         ["Frei & quelloffen"] = "Free & open source",
         ["Der komplette Quellcode ist öffentlich — nutzen, anpassen, weitergeben."] =
             "The complete source code is public — use it, adapt it, pass it on.",
@@ -327,8 +327,8 @@ public static class Loc
         ["Keine Cloud, keine Konten, keine Datenweitergabe. Alles bleibt auf deinem Rechner."] =
             "No cloud, no accounts, no data sharing. Everything stays on your machine.",
         ["Aktiv gepflegt"] = "Actively maintained",
-        ["Ich bemühe mich, shout. aktuell zu halten, zu verbessern und zu erweitern."] =
-            "I do my best to keep shout. current, improved and extended.",
+        ["Ich bemühe mich, VoiceAffAIrs aktuell zu halten, zu verbessern und zu erweitern."] =
+            "I do my best to keep VoiceAffAIrs current, improved and extended.",
         ["Fehler gefunden oder eine Idee? Auf GitHub freue ich mich über Issues und Pull Requests."] =
             "Found a bug or have an idea? Issues and pull requests are welcome on GitHub.",
 
@@ -439,8 +439,8 @@ public static class Loc
         ["Zuletzt Gesprochenes einfügen"] = "Insert last dictation",
         ["Letztes Diktat korrigieren …"] = "Correct last dictation…",
         ["Letztes Diktat korrigieren"] = "Correct last dictation",
-        ["Bessere falsch erkannte Wörter aus. shout. lernt die Korrekturen fürs nächste Mal — in jedem Programm."] =
-            "Fix any misrecognised words. shout. learns the corrections for next time — in every app.",
+        ["Bessere falsch erkannte Wörter aus. VoiceAffAIrs lernt die Korrekturen fürs nächste Mal — in jedem Programm."] =
+            "Fix any misrecognised words. VoiceAffAIrs learns the corrections for next time — in every app.",
         ["Übernehmen"] = "Apply",
         ["Abbrechen"] = "Cancel",
         ["Es läuft noch eine Datei-Verarbeitung. Beim Beenden geht sie verloren. Trotzdem beenden?"] =
@@ -449,11 +449,11 @@ public static class Loc
         // MARK: System, Mikrofon, Aktualisierung
         ["System"] = "System",
         ["Mit Windows starten"] = "Start with Windows",
-        ["shout. läuft nach der Anmeldung von selbst im Infobereich."] =
-            "shout. starts in the notification area after you sign in.",
+        ["VoiceAffAIrs läuft nach der Anmeldung von selbst im Infobereich."] =
+            "VoiceAffAIrs starts in the notification area after you sign in.",
         ["Automatisch nach Aktualisierungen suchen"] = "Check for updates automatically",
-        ["Beim Start still prüfen und im Hintergrund laden. Melden tut sich shout. erst, wenn eine Version bereitliegt."] =
-            "Checks quietly at launch and downloads in the background. shout. only speaks up once a version is ready.",
+        ["Beim Start still prüfen und im Hintergrund laden. Melden tut sich VoiceAffAIrs erst, wenn eine Version bereitliegt."] =
+            "Checks quietly at launch and downloads in the background. VoiceAffAIrs only speaks up once a version is ready.",
         ["Der Autostart ließ sich nicht eintragen — auf verwalteten Rechnern ist das gesperrt."] =
             "The autostart entry could not be written — managed machines block it.",
         ["Gilt fürs Diktat und für den Meeting-Mitschnitt."] =
@@ -473,8 +473,8 @@ public static class Loc
             "A download is already running. Give it a moment to finish.",
         ["Dafür wird das Modell zum Aufbereiten gebraucht — schalte „Text automatisch aufräumen“ ein."] =
             "That needs the clean-up model — switch on “Clean up text automatically”.",
-        ["Dieses Backup stammt aus einer neueren Version von shout. (Fassung {0}). Bitte zuerst shout. aktualisieren."] =
-            "This backup comes from a newer version of shout. (format {0}). Please update shout. first.",
+        ["Dieses Backup stammt aus einer neueren Version von VoiceAffAIrs (Fassung {0}). Bitte zuerst VoiceAffAIrs aktualisieren."] =
+            "This backup comes from a newer version of VoiceAffAIrs (format {0}). Please update VoiceAffAIrs first.",
 
         // MARK: Externe Anbieter — Bedienung
         ["Auf diesem Gerät"] = "On this device",

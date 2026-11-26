@@ -25,7 +25,7 @@ final class Loc: ObservableObject {
 
     private init() {
         #if os(iOS)
-        let sharedDefaults = UserDefaults(suiteName: "group.com.inthezone.shout")
+        let sharedDefaults = UserDefaults(suiteName: "group.com.kiaffairs.voiceaffairs")
         let appValue = UserDefaults.standard.string(forKey: Self.storageKey)
         let shared = sharedDefaults?.string(forKey: Self.storageKey)
         language = Self.resolve(shared ?? appValue)
@@ -41,7 +41,7 @@ final class Loc: ObservableObject {
         #if os(iOS)
         // Haupt-App und Tastatur-Erweiterung besitzen getrennte Standard-Container.
         // Die App Group hält ihre Oberflächensprache dennoch synchron.
-        UserDefaults(suiteName: "group.com.inthezone.shout")?.set(raw, forKey: Self.storageKey)
+        UserDefaults(suiteName: "group.com.kiaffairs.voiceaffairs")?.set(raw, forKey: Self.storageKey)
         #endif
         language = Self.resolve(raw)
     }
@@ -78,7 +78,7 @@ final class Loc: ObservableObject {
     private static let english: [String: String] = [
         // MARK: - Menüleiste und Zustände
 
-        "shout. beenden": "Quit shout.",
+        "VoiceAffAIrs beenden": "Quit VoiceAffAIrs",
         "Bearbeiten": "Edit",
         "Widerrufen": "Undo",
         "Wiederholen": "Redo",
@@ -99,10 +99,10 @@ final class Loc: ObservableObject {
         "Beim Login starten": "Start at login",
         "Letztes Diktat korrigieren …": "Correct last dictation…",
         "Zuletzt Gesprochenes einfügen": "Insert last dictation",
-        "shout. öffnen …": "Open shout.…",
+        "VoiceAffAIrs öffnen …": "Open VoiceAffAIrs…",
         "Wörterbuch …": "Dictionary…",
         "Nach Aktualisierungen suchen …": "Check for updates…",
-        "Über shout. …": "About shout.…",
+        "Über VoiceAffAIrs …": "About VoiceAffAIrs…",
         "Neuigkeiten …": "What’s New…",
         "Beenden": "Quit",
 
@@ -113,7 +113,7 @@ final class Loc: ObservableObject {
         "%@ doppelt tippen": "double-tap %@",
         "Aufnahme läuft …": "Recording…",
         "Verarbeite …": "Processing…",
-        "shout. — Korrigieren": "shout. — Correct",
+        "VoiceAffAIrs — Korrigieren": "VoiceAffAIrs — Correct",
         "Mit ⌘/⌥/⌃/⇧ kombinieren (oder F-Taste)": "Combine with ⌘/⌥/⌃/⇧ (or an F key)",
 
         // MARK: - Seitenleiste
@@ -208,8 +208,8 @@ final class Loc: ObservableObject {
 
         // MARK: - Wörterbuch
 
-        "Wörter, die shout. richtig schreiben soll": "Words shout. should spell correctly",
-        "Neuer Begriff (z. B. inthezone)": "New term (e.g. inthezone)",
+        "Wörter, die VoiceAffAIrs richtig schreiben soll": "Words VoiceAffAIrs should spell correctly",
+        "Neuer Begriff (z. B. AffAIrs)": "New term (e.g. AffAIrs)",
         "Hinzufügen": "Add",
         "Aus Datei (CSV/TXT) …": "From file (CSV/TXT)…",
         "Aus Kontakten …": "From contacts…",
@@ -219,14 +219,14 @@ final class Loc: ObservableObject {
         "Kein Zugriff auf Kontakte.": "No access to contacts.",
         "Automatisch verbessert": "Corrected automatically",
         "Ausbesserungen von selbst lernen": "Learn from my corrections",
-        "Verbesserst du nach dem Diktat ein Wort im Text, merkt sich shout. das Paar. Abgeschaltet bleibt das Wörterbuch unberührt — und kein fremdes Textfeld wird beobachtet.":
-            "If you fix a word in the text after dictating, shout. remembers the pair. Switched off, the dictionary stays untouched — and no text field of another app is watched.",
+        "Verbesserst du nach dem Diktat ein Wort im Text, merkt sich VoiceAffAIrs das Paar. Abgeschaltet bleibt das Wörterbuch unberührt — und kein fremdes Textfeld wird beobachtet.":
+            "If you fix a word in the text after dictating, VoiceAffAIrs remembers the pair. Switched off, the dictionary stays untouched — and no text field of another app is watched.",
         "Höchstens %d Zeichen — das sieht nach einem versehentlich mitgelernten Link aus.":
             "At most %d characters — this looks like a link that was learned by accident.",
         "falsch": "wrong",
         "richtig": "right",
-        "Noch keine Korrekturen — shout. lernt sie auch automatisch, wenn du ein Wort ausbesserst.":
-            "No corrections yet — shout. also learns them automatically when you fix a word.",
+        "Noch keine Korrekturen — VoiceAffAIrs lernt sie auch automatisch, wenn du ein Wort ausbesserst.":
+            "No corrections yet — VoiceAffAIrs also learns them automatically when you fix a word.",
 
         // MARK: - Verlauf
 
@@ -264,8 +264,8 @@ final class Loc: ObservableObject {
         "Nachts": "Nights",
         "Dein Sprachprofil": "Your speech profile",
         "Wird nach %d weiteren Diktaten freigeschaltet.": "Unlocks after %d more dictations.",
-        "shout. kann aus deinen Diktaten ein kurzes Profil deines Sprachstils erstellen — vollständig lokal.":
-            "shout. can build a short profile of your speaking style from your dictations — entirely local.",
+        "VoiceAffAIrs kann aus deinen Diktaten ein kurzes Profil deines Sprachstils erstellen — vollständig lokal.":
+            "VoiceAffAIrs can build a short profile of your speaking style from your dictations — entirely local.",
         "Erstelle …": "Creating…",
         "Profil erstellen": "Create profile",
         "Aktualisieren": "Refresh",
@@ -351,18 +351,18 @@ final class Loc: ObservableObject {
             "Sign in in your browser and allow usage.",
         "Plus oder Pro nötig. Die Anmeldung öffnet sich im Browser.":
             "Requires Plus or Pro. Sign-in opens in your browser.",
-        "Die Aufbereitung läuft jetzt über dein ChatGPT-Abo. Wie viel shout. davon nutzen darf, legst du in den ChatGPT-Einstellungen fest.":
-            "Cleanup now runs on your ChatGPT plan. You decide in your ChatGPT settings how much of it shout. may use.",
+        "Die Aufbereitung läuft jetzt über dein ChatGPT-Abo. Wie viel VoiceAffAIrs davon nutzen darf, legst du in den ChatGPT-Einstellungen fest.":
+            "Cleanup now runs on your ChatGPT plan. You decide in your ChatGPT settings how much of it VoiceAffAIrs may use.",
         "Nutzung": "Usage",
         "Nutzung verwalten": "Manage usage",
         "Läuft über dein ChatGPT-Abo — keine Kosten pro Aufruf.":
             "Using your ChatGPT plan — no cost per request.",
-        "Abgemeldet. OpenAI hat den Widerruf nicht bestätigt — trennen kannst du shout. auch in den ChatGPT-Einstellungen.":
-            "Signed out. OpenAI did not confirm the revocation — you can also disconnect shout. in your ChatGPT settings.",
+        "Abgemeldet. OpenAI hat den Widerruf nicht bestätigt — trennen kannst du VoiceAffAIrs auch in den ChatGPT-Einstellungen.":
+            "Signed out. OpenAI did not confirm the revocation — you can also disconnect VoiceAffAIrs in your ChatGPT settings.",
         "Die Anmeldung bei ChatGPT ist abgelaufen. Bitte neu anmelden.":
             "Your ChatGPT sign-in has expired. Please sign in again.",
-        "Das Limit deines ChatGPT-Abos ist erreicht. Bis es wieder frei ist, fügt shout. den Rohtext ein.":
-            "Your ChatGPT plan limit has been reached. Until it frees up, shout. inserts the raw text.",
+        "Das Limit deines ChatGPT-Abos ist erreicht. Bis es wieder frei ist, fügt VoiceAffAIrs den Rohtext ein.":
+            "Your ChatGPT plan limit has been reached. Until it frees up, VoiceAffAIrs inserts the raw text.",
         "Für dieses ChatGPT-Konto ist die Nutzung in anderen Apps nicht freigegeben. Nötig ist Plus oder Pro.":
             "This ChatGPT account can’t be used in other apps. Plus or Pro is required.",
         "Anmeldung abgebrochen.": "Sign-in cancelled.",
@@ -375,8 +375,8 @@ final class Loc: ObservableObject {
             "ChatGPT’s response could not be verified. Please try again.",
         "Angemeldet, aber ohne Erlaubnis, dein Abo zu nutzen. Bitte neu anmelden und die Nutzung erlauben.":
             "Signed in, but without permission to use your plan. Please sign in again and allow usage.",
-        "shout. konnte den Rückruf für die Anmeldung nicht bereitstellen.":
-            "shout. could not set up the sign-in callback.",
+        "VoiceAffAIrs konnte den Rückruf für die Anmeldung nicht bereitstellen.":
+            "VoiceAffAIrs could not set up the sign-in callback.",
         "Die Anmeldung hat zu lange gedauert. Bitte noch einmal versuchen.":
             "Sign-in took too long. Please try again.",
         "Keine Verbindung zu ChatGPT.": "No connection to ChatGPT.",
@@ -396,8 +396,8 @@ final class Loc: ObservableObject {
         "Rechner zu schwach? Du kannst beide Schritte stattdessen bei einem Anbieter deiner Wahl laufen lassen — später unter „Modelle“.":
             "Machine too weak? You can run both steps at a provider of your choice instead — later under “Models”.",
         "Schon Modelle auf dem Rechner?": "Already have models on this Mac?",
-        "Auf Intel-Macs erkennt shout. Sprache nur über einen Anbieter. Richte ihn unter „Modelle“ ein.":
-            "On Intel Macs, shout. recognizes speech only through a provider. Set one up under “Models”.",
+        "Auf Intel-Macs erkennt VoiceAffAIrs Sprache nur über einen Anbieter. Richte ihn unter „Modelle“ ein.":
+            "On Intel Macs, VoiceAffAIrs recognizes speech only through a provider. Set one up under “Models”.",
         "Spracherkennung: Anbieter unter „Modelle“ einrichten": "Speech recognition: set up a provider under “Models”",
         "Noch keine Spracherkennung eingerichtet.": "No speech recognition set up yet.",
         "Auf Intel-Macs laufen Transkription und Aufbereitung über einen Anbieter. Modelle auf dem Gerät brauchen einen Mac mit Apple-Chip.":
@@ -468,8 +468,8 @@ final class Loc: ObservableObject {
         // MARK: - Sync & Geräte
 
         "Daten übertragen": "Transfer data",
-        "shout. speichert alles lokal — keine Cloud. Für ein zweites Gerät exportierst du eine Datei, kopierst sie hinüber (AirDrop, USB-Stick …) und importierst sie dort. Die Datei passt auch zur Windows- und iPhone-App.":
-            "shout. keeps everything local — no cloud. For a second device you export a file, copy it over (AirDrop, USB stick…) and import it there. The file also works with the Windows and iPhone app.",
+        "VoiceAffAIrs speichert alles lokal — keine Cloud. Für ein zweites Gerät exportierst du eine Datei, kopierst sie hinüber (AirDrop, USB-Stick …) und importierst sie dort. Die Datei passt auch zur Windows- und iPhone-App.":
+            "VoiceAffAIrs keeps everything local — no cloud. For a second device you export a file, copy it over (AirDrop, USB stick…) and import it there. The file also works with the Windows and iPhone app.",
         "Exportieren …": "Export…",
         "Importieren …": "Import…",
         "Export fehlgeschlagen.": "Export failed.",
@@ -479,8 +479,8 @@ final class Loc: ObservableObject {
         "Import abgebrochen.": "Import cancelled.",
         "Datei nicht lesbar.": "File could not be read.",
         "Ungültige Backup-Datei.": "Invalid backup file.",
-        "Dieses Backup stammt aus einer neueren Version von shout. Bitte zuerst die App aktualisieren.":
-            "This backup comes from a newer version of shout. Please update the app first.",
+        "Dieses Backup stammt aus einer neueren Version von VoiceAffAIrs Bitte zuerst die App aktualisieren.":
+            "This backup comes from a newer version of VoiceAffAIrs Please update the app first.",
         "Importiert: %d Begriffe, %d Diktate.": "Imported: %d terms, %d dictations.",
         "In der Datei enthalten": "Contained in the file",
         "Begriffe & gelernte Korrekturen": "Terms & learned corrections",
@@ -493,12 +493,12 @@ final class Loc: ObservableObject {
 
         // MARK: - Unterstützen
 
-        "shout. ist Open Source": "shout. is open source",
+        "VoiceAffAIrs ist Open Source": "VoiceAffAIrs is open source",
         "Kostenlos, quelloffen und komplett lokal.": "Free, open source and entirely local.",
-        "Ich entwickle shout. in meiner freien Zeit und bemühe mich, die App aktuell zu halten, zu verbessern und zu erweitern. Wenn dir shout. hilft und du die Weiterentwicklung unterstützen möchtest, freue ich mich riesig — freiwillig, ohne Verpflichtung.":
-            "I build shout. in my spare time and do my best to keep it current, improved and extended. If shout. helps you and you’d like to support its development, I’d be delighted — entirely voluntary, no obligation.",
+        "Ich entwickle VoiceAffAIrs in meiner freien Zeit und bemühe mich, die App aktuell zu halten, zu verbessern und zu erweitern. Wenn dir VoiceAffAIrs hilft und du die Weiterentwicklung unterstützen möchtest, freue ich mich riesig — freiwillig, ohne Verpflichtung.":
+            "I build VoiceAffAIrs in my spare time and do my best to keep it current, improved and extended. If VoiceAffAIrs helps you and you’d like to support its development, I’d be delighted — entirely voluntary, no obligation.",
         "Quellcode auf GitHub": "Source code on GitHub",
-        "Was shout. ausmacht": "What makes shout. shout.",
+        "Was VoiceAffAIrs ausmacht": "What makes VoiceAffAIrs VoiceAffAIrs",
         "Frei & quelloffen": "Free & open source",
         "Der komplette Quellcode ist öffentlich — nutzen, anpassen, weitergeben.":
             "The complete source code is public — use it, adapt it, pass it on.",
@@ -506,14 +506,14 @@ final class Loc: ObservableObject {
         "Keine Cloud, keine Konten, keine Datenweitergabe. Alles bleibt auf deinem Mac.":
             "No cloud, no accounts, no data sharing. Everything stays on your Mac.",
         "Aktiv gepflegt": "Actively maintained",
-        "Ich bemühe mich, shout. aktuell zu halten, zu verbessern und zu erweitern.":
-            "I do my best to keep shout. current, improved and extended.",
+        "Ich bemühe mich, VoiceAffAIrs aktuell zu halten, zu verbessern und zu erweitern.":
+            "I do my best to keep VoiceAffAIrs current, improved and extended.",
         "Fehler gefunden oder eine Idee? Auf GitHub freue ich mich über Issues und Pull Requests.":
             "Found a bug or have an idea? Issues and pull requests are welcome on GitHub.",
 
-        // MARK: - Über shout. (Klick auf die Wortmarke)
+        // MARK: - Über VoiceAffAIrs (Klick auf die Wortmarke)
 
-        "Über shout.": "About shout.",
+        "Über VoiceAffAIrs": "About VoiceAffAIrs",
         "Lokale Diktier-App für macOS": "Local dictation app for macOS",
         "Version %@ (Build %@)": "Version %@ (build %@)",
         "Version kopieren": "Copy version",
@@ -531,27 +531,27 @@ final class Loc: ObservableObject {
 
         // MARK: - Erststart-Assistent
 
-        "Willkommen bei shout.": "Welcome to shout.",
+        "Willkommen bei VoiceAffAIrs": "Welcome to VoiceAffAIrs",
         "Diktieren in jede App — komplett lokal auf deinem Mac. Keine Cloud, keine Konten. In vier kurzen Schritten ist alles startklar.":
             "Dictate into any app — entirely local on your Mac. No cloud, no accounts. Four short steps and you’re ready.",
-        "Perfekt — shout. darf dein Mikrofon nutzen.": "Perfect — shout. may use your microphone.",
-        "shout. braucht Zugriff auf dein Mikrofon, um deine Sprache lokal in Text umzuwandeln.":
-            "shout. needs access to your microphone to turn your speech into text locally.",
+        "Perfekt — VoiceAffAIrs darf dein Mikrofon nutzen.": "Perfect — VoiceAffAIrs may use your microphone.",
+        "VoiceAffAIrs braucht Zugriff auf dein Mikrofon, um deine Sprache lokal in Text umzuwandeln.":
+            "VoiceAffAIrs needs access to your microphone to turn your speech into text locally.",
         "In Systemeinstellungen öffnen": "Open System Settings",
         "Mikrofon erlauben": "Allow microphone",
         "Bedienungshilfen": "Accessibility",
-        "Alles bereit — shout. kann Text an der Cursor-Position einfügen.":
-            "All set — shout. can insert text at the cursor.",
-        "Damit shout. den fertigen Text an der Cursor-Position einfügen kann, aktiviere es unter „Bedienungshilfen“. Danach erkennt shout. die Freigabe automatisch.":
-            "So shout. can insert the finished text at the cursor, enable it under “Accessibility”. shout. then picks up the permission automatically.",
+        "Alles bereit — VoiceAffAIrs kann Text an der Cursor-Position einfügen.":
+            "All set — VoiceAffAIrs can insert text at the cursor.",
+        "Damit VoiceAffAIrs den fertigen Text an der Cursor-Position einfügen kann, aktiviere es unter „Bedienungshilfen“. Danach erkennt VoiceAffAIrs die Freigabe automatisch.":
+            "So VoiceAffAIrs can insert the finished text at the cursor, enable it under “Accessibility”. VoiceAffAIrs then picks up the permission automatically.",
         "Bedienungshilfen öffnen": "Open Accessibility",
         "Sprachmodell": "Speech model",
         "Das Sprachmodell ist geladen und liegt lokal auf deinem Mac.":
             "The speech model is loaded and lives locally on your Mac.",
         "Das Sprachmodell konnte nicht geladen werden — meist fehlt beim ersten Start die Internet-Verbindung. Prüfe die Verbindung und versuch es erneut.":
             "The speech model could not be loaded — usually the internet connection is missing on first launch. Check your connection and try again.",
-        "Beim ersten Start lädt shout. das Sprachmodell einmalig herunter (danach läuft alles offline). Das kann je nach Verbindung ein paar Minuten dauern.":
-            "On first launch shout. downloads the speech model once (everything runs offline afterwards). Depending on your connection this can take a few minutes.",
+        "Beim ersten Start lädt VoiceAffAIrs das Sprachmodell einmalig herunter (danach läuft alles offline). Das kann je nach Verbindung ein paar Minuten dauern.":
+            "On first launch VoiceAffAIrs downloads the speech model once (everything runs offline afterwards). Depending on your connection this can take a few minutes.",
         "Erneut versuchen": "Try again",
         "Probier es aus": "Give it a try",
         "Klick ins Feld, halte %@ und sprich einen Satz. Dein Text erscheint direkt hier.":
@@ -565,8 +565,8 @@ final class Loc: ObservableObject {
         // MARK: - Korrigieren und Lern-Hinweis
 
         "Letztes Diktat korrigieren": "Correct last dictation",
-        "Bessere falsch erkannte Wörter aus. shout. lernt die Korrekturen fürs nächste Mal — in jeder App.":
-            "Fix words that were recognised wrong. shout. learns the corrections for next time — in every app.",
+        "Bessere falsch erkannte Wörter aus. VoiceAffAIrs lernt die Korrekturen fürs nächste Mal — in jeder App.":
+            "Fix words that were recognised wrong. VoiceAffAIrs learns the corrections for next time — in every app.",
         "Übernehmen": "Apply",
         "Ins Wörterbuch gelernt": "Learned into the dictionary",
         "Rückgängig": "Undo",
@@ -588,7 +588,7 @@ final class Loc: ObservableObject {
         "Dann in der shout-Tastatur auf Einfügen tippen.": "Then tap Insert in the shout keyboard.",
         "Schritt 1 fertig — zurück zu deiner App": "Step 1 complete — return to your app",
         "Schritt 2: In der shout-Tastatur auf Einfügen tippen.":
-            "Step 2: Tap Insert in the shout. keyboard.",
+            "Step 2: Tap Insert in the VoiceAffAIrs keyboard.",
         "In Zwischenablage kopiert": "Copied to the clipboard",
         "Kopiert ✓": "Copied ✓",
         "Teilen": "Share",
@@ -605,8 +605,8 @@ final class Loc: ObservableObject {
         "Diktat gelöscht": "Dictation deleted",
         "Begriffe": "Terms",
         "Noch keine Begriffe": "No terms yet",
-        "Eigennamen und Fachbegriffe, die shout. richtig schreiben soll.":
-            "Proper nouns and technical terms shout. should spell correctly.",
+        "Eigennamen und Fachbegriffe, die VoiceAffAIrs richtig schreiben soll.":
+            "Proper nouns and technical terms VoiceAffAIrs should spell correctly.",
         "Korrektur hinzufügen": "Add correction",
         "Noch keine Korrekturen": "No corrections yet",
         "Diese Ersetzungen werden nach jeder Transkription angewendet.":
@@ -619,7 +619,7 @@ final class Loc: ObservableObject {
         "Sprache, Aufbereitung, Befehle und Auto-Stopp":
             "Language, cleanup, commands and auto-stop",
         "Sprachmodelle": "Speech models",
-        "shout.-Tastatur": "shout. keyboard",
+        "VoiceAffAIrs-Tastatur": "VoiceAffAIrs keyboard",
         "Einrichten und Vollzugriff verstehen": "Set up and understand Full Access",
         "Backup & Übertragung": "Backup & transfer",
         "Daten zwischen Mac und iPhone übertragen": "Transfer data between Mac and iPhone",
@@ -651,8 +651,8 @@ final class Loc: ObservableObject {
             "The backup replaces %d dictionary entries, %d dictations, statistics and shared settings. A local safety backup is created first.",
         "Eine Sicherheitskopie der vorherigen Daten wurde lokal gespeichert.":
             "A safety backup of the previous data was saved locally.",
-        "Import ersetzt Wörterbuch, Verlauf, Statistiken und geteilte Einstellungen. Direkt davor legt shout. automatisch eine lokale Sicherheitskopie an.":
-            "Import replaces the dictionary, history, statistics and shared settings. shout. automatically creates a local safety backup immediately beforehand.",
+        "Import ersetzt Wörterbuch, Verlauf, Statistiken und geteilte Einstellungen. Direkt davor legt VoiceAffAIrs automatisch eine lokale Sicherheitskopie an.":
+            "Import replaces the dictionary, history, statistics and shared settings. VoiceAffAIrs automatically creates a local safety backup immediately beforehand.",
         "Daten (Mac ↔ iPhone)": "Data (Mac ↔ iPhone)",
         "Am Mac unter „Sync & Geräte“ exportieren, per AirDrop aufs iPhone senden und hier importieren — übernimmt Wörterbuch, Verlauf, Statistiken und Einstellungen. Achtung: Import ersetzt die aktuellen Daten.":
             "Export on the Mac under “Sync & devices”, send it to the iPhone via AirDrop and import it here — this takes over the dictionary, history, statistics and settings. Careful: importing replaces the current data.",
@@ -660,21 +660,21 @@ final class Loc: ObservableObject {
         "Serie": "Streak",
         "%d Tage": "%d days",
         "Entwicklung unterstützen": "Support development",
-        "shout. ist frei und quelloffen (GPL-3.0). Ich bemühe mich, die App aktuell zu halten und zu erweitern — Unterstützung ist freiwillig und hilft sehr. ❤️":
-            "shout. is free and open source (GPL-3.0). I do my best to keep it current and extend it — support is voluntary and helps a lot. ❤️",
+        "VoiceAffAIrs ist frei und quelloffen (GPL-3.0). Ich bemühe mich, die App aktuell zu halten und zu erweitern — Unterstützung ist freiwillig und hilft sehr. ❤️":
+            "VoiceAffAIrs is free and open source (GPL-3.0). I do my best to keep it current and extend it — support is voluntary and helps a lot. ❤️",
         "Einrichten": "Set up",
         "1. Einstellungen → Allgemein → Tastatur → Tastaturen öffnen":
             "1. Open Settings → General → Keyboard → Keyboards",
-        "2. shout. auswählen und „Vollen Zugriff erlauben“ aktivieren":
-            "2. Select shout. and enable Allow Full Access",
-        "3. In einem Textfeld über die Globe-Taste zu shout. wechseln":
-            "3. In a text field, use the Globe key to switch to shout.",
-        "Vollzugriff wird nur benötigt, damit App und Tastatur das fertige Diktat über den gemeinsamen lokalen Speicher austauschen können. shout. überträgt keine Tastatureingaben und keine Diktate ins Internet.":
-            "Full Access is only needed so the app and keyboard can exchange the finished dictation through shared local storage. shout. does not send keystrokes or dictations to the internet.",
+        "2. VoiceAffAIrs auswählen und „Vollen Zugriff erlauben“ aktivieren":
+            "2. Select VoiceAffAIrs and enable Allow Full Access",
+        "3. In einem Textfeld über die Globe-Taste zu VoiceAffAIrs wechseln":
+            "3. In a text field, use the Globe key to switch to VoiceAffAIrs",
+        "Vollzugriff wird nur benötigt, damit App und Tastatur das fertige Diktat über den gemeinsamen lokalen Speicher austauschen können. VoiceAffAIrs überträgt keine Tastatureingaben und keine Diktate ins Internet.":
+            "Full Access is only needed so the app and keyboard can exchange the finished dictation through shared local storage. VoiceAffAIrs does not send keystrokes or dictations to the internet.",
         "Ablauf": "Flow",
         "Aufnehmen → zurückkehren → einfügen": "Record → return → insert",
-        "Die Aufnahme findet in shout. statt, weil iOS Tastatur-Erweiterungen keinen Mikrofonzugriff erlaubt.":
-            "Recording happens in shout. because iOS does not allow keyboard extensions to access the microphone.",
+        "Die Aufnahme findet in VoiceAffAIrs statt, weil iOS Tastatur-Erweiterungen keinen Mikrofonzugriff erlaubt.":
+            "Recording happens in VoiceAffAIrs because iOS does not allow keyboard extensions to access the microphone.",
 
         // MARK: - iOS: Erststart
 
@@ -685,16 +685,16 @@ final class Loc: ObservableObject {
         "Für die Aufnahme deiner Diktate.": "To record your dictations.",
         "Für die Aufnahme deiner Diktate. Du kannst das auch später entscheiden.":
             "To record your dictations. You can decide this later.",
-        "Du kannst shout. ansehen und den Zugriff später beim ersten Diktat erlauben.":
-            "You can explore shout. and allow access later when you record your first dictation.",
+        "Du kannst VoiceAffAIrs ansehen und den Zugriff später beim ersten Diktat erlauben.":
+            "You can explore VoiceAffAIrs and allow access later when you record your first dictation.",
         "Sprachmodell geladen": "Speech model loaded",
         "Sprachmodell lädt …": "Speech model loading…",
         "%@ · %@ — einmalig, danach offline.": "%@ · %@ — once, then offline.",
         "Erlauben": "Allow",
         "Einstellungen öffnen": "Open Settings",
         "Einfügen braucht die Bedienungshilfen.": "Inserting needs Accessibility access.",
-        "Der Text liegt in der Zwischenablage — ⌘V setzt ihn ein. Damit shout. das selbst kann, muss es unter „Bedienungshilfen“ freigegeben sein.":
-            "The text is on the clipboard — ⌘V inserts it. For shout. to do that itself, it needs to be allowed under “Accessibility”.",
+        "Der Text liegt in der Zwischenablage — ⌘V setzt ihn ein. Damit VoiceAffAIrs das selbst kann, muss es unter „Bedienungshilfen“ freigegeben sein.":
+            "The text is on the clipboard — ⌘V inserts it. For VoiceAffAIrs to do that itself, it needs to be allowed under “Accessibility”.",
         "App ansehen": "Explore the app",
         "Mikrofonzugriff wird erst benötigt, wenn du wirklich aufnimmst.":
             "Microphone access is only needed when you actually record.",
@@ -707,8 +707,8 @@ final class Loc: ObservableObject {
             "You can only switch models while nothing is being recorded.",
         "Modell konnte nicht geladen werden (offline?). Vorheriges bleibt aktiv.":
             "The model could not be loaded (offline?). The previous one stays active.",
-        "Kein Mikrofon-Zugriff. Öffne die Einstellungen und erlaube das Mikrofon für shout.":
-            "No microphone access. Open Settings and allow the microphone for shout.",
+        "Kein Mikrofon-Zugriff. Öffne die Einstellungen und erlaube das Mikrofon für VoiceAffAIrs":
+            "No microphone access. Open Settings and allow the microphone for VoiceAffAIrs",
         "Aufnahme konnte nicht gestartet werden: %@": "Recording could not start: %@",
         "Keine Aufnahme erkannt. Versuch es erneut.": "No recording detected. Try again.",
         "Kein gesprochener Inhalt erkannt. Versuch es erneut.":
@@ -719,29 +719,29 @@ final class Loc: ObservableObject {
         // MARK: - iOS: Diktier-Tastatur
 
         "1 Aufnehmen · 2 Hier einfügen": "1 Record · 2 Insert here",
-        "In shout. aufnehmen": "Record in shout.",
-        "Öffnet shout. für die Aufnahme. Kehre danach zu diesem Textfeld zurück.":
-            "Opens shout. to record. Return to this text field afterwards.",
+        "In VoiceAffAIrs aufnehmen": "Record in VoiceAffAIrs",
+        "Öffnet VoiceAffAIrs für die Aufnahme. Kehre danach zu diesem Textfeld zurück.":
+            "Opens VoiceAffAIrs to record. Return to this text field afterwards.",
         "Diktat einfügen": "Insert dictation",
-        "Fügt das zuletzt in shout. aufgenommene Diktat in dieses Textfeld ein.":
-            "Inserts the dictation most recently recorded in shout. into this text field.",
+        "Fügt das zuletzt in VoiceAffAIrs aufgenommene Diktat in dieses Textfeld ein.":
+            "Inserts the dictation most recently recorded in VoiceAffAIrs into this text field.",
         "Vollzugriff einrichten": "Set up Full Access",
         "Nächste Tastatur": "Next keyboard",
         "Zeilenumbruch": "Return",
         "Zum Einfügen fehlt noch Vollzugriff": "Full Access is still needed to insert",
-        "Öffne die Anleitung. shout. verarbeitet weiterhin alles lokal auf deinem Gerät.":
-            "Open the guide. shout. still processes everything locally on your device.",
+        "Öffne die Anleitung. VoiceAffAIrs verarbeitet weiterhin alles lokal auf deinem Gerät.":
+            "Open the guide. VoiceAffAIrs still processes everything locally on your device.",
         "Bereit zum Einfügen": "Ready to insert",
-        "shout. wird geöffnet …": "Opening shout.…",
+        "VoiceAffAIrs wird geöffnet …": "Opening VoiceAffAIrs…",
         "Nimm dort auf und kehre danach zu diesem Textfeld zurück.":
             "Record there, then return to this text field.",
-        "Aufnahme läuft in shout.": "Recording in shout.",
+        "Aufnahme läuft in VoiceAffAIrs": "Recording in VoiceAffAIrs",
         "Stoppe dort die Aufnahme und kehre anschließend hierher zurück.":
             "Stop the recording there, then return here.",
         "Diktat wird verarbeitet …": "Processing dictation…",
         "Kehre gleich zu diesem Textfeld zurück.": "Return to this text field in a moment.",
         "Kein neues Diktat": "No new dictation",
-        "Öffne shout. und versuch die Aufnahme erneut.": "Open shout. and try recording again.",
+        "Öffne VoiceAffAIrs und versuch die Aufnahme erneut.": "Open VoiceAffAIrs and try recording again.",
         "Aufnahme verworfen": "Recording discarded",
         "Du kannst jederzeit ein neues Diktat aufnehmen.": "You can record a new dictation at any time.",
         "Das letzte Diktat ist abgelaufen": "The last dictation has expired",
@@ -750,7 +750,7 @@ final class Loc: ObservableObject {
         "Diktat eingefügt": "Dictation inserted",
         "Du kannst direkt weiterarbeiten oder erneut aufnehmen.":
             "You can keep working or record again.",
-        "Zuerst in shout. aufnehmen": "First, record in shout.",
+        "Zuerst in VoiceAffAIrs aufnehmen": "First, record in VoiceAffAIrs",
         "Danach zurückkehren und hier auf Einfügen tippen.":
             "Then return and tap Insert here.",
         "Leerzeichen": "Space",
@@ -823,8 +823,8 @@ final class Loc: ObservableObject {
         "Aufnahme entfernen?": "Remove recording?",
         "Die Aufnahme und ihr Transkript werden vom Gerät entfernt. Das lässt sich nicht rückgängig machen.":
             "The recording and its transcript are removed from the device. This cannot be undone.",
-        "Der Auftrag und sein Transkript werden aus shout. entfernt. Die ursprüngliche Datei bleibt erhalten.":
-            "The job and its transcript are removed from shout. The original file remains.",
+        "Der Auftrag und sein Transkript werden aus VoiceAffAIrs entfernt. Die ursprüngliche Datei bleibt erhalten.":
+            "The job and its transcript are removed from VoiceAffAIrs The original file remains.",
         "Auftrag abbrechen": "Cancel job",
         "Textfassung": "Text version",
         "Transkript kopieren": "Copy transcript",
@@ -915,7 +915,7 @@ final class Loc: ObservableObject {
         // MARK: - Ergebnisfenster
 
         "Öffnen": "Open",
-        "shout. — %@": "shout. — %@",
+        "VoiceAffAIrs — %@": "VoiceAffAIrs — %@",
         "Rohtext": "Raw text",
         "Protokoll erstellen": "Create minutes",
         "Sprecher erkennen": "Detect speakers",
@@ -950,8 +950,8 @@ final class Loc: ObservableObject {
         "Durchsuchte Ordner": "Searched folders",
         "Erneut durchsuchen": "Search again",
         "Fremder Ordner": "External folder",
-        "Hierhin lädt shout. selbst. Vorhandene Modelle bleiben, wo sie sind.":
-            "This is where shout. downloads to. Existing models stay where they are.",
+        "Hierhin lädt VoiceAffAIrs selbst. Vorhandene Modelle bleiben, wo sie sind.":
+            "This is where VoiceAffAIrs downloads to. Existing models stay where they are.",
         "Modelle aus diesen Ordnern werden mitbenutzt statt neu geladen.":
             "Models in these folders are used as they are instead of downloaded again.",
         "Nicht auffindbar": "Not found",
@@ -970,7 +970,7 @@ final class Loc: ObservableObject {
         "Neuigkeiten": "What’s New",
         "Video ansehen": "Watch video",
         "Keine Neuigkeiten gefunden.": "No news found.",
-        "Neu in shout. %@": "New in shout. %@",
+        "Neu in VoiceAffAIrs %@": "New in VoiceAffAIrs %@",
         "Überspringen": "Skip",
         "Fertig": "Done",
         "Abspielen": "Play",
@@ -1019,7 +1019,7 @@ final class Loc: ObservableObject {
         // Beenden, während ein Diktat noch verarbeitet wird
         "Ein Diktat wird noch verarbeitet.": "A dictation is still being processed.",
         "Wenn du jetzt beendest, geht es verloren.": "If you quit now, it will be lost.",
-        "Beim letzten Beenden wurden ungesicherte Notizen gerettet.": "Unsaved notes were rescued when shout. last quit.",
+        "Beim letzten Beenden wurden ungesicherte Notizen gerettet.": "Unsaved notes were rescued when VoiceAffAIrs last quit.",
         "In den Notizordner holen": "Move to notes folder",
         // Scratchpad-Tasten
         "Mit ⌃ oder ⌥ kombinieren": "Combine with ⌃ or ⌥",

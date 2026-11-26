@@ -62,7 +62,7 @@ struct HomeView: View {
                 .padding()
             }
             .scrollBounceBehavior(.basedOnSize)
-            .navigationTitle("shout.")
+            .navigationTitle("VoiceAffAIrs")
             .navigationBarTitleDisplayMode(.inline)
         }
     }

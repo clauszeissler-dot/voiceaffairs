@@ -25,7 +25,7 @@ internal sealed class DashboardForm : Form
     {
         this.app = app;
 
-        Text = "shout.";
+        Text = "VoiceAffAIrs";
         Icon = AppIcons.Window;   // Logo in Titelleiste, Taskleiste und Alt-Tab
         BackColor = Theme.Window;
         ForeColor = Theme.Ink;
@@ -311,7 +311,7 @@ internal interface IRefreshablePage
 }
 
 /// <summary>
-/// Graphit-Seitenleiste: Wortmarke „shout." mit Open-Source-Abzeichen, Statuszeile
+/// Graphit-Seitenleiste: Wortmarke „VoiceAffAIrs" mit Open-Source-Abzeichen, Statuszeile
 /// und die Navigationszeilen — aktive Zeile in der Signalfarbe hinterlegt.
 /// </summary>
 internal sealed class Sidebar : ThemedControl

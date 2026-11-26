@@ -24,7 +24,7 @@ struct SyncView: View {
 
                 ConsolePanel(title: Loc.t("Daten übertragen")) {
                     VStack(alignment: .leading, spacing: 14) {
-                        Text(Loc.t("shout. speichert alles lokal — keine Cloud. Für ein zweites Gerät exportierst du eine Datei, kopierst sie hinüber (AirDrop, USB-Stick …) und importierst sie dort. Die Datei passt auch zur Windows- und iPhone-App."))
+                        Text(Loc.t("VoiceAffAIrs speichert alles lokal — keine Cloud. Für ein zweites Gerät exportierst du eine Datei, kopierst sie hinüber (AirDrop, USB-Stick …) und importierst sie dort. Die Datei passt auch zur Windows- und iPhone-App."))
                             .font(.system(size: 13)).foregroundStyle(Color(white: 0.62))
                             .fixedSize(horizontal: false, vertical: true)
                         HStack(spacing: 10) {

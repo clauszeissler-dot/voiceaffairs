@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Das Fenster „Neu in shout.“: je Eintrag eine Seite (neueste zuerst) mit
+/// Das Fenster „Neu in VoiceAffAIrs“: je Eintrag eine Seite (neueste zuerst) mit
 /// Erklär-Animation, darunter der Text. „Überspringen“ und „Fertig“ rufen
 /// `onClose`; der Aufrufer sorgt dafür, dass das nur einmal wirkt.
 struct WhatsNewView: View {
@@ -81,7 +81,7 @@ private struct WhatsNewPage: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(Loc.f("Neu in shout. %@", entry.version.description))
+            Text(Loc.f("Neu in VoiceAffAIrs %@", entry.version.description))
                 .font(.system(size: 18, weight: .bold))
                 .foregroundStyle(Color(white: 0.95))
             if let controller {

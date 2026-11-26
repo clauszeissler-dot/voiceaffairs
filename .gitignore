@@ -23,3 +23,7 @@ build-ios/
 
 # Ableton-Analysedateien neben den Klang-Signalen — reine Hilfsdateien
 *.asd
+
+# Interne Unterlagen (Nutzerentscheid 18.11.2026)
+docs/handoffs/
+pruefung/

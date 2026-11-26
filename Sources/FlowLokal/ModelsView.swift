@@ -31,7 +31,7 @@ struct ModelsView: View {
     @State private var remoteError: String?
     @State private var didFetch = false
 
-    // Modellverzeichnis: wohin shout. selbst ablegt und wo es zusätzlich
+    // Modellverzeichnis: wohin VoiceAffAIrs selbst ablegt und wo es zusätzlich
     // mitbenutzt. `pfade` wird nur über `basisordnerWechseln(zu:)` geändert —
     // `basisordner` hat mit Absicht keinen Setter (siehe ModelPaths.swift).
     @State private var pfade = ModelPaths.laden(aus: .standard,
@@ -512,7 +512,7 @@ struct ModelsView: View {
                 }
                 Text(pfade.basisordner.path).font(.system(size: 11, design: .monospaced))
                     .foregroundStyle(Color(white: 0.55)).lineLimit(1).truncationMode(.head)
-                Text(Loc.t("Hierhin lädt shout. selbst. Vorhandene Modelle bleiben, wo sie sind."))
+                Text(Loc.t("Hierhin lädt VoiceAffAIrs selbst. Vorhandene Modelle bleiben, wo sie sind."))
                     .font(.system(size: 11)).foregroundStyle(Color(white: 0.42))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -617,7 +617,7 @@ struct ModelsView: View {
             ModelStore.vergleichsform($0) == ModelStore.vergleichsform(ordner) }
         suchstand[ordner] = nil
         // Auch die gemerkten Funde aus diesem Ordner gehen weg: Wer ihn aus
-        // der Liste nimmt, will nicht, dass shout. weiter daraus lädt.
+        // der Liste nimmt, will nicht, dass VoiceAffAIrs weiter daraus lädt.
         pfade.fundeVergessen(unter: ordner)
         pfade.sichern(in: .standard)
     }

@@ -1,0 +1,33 @@
+# Projektziel: VoiceAffAIrs
+
+- Stand: 26.11.2026
+- Owner: Claus Zeißler
+- Lebensdauer: dauerhaftes Werkzeug zur Eigennutzung (Fork von shout., GPL-3.0, kein Verkauf)
+- Outcome: Claus diktiert am Mac und am Mini-PC lokal mit seiner eigenen Fassung „VoiceAffAIrs“, ohne dass ein Update des Originals den Fork überschreibt.
+- Ausgangswert: 26.11.2026 laufen beide Builds, zeigen aber „shout.“ und suchen am Mac Updates beim Original (LiLoLama/shout).
+- Zielwert und Zeitraum: bis 30.11.2026 Name „VoiceAffAIrs“ sichtbar, eigene Bundle-ID, keine Update-Quelle des Originals; Messung per Info.plist-Prüfung und Sichtprüfung.
+
+## Nutzerablauf und Abnahme
+
+- Nutzerablauf: Claus startet VoiceAffAIrs, drückt die Diktiertaste, spricht, der Text erscheint am Cursor.
+- Sichtbares Ergebnis: App heißt überall VoiceAffAIrs; kein Update-Dialog des Originals.
+- Vereinbarter Zielort: `/Applications/VoiceAffAIrs.app` (Mac) und `C:\MiniPC-Tools\VoiceAffAIrs\app` (Mini-PC).
+- Abschlussnachweis am Zielort: Info.plist ohne `SUFeedURL`, Bundle-ID `com.kiaffairs.voiceaffairs`, Windows-Tests grün, App startet.
+- Bereitstellungsumfang: lokaler Build und Installation auf beiden Rechnern. Kein Push, kein öffentliches Release.
+- Relevanter Fehler- oder Ablehnungsfall: Ein Appcast oder Release des Originals darf keine Installation auslösen.
+- Anforderungen: [AENDERUNGEN.md](AENDERUNGEN.md)
+
+## Umfang und Grenzen
+
+- Erlaubte Datenänderungen und Außenwirkungen: nur lokale App-Dateien und Einstellungen.
+- Leitplanken: GPL-3.0 bleibt, Hinweis auf das Original (Liam, LiLoLama/shout) bleibt sichtbar. Upstream-Änderungen sollen weiter übernehmbar sein, deshalb erfolgt das Umbranding per wiederholbarem Skript.
+- Nicht gebaut: iPad und Android (zurückgestellt, Claus 26.11.2026 „Fokus auf Produktivität am Rechner“). Eigener Update-Kanal (erst bei Bedarf).
+- Offene entscheidende Angaben: App-Symbol, braucht freigegebenes Logo von Claus.
+
+## Zieländerungen
+
+| Datum | Anlass / Anforderungs-ID | Änderung | Entscheidungsquelle |
+| --- | --- | --- | --- |
+| 26.11.2026 | A-006, A-007 | iPad und Android zurückgestellt | Claus im Chat |
+
+Umsetzung: [PLAN.md](PLAN.md) · Verlauf: [ARBEITSLOGBUCH.md](ARBEITSLOGBUCH.md)

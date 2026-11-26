@@ -139,7 +139,7 @@ final class ScratchpadSettings: ObservableObject {
         onChange?()
     }
 
-    /// Feste Kürzel von shout.
+    /// Feste Kürzel von VoiceAffAIrs
     static let reserved: [HotkeyCombo] = [
         HotkeyCombo(keyCode: 8, flags: [.command, .option]),     // ⌥⌘C Korrektur
         HotkeyCombo(keyCode: 9, flags: [.command, .control]),    // ⌃⌘V zuletzt Gesprochenes

@@ -41,7 +41,7 @@ struct AppVersion: Comparable, Hashable, CustomStringConvertible {
 struct ChangelogEntry: Equatable, Identifiable {
     let version: AppVersion
     let date: String
-    /// `zeigen: ja` — erscheint einmal im Fenster „Neu in shout.“.
+    /// `zeigen: ja` — erscheint einmal im Fenster „Neu in VoiceAffAIrs“.
     let highlight: Bool
     /// Name einer Animation in `Explainers/<name>.html`.
     let video: String?

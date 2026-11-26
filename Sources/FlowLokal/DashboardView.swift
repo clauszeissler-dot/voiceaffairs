@@ -22,7 +22,7 @@ final class DashboardModel: ObservableObject {
     @Published var formatterReady = false
     @Published var asrLoadFailed = false      // Laden des ASR-Modells fehlgeschlagen (Onboarding zeigt Wiederholen)
 
-    /// „Über shout." — vom Klick auf die Wortmarke und vom Menüpunkt gesteuert.
+    /// „Über VoiceAffAIrs" — vom Klick auf die Wortmarke und vom Menüpunkt gesteuert.
     @Published var showAbout = false
 
     var isSwitchingModel: Bool { asrLoadingID != nil || formatLoadingID != nil }
@@ -96,7 +96,7 @@ struct DashboardView: View {
 
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // Kopfbereich: Wortmarke (öffnet „Über shout.") + Status
+            // Kopfbereich: Wortmarke (öffnet „Über VoiceAffAIrs") + Status
             VStack(alignment: .leading, spacing: 6) {
                 Button { model.showAbout.toggle() } label: {
                     HStack(spacing: 8) {
@@ -114,7 +114,7 @@ struct DashboardView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help(Loc.t("Über shout."))
+                .help(Loc.t("Über VoiceAffAIrs"))
                 .popover(isPresented: $model.showAbout, arrowEdge: .bottom) {
                     AboutView(updates: updates)
                 }

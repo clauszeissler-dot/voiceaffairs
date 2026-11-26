@@ -40,7 +40,7 @@ internal sealed class OnboardingForm : Form
     {
         this.app = app;
 
-        Text = "shout.";
+        Text = "VoiceAffAIrs";
         Icon = AppIcons.Window;
         BackColor = Theme.Window;
         ForeColor = Theme.Ink;
@@ -111,13 +111,13 @@ internal sealed class OnboardingForm : Form
     /// <summary>Symbol, Titel und Erklärung des aktuellen Schritts.</summary>
     private (Icons.Kind Icon, Color Color, string Title, string Text) Content() => step switch
     {
-        0 => (Icons.Kind.Mic, Theme.Live, Loc.T("Willkommen bei shout."),
+        0 => (Icons.Kind.Mic, Theme.Live, Loc.T("Willkommen bei VoiceAffAIrs"),
               Loc.T("Diktieren in jede App — komplett lokal auf deinem PC. Keine Cloud, keine Konten. In vier kurzen Schritten ist alles startklar.")),
 
         1 => micState switch
         {
             MicState.Ok => (Icons.Kind.Check, Color.FromArgb(76, 175, 80), Loc.T("Mikrofon"),
-                            Loc.T("Perfekt — shout. hört dein Mikrofon.")),
+                            Loc.T("Perfekt — VoiceAffAIrs hört dein Mikrofon.")),
             MicState.Testing => (Icons.Kind.Mic, Theme.Live, Loc.T("Mikrofon"),
                             Loc.T("Sprich einfach los — der Balken zeigt, was ankommt.")),
             MicState.NoSignal => (Icons.Kind.Warning, Theme.Live, Loc.T("Mikrofon"),
@@ -125,11 +125,11 @@ internal sealed class OnboardingForm : Form
             MicState.NoDevice => (Icons.Kind.Warning, Theme.Live, Loc.T("Mikrofon"),
                             Loc.T("Windows meldet kein Aufnahmegerät. Schließ ein Mikrofon oder Headset an und probier es erneut.")),
             _ => (Icons.Kind.Mic, Theme.Live, Loc.T("Mikrofon"),
-                  Loc.T("shout. braucht dein Mikrofon, um Sprache lokal in Text zu verwandeln. Mach kurz die Probe — sprich, und der Balken schlägt aus.")),
+                  Loc.T("VoiceAffAIrs braucht dein Mikrofon, um Sprache lokal in Text zu verwandeln. Mach kurz die Probe — sprich, und der Balken schlägt aus.")),
         },
 
         2 => (Icons.Kind.Keyboard, Theme.Live, Loc.T("Tastenkombination"),
-              Loc.F("Mit {0} startest du das Diktat — in jeder App. Ist die Kombination von einem anderen Programm belegt, sucht shout. sich selbst eine freie und sagt es dir.",
+              Loc.F("Mit {0} startest du das Diktat — in jeder App. Ist die Kombination von einem anderen Programm belegt, sucht VoiceAffAIrs sich selbst eine freie und sagt es dir.",
                     HotkeyManager.Describe(Settings.Shared.HotkeyModifiers, Settings.Shared.HotkeyKey))),
 
         3 => app.TranscriberReady
@@ -141,7 +141,7 @@ internal sealed class OnboardingForm : Form
                 : (Icons.Kind.Chip, Theme.Live, Loc.T("Sprachmodell"),
                    app.AsrProgress is { } p
                        ? Loc.F("Das Sprachmodell wird geladen … {0} %. Das passiert nur dieses eine Mal, danach läuft alles offline.", (int)(p * 100))
-                       : Loc.T("Beim ersten Start lädt shout. das Sprachmodell einmalig herunter (danach läuft alles offline). Das kann je nach Verbindung ein paar Minuten dauern.")),
+                       : Loc.T("Beim ersten Start lädt VoiceAffAIrs das Sprachmodell einmalig herunter (danach läuft alles offline). Das kann je nach Verbindung ein paar Minuten dauern.")),
 
         _ => (Icons.Kind.Keyboard, Theme.Live, Loc.T("Probier es aus"),
               Loc.F("Klick ins Feld, {0} und sprich einen Satz. Dein Text erscheint direkt hier.",

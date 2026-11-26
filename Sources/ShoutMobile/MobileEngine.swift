@@ -259,7 +259,7 @@ final class MobileEngine: ObservableObject {
                 guard let self else { return }
                 guard granted else {
                     self.failureNeedsSettings = true
-                    self.state = .failed(Loc.t("Kein Mikrofon-Zugriff. Öffne die Einstellungen und erlaube das Mikrofon für shout."))
+                    self.state = .failed(Loc.t("Kein Mikrofon-Zugriff. Öffne die Einstellungen und erlaube das Mikrofon für VoiceAffAIrs"))
                     if self.cameFromKeyboard { AppGroup.setPhase(.failed) }
                     return
                 }

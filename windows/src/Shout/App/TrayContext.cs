@@ -94,7 +94,7 @@ public sealed class TrayContext : ApplicationContext
         tray = new NotifyIcon
         {
             Icon = AppIcons.Tray(recording: false),
-            Text = Loc.T("shout. — lokale Diktier-App"),
+            Text = Loc.T("VoiceAffAIrs — lokale Diktier-App"),
             ContextMenuStrip = menu,
             Visible = true,
         };
@@ -181,15 +181,15 @@ public sealed class TrayContext : ApplicationContext
                 Updates.ApplyAndRestart();
                 break;
             case Updater.State.Unsupported:
-                tray.ShowBalloonTip(6000, "shout.", Updates.StatusText, ToolTipIcon.Info);
+                tray.ShowBalloonTip(6000, "VoiceAffAIrs", Updates.StatusText, ToolTipIcon.Info);
                 break;
             default:
                 _ = Task.Run(async () =>
                 {
                     await Updates.CheckAsync();
                     if (Updates.Status == Updater.State.UpToDate)
-                        ui.Post(_ => tray.ShowBalloonTip(4000, "shout.",
-                            Loc.F("shout. {0} ist aktuell.", Updates.CurrentVersion), ToolTipIcon.Info), null);
+                        ui.Post(_ => tray.ShowBalloonTip(4000, "VoiceAffAIrs",
+                            Loc.F("VoiceAffAIrs {0} ist aktuell.", Updates.CurrentVersion), ToolTipIcon.Info), null);
                     else if (Updates.Status == Updater.State.Available)
                         await Updates.DownloadAsync();
                 });
@@ -213,7 +213,7 @@ public sealed class TrayContext : ApplicationContext
         if (Updates.Status == Updater.State.ReadyToRestart && !restartNotified)
         {
             restartNotified = true;
-            tray.ShowBalloonTip(8000, "shout.",
+            tray.ShowBalloonTip(8000, "VoiceAffAIrs",
                 Loc.F("Version {0} ist bereit. Über das Tray-Menü neu starten, um sie zu übernehmen.",
                       Updates.AvailableVersion), ToolTipIcon.Info);
         }
@@ -385,14 +385,14 @@ public sealed class TrayContext : ApplicationContext
             s.Save();
             UpdateMenu();
             settingsForm?.RefreshHotkeyDisplay();
-            tray?.ShowBalloonTip(8000, "shout.",
-                Loc.F("{0} ist von einem anderen Programm belegt — shout. hört jetzt auf {1}. Ändern kannst du das unter „Aufnahme & Text“.",
+            tray?.ShowBalloonTip(8000, "VoiceAffAIrs",
+                Loc.F("{0} ist von einem anderen Programm belegt — VoiceAffAIrs hört jetzt auf {1}. Ändern kannst du das unter „Aufnahme & Text“.",
                       blocked, HotkeyManager.Describe(modifiers, key)), ToolTipIcon.Info);
             return;
         }
 
         UpdateMenu();
-        tray?.ShowBalloonTip(6000, "shout.",
+        tray?.ShowBalloonTip(6000, "VoiceAffAIrs",
             Loc.T("Der Hotkey ist bereits belegt — bitte in den Einstellungen ändern."), ToolTipIcon.Warning);
     }
 
@@ -453,7 +453,7 @@ public sealed class TrayContext : ApplicationContext
         formattingItem.Text = Loc.T("Text aufbereiten");
         pasteLastItem.Text = Loc.T("Zuletzt Gesprochenes einfügen");
         correctLastItem.Text = Loc.T("Letztes Diktat korrigieren …");
-        tray.Text = Loc.T("shout. — lokale Diktier-App");
+        tray.Text = Loc.T("VoiceAffAIrs — lokale Diktier-App");
     }
 
     // MARK: Letztes Diktat
@@ -539,7 +539,7 @@ public sealed class TrayContext : ApplicationContext
         {
             SetState(State.Failed);
             FinishPill();
-            tray.ShowBalloonTip(4000, "shout.",
+            tray.ShowBalloonTip(4000, "VoiceAffAIrs",
                 Loc.F("Aufnahme konnte nicht gestartet werden: {0}", ex.Message), ToolTipIcon.Error);
         }
     }
@@ -638,7 +638,7 @@ public sealed class TrayContext : ApplicationContext
             State.Recording => Loc.T("Ich höre zu …"),
             State.Working => Loc.T("Verarbeite …"),
             State.Failed => statusItem.Text,
-            _ => "shout.",
+            _ => "VoiceAffAIrs",
         };
         dictateItem.Text = state == State.Recording ? Loc.T("Aufnahme stoppen") : Loc.T("Diktieren");
         dictateItem.Enabled = state is State.Idle or State.Recording or State.Failed;
@@ -733,7 +733,7 @@ public sealed class TrayContext : ApplicationContext
         {
             var answer = MessageBox.Show(
                 Loc.T("Es läuft noch eine Datei-Verarbeitung. Beim Beenden geht sie verloren. Trotzdem beenden?"),
-                "shout.", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
+                "VoiceAffAIrs", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
             if (answer != DialogResult.Yes) return;
         }
         ExitThread();

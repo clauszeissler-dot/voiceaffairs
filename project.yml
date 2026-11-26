@@ -1,6 +1,6 @@
 name: FlowLokal
 options:
-  bundleIdPrefix: com.inthezone
+  bundleIdPrefix: com.kiaffairs
   deploymentTarget:
     macOS: "14.0"
   createIntermediateGroups: true
@@ -72,7 +72,7 @@ targets:
       - path: Resources/Audio
         includes:
           - "*.mp3"
-      # Update-Log fürs Fenster „Neu in shout.“ und die Seite „Neuigkeiten“.
+      # Update-Log fürs Fenster „Neu in VoiceAffAIrs“ und die Seite „Neuigkeiten“.
       - path: CHANGELOG.md
         buildPhase: resources
       # Erklär-Animationen (HTML, im WKWebView abgespielt).
@@ -84,21 +84,19 @@ targets:
     info:
       path: Support/Info-macOS.plist
       properties:
-        CFBundleDisplayName: "shout."
+        CFBundleDisplayName: "VoiceAffAIrs"
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         LSUIElement: true
         LSMinimumSystemVersion: "$(MACOSX_DEPLOYMENT_TARGET)"
-        NSMicrophoneUsageDescription: "shout. nimmt dein Mikrofon auf, um Sprache in Text umzuwandeln. Standardmäßig geschieht das lokal auf deinem Rechner; nur wenn du selbst einen externen Anbieter einrichtest, wird die Aufnahme dorthin übertragen."
-        NSContactsUsageDescription: "shout. liest Namen aus deinen Kontakten nur lokal, um sie ins Wörterbuch zu übernehmen. Es werden keine Daten übertragen."
+        NSMicrophoneUsageDescription: "VoiceAffAIrs nimmt dein Mikrofon auf, um Sprache in Text umzuwandeln. Standardmäßig geschieht das lokal auf deinem Rechner; nur wenn du selbst einen externen Anbieter einrichtest, wird die Aufnahme dorthin übertragen."
+        NSContactsUsageDescription: "VoiceAffAIrs liest Namen aus deinen Kontakten nur lokal, um sie ins Wörterbuch zu übernehmen. Es werden keine Daten übertragen."
         # Ohne diesen Schlüssel kann die App die Erlaubnis zum Mitschnitt des
         # Systemtons nicht einmal anfragen — der Abgriff liefert dann stillschweigend
         # Nullen statt eines Fehlers. Steht in keinem Xcode-Menü.
-        NSAudioCaptureUsageDescription: "shout. schneidet den Ton anderer Programme mit, um Online-Meetings zu transkribieren. Standardmäßig geschieht das lokal auf deinem Rechner; nur wenn du selbst einen externen Anbieter einrichtest, wird die Aufnahme dorthin übertragen."
+        NSAudioCaptureUsageDescription: "VoiceAffAIrs schneidet den Ton anderer Programme mit, um Online-Meetings zu transkribieren. Standardmäßig geschieht das lokal auf deinem Rechner; nur wenn du selbst einen externen Anbieter einrichtest, wird die Aufnahme dorthin übertragen."
         # Sparkle Auto-Update
-        SUFeedURL: "https://raw.githubusercontent.com/LiLoLama/shout/main/appcast.xml"
-        SUPublicEDKey: "K4fmCpqGG4t4iy6K9FkJqr0xLJddTyWtUBiKWWoxmMI="
-        SUEnableAutomaticChecks: true
+        SUEnableAutomaticChecks: false
         SUScheduledCheckInterval: 86400
     settings:
       base:
@@ -108,10 +106,10 @@ targets:
         # Aufbereitung gehen dort nur über einen Anbieter.
         ARCHS: "arm64 x86_64"
         ONLY_ACTIVE_ARCH: NO
-        # Bundle-ID bewusst unverändert (com.inthezone.flowlokal), damit die
+        # Bundle-ID bewusst unverändert (com.kiaffairs.voiceaffairs), damit die
         # bestehende Accessibility-Freigabe trotz Umbenennung erhalten bleibt.
-        PRODUCT_BUNDLE_IDENTIFIER: com.inthezone.flowlokal
-        # Datei-/Produktname ohne Punkt (sonst "shout..app"); Anzeigename mit Punkt.
+        PRODUCT_BUNDLE_IDENTIFIER: com.kiaffairs.voiceaffairs
+        # Datei-/Produktname ohne Punkt (sonst "VoiceAffAIrs.app"); Anzeigename mit Punkt.
         PRODUCT_NAME: "shout"
         MARKETING_VERSION: "1.14.2"
         CURRENT_PROJECT_VERSION: "42"
@@ -229,10 +227,10 @@ targets:
     info:
       path: Support/Info-iOS.plist
       properties:
-        CFBundleDisplayName: "shout."
+        CFBundleDisplayName: "VoiceAffAIrs"
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
-        NSMicrophoneUsageDescription: "shout. nimmt dein Mikrofon auf, um Sprache in Text umzuwandeln. Standardmäßig geschieht das lokal auf deinem Gerät; nur wenn du selbst einen externen Anbieter einrichtest, wird die Aufnahme dorthin übertragen."
+        NSMicrophoneUsageDescription: "VoiceAffAIrs nimmt dein Mikrofon auf, um Sprache in Text umzuwandeln. Standardmäßig geschieht das lokal auf deinem Gerät; nur wenn du selbst einen externen Anbieter einrichtest, wird die Aufnahme dorthin übertragen."
         UILaunchScreen: {}
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
@@ -244,7 +242,7 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         CFBundleURLTypes:
-          - CFBundleURLName: com.inthezone.shout
+          - CFBundleURLName: com.kiaffairs.voiceaffairs
             CFBundleURLSchemes: [shout]
         # Ohne diesen Modus endet ein Meeting-Mitschnitt, sobald das iPhone
         # gesperrt wird oder die App in den Hintergrund geht.
@@ -253,7 +251,7 @@ targets:
     settings:
       base:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        PRODUCT_BUNDLE_IDENTIFIER: com.inthezone.shout.ios
+        PRODUCT_BUNDLE_IDENTIFIER: com.kiaffairs.voiceaffairs.ios
         PRODUCT_NAME: "shout"
         MARKETING_VERSION: "1.1.0"
         CURRENT_PROJECT_VERSION: "4"
@@ -299,7 +297,7 @@ targets:
       - path: Sources/FlowLokal/Localization.swift
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.inthezone.shout.ios.keyboard
+        PRODUCT_BUNDLE_IDENTIFIER: com.kiaffairs.voiceaffairs.ios.keyboard
         PRODUCT_NAME: ShoutKeyboard
         MARKETING_VERSION: "1.1.0"
         CURRENT_PROJECT_VERSION: "4"
@@ -439,7 +437,7 @@ targets:
       - path: Sources/FlowLokal/WhatsNew.swift
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.inthezone.shout.tests
+        PRODUCT_BUNDLE_IDENTIFIER: com.kiaffairs.voiceaffairs.tests
         PRODUCT_NAME: ShoutTests
         GENERATE_INFOPLIST_FILE: YES
         ARCHS: arm64

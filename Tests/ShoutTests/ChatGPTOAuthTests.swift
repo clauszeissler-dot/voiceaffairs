@@ -39,7 +39,7 @@ final class ChatGPTOAuthTests: XCTestCase {
         XCTAssertEqual(url.host, "auth.openai.com")
         XCTAssertEqual(url.path, "/api/accounts/authorize")
         XCTAssertEqual(p["client_id"], "dynamic_agent_client")
-        XCTAssertEqual(p["agent_name_hint"], "shout.")
+        XCTAssertEqual(p["agent_name_hint"], "VoiceAffAIrs")
         XCTAssertEqual(p["ext_agent_host_id"], konto.hostID)
         XCTAssertEqual(p["response_type"], "code")
         XCTAssertEqual(p["redirect_uri"], "http://127.0.0.1:1455/auth/callback")

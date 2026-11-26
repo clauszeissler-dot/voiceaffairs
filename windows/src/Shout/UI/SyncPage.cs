@@ -34,7 +34,7 @@ internal sealed class SyncPage : PageBase
 
         var transfer = new ConsoleBox { Title = Loc.T("Daten übertragen") };
         transfer.Add(TextBlock.Body(Loc.T(
-            "shout. speichert alles lokal — keine Cloud. Für ein zweites Gerät exportierst du eine Datei, kopierst sie hinüber (USB-Stick, Netzwerk …) und importierst sie dort. Die Datei passt auch zur Mac- und iPhone-App.")), 0);
+            "VoiceAffAIrs speichert alles lokal — keine Cloud. Für ein zweites Gerät exportierst du eine Datei, kopierst sie hinüber (USB-Stick, Netzwerk …) und importierst sie dort. Die Datei passt auch zur Mac- und iPhone-App.")), 0);
         transfer.Add(new Cluster(new Control[] { export, import }), 14);
         transfer.Add(status);
         Push(transfer);
@@ -87,7 +87,7 @@ internal sealed class SyncPage : PageBase
         if (dialog.ShowDialog() != DialogResult.OK) return;
         if (MessageBox.Show(
                 Loc.T("Import ERSETZT Wörterbuch, Verlauf und Statistiken auf diesem Gerät. Fortfahren?"),
-                "shout.", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+                "VoiceAffAIrs", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
 
         ShowStatus(BackupBundle.ImportFromFile(dialog.FileName, dictionary, history, stats));
     }
@@ -101,7 +101,7 @@ internal sealed class SyncPage : PageBase
 }
 
 /// <summary>
-/// „Unterstützen" — shout. ist Open Source; wer mag, unterstützt freiwillig
+/// „Unterstützen" — VoiceAffAIrs ist Open Source; wer mag, unterstützt freiwillig
 /// (Mac: SupportView.swift).
 /// </summary>
 internal sealed class SupportPage : PageBase
@@ -134,7 +134,7 @@ internal sealed class SupportPage : PageBase
         {
             try
             {
-                Clipboard.SetText($"shout. {updates.CurrentVersion} ({Environment.OSVersion.Version})");
+                Clipboard.SetText($"VoiceAffAIrs {updates.CurrentVersion} ({Environment.OSVersion.Version})");
                 updateStatus.SetText(Loc.T("Version in die Zwischenablage kopiert."));
             }
             catch
@@ -145,7 +145,7 @@ internal sealed class SupportPage : PageBase
         };
 
         var updatePanel = new ConsoleBox { Title = Loc.T("Aktualisierung") };
-        updatePanel.Add(new TextBlock(Loc.F("shout. {0} für Windows", updates.CurrentVersion),
+        updatePanel.Add(new TextBlock(Loc.F("VoiceAffAIrs {0} für Windows", updates.CurrentVersion),
                                       Theme.RowTitle, Theme.Gray(0.9)), 0);
         updatePanel.Add(updateStatus, 6);
         updatePanel.Add(new Cluster(new Control[] { updateButton, copyVersion }), 14);
@@ -162,7 +162,7 @@ internal sealed class SupportPage : PageBase
         intro.PaintContent = (g, inner) =>
         {
             Icons.Draw(g, Icons.Kind.Heart, new RectangleF(inner.X, inner.Y, 36, 36), Theme.Live, 30f);
-            TextRenderer.DrawText(g, Loc.T("shout. ist Open Source"), Theme.PageTitle,
+            TextRenderer.DrawText(g, Loc.T("VoiceAffAIrs ist Open Source"), Theme.PageTitle,
                                   new Rectangle(inner.X + 48, inner.Y + 2, inner.Width - 48, 24),
                                   Theme.Gray(0.95), TextFormatFlags.NoPrefix);
             TextRenderer.DrawText(g, Loc.T("Kostenlos, quelloffen und komplett lokal."), Theme.Small,
@@ -170,11 +170,11 @@ internal sealed class SupportPage : PageBase
                                   Theme.Gray(0.58), TextFormatFlags.NoPrefix);
         };
         intro.Add(TextBlock.Body(Loc.T(
-            "shout. entsteht in meiner freien Zeit. Wenn dir die App hilft und du die Weiterentwicklung unterstützen möchtest, freue ich mich riesig — freiwillig, ohne Verpflichtung.")), 0);
+            "VoiceAffAIrs entsteht in meiner freien Zeit. Wenn dir die App hilft und du die Weiterentwicklung unterstützen möchtest, freue ich mich riesig — freiwillig, ohne Verpflichtung.")), 0);
         intro.Add(new Cluster(new Control[] { donate, source }), 14);
         Push(intro);
 
-        var points = new ConsolePanel { Title = Loc.T("Was shout. ausmacht") };
+        var points = new ConsolePanel { Title = Loc.T("Was VoiceAffAIrs ausmacht") };
         points.Add(new PanelRow
         {
             Title = Loc.T("Frei & quelloffen"),
@@ -190,7 +190,7 @@ internal sealed class SupportPage : PageBase
         points.Add(new PanelRow
         {
             Title = Loc.T("Aktiv gepflegt"),
-            Help = Loc.T("Ich bemühe mich, shout. aktuell zu halten, zu verbessern und zu erweitern."),
+            Help = Loc.T("Ich bemühe mich, VoiceAffAIrs aktuell zu halten, zu verbessern und zu erweitern."),
             Icon = Icons.Kind.Branch,
         });
         Push(points);

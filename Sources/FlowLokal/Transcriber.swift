@@ -15,8 +15,8 @@ enum TranscriberError: Error { case notLoaded }
 /// zerreißen.
 actor Transcriber {
 
-    /// Abfragbar per `log show --predicate 'subsystem == "com.inthezone.flowlokal"'`.
-    private static let log = Logger(subsystem: "com.inthezone.flowlokal", category: "diktat")
+    /// Abfragbar per `log show --predicate 'subsystem == "com.kiaffairs.voiceaffairs"'`.
+    private static let log = Logger(subsystem: "com.kiaffairs.voiceaffairs", category: "diktat")
 
     /// Baut den Erkenner. Als Closure hereingegeben, damit diese Datei WhisperKit
     /// nicht kennt und im Testziel liegen kann — vorher war der Wachhund nicht

@@ -26,7 +26,7 @@ public static class ForegroundApp
     /// <summary>
     /// Name der Programmdatei des Vordergrundfensters, klein geschrieben und ohne
     /// Endung („outlook", „code"). <c>null</c>, wenn es sich nicht ermitteln lässt
-    /// oder shout. selbst vorne ist.
+    /// oder VoiceAffAIrs selbst vorne ist.
     /// </summary>
     public static string? Current()
     {

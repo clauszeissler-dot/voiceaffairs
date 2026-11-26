@@ -3,7 +3,7 @@ import XCTest
 final class ChangelogParserTests: XCTestCase {
 
     private let beispiel = """
-    # shout. — Neuigkeiten
+    # VoiceAffAIrs — Neuigkeiten
 
     Vorspann, wird ignoriert.
 

@@ -13,7 +13,7 @@ struct MobileDictionaryView: View {
             Form {
                 Section {
                     VStack(alignment: .leading, spacing: 8) {
-                        TextField(Loc.t("Neuer Begriff (z. B. inthezone)"), text: $newTerm)
+                        TextField(Loc.t("Neuer Begriff (z. B. AffAIrs)"), text: $newTerm)
                             .textFieldStyle(.roundedBorder)
                             .autocorrectionDisabled()
                             .onSubmit(addTerm)
@@ -37,7 +37,7 @@ struct MobileDictionaryView: View {
                 } header: {
                     Text(Loc.t("Begriffe"))
                 } footer: {
-                    Text(Loc.t("Eigennamen und Fachbegriffe, die shout. richtig schreiben soll."))
+                    Text(Loc.t("Eigennamen und Fachbegriffe, die VoiceAffAIrs richtig schreiben soll."))
                 }
 
                 Section {

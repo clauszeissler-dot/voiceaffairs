@@ -33,7 +33,7 @@ internal sealed class CorrectionForm : Form
 
         var hint = new Label
         {
-            Text = Loc.T("Bessere falsch erkannte Wörter aus. shout. lernt die Korrekturen fürs nächste Mal — in jedem Programm."),
+            Text = Loc.T("Bessere falsch erkannte Wörter aus. VoiceAffAIrs lernt die Korrekturen fürs nächste Mal — in jedem Programm."),
             AutoSize = false, Height = 40, Dock = DockStyle.Top,
             ForeColor = Theme.Gray(0.55), BackColor = Theme.Window, Font = Theme.Help,
             Padding = new Padding(20, 10, 20, 0),

@@ -4,7 +4,7 @@ final class ProviderKeychainTests: XCTestCase {
 
     /// Eigene Service-Kennung, damit die Tests die echte Keychain der App nicht
     /// anfassen.
-    private let service = "com.inthezone.flowlokal.provider.tests"
+    private let service = "com.kiaffairs.voiceaffairs.provider.tests"
 
     override func tearDown() {
         try? ProviderKeychain.delete(for: "test", service: service)

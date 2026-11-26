@@ -144,7 +144,7 @@ final class ModelPathsTests: XCTestCase {
 
     /// Die Verknüpfungen sind der einzige Unterschied zwischen „nicht
     /// auffindbar" und „nie da gewesen". Gehen sie beim Sichern verloren, böte
-    /// shout. für ein bloß abgehängtes Laufwerk einen Neu-Download an.
+    /// VoiceAffAIrs für ein bloß abgehängtes Laufwerk einen Neu-Download an.
     func testVerknuepfungenUeberlebenSichernUndLaden() {
         var pfade = ModelPaths.laden(aus: defaults, vorgabe: { self.ordner("vorgabe") })
         pfade.verknuepfungMerken("mlx-community/modell-a", pfad: ordner("platte/modell-a"))
@@ -261,7 +261,7 @@ final class ModelPathsTests: XCTestCase {
                         "mlx-community/modell-c": ordner("lmstudio/modell-c")])
     }
 
-    /// Wer einen Suchordner entfernt, will nicht, dass shout. weiter daraus
+    /// Wer einen Suchordner entfernt, will nicht, dass VoiceAffAIrs weiter daraus
     /// lädt — auch nicht über einen gemerkten Fund.
     func testEntfernterOrdnerVerliertSeineFunde() {
         var pfade = ModelPaths.laden(aus: defaults, vorgabe: { self.ordner("vorgabe") })

@@ -12,7 +12,7 @@ import Foundation
 /// Aufbereitung bliebe dauerhaft und unbemerkt tot.
 ///
 /// Absichtlich klein: ein gemerkter Fehlschlag je Kennung, nur im Speicher.
-/// Er muss den Programmlauf nicht überleben — wer shout. neu startet, darf es
+/// Er muss den Programmlauf nicht überleben — wer VoiceAffAIrs neu startet, darf es
 /// noch einmal versuchen, und ein reparierter fremder Ordner soll nicht für
 /// immer verbrannt sein.
 final class Abkuerzungsgedaechtnis: @unchecked Sendable {

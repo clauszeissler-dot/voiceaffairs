@@ -10,8 +10,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <Version>1.3.0</Version>
-    <Product>shout.</Product>
-    <Company>inthezone</Company>
+    <Product>VoiceAffAIrs</Product>
+    <Company>KI AffAIrs</Company>
     <Description>Lokale, private Diktier-App — Windows-Version</Description>
     <ApplicationIcon>..\..\assets\shout.ico</ApplicationIcon>
     <!-- Erlaubt das Kompilieren des Windows-Targets auch auf macOS/Linux

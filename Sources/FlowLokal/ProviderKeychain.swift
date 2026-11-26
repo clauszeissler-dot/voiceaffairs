@@ -16,7 +16,7 @@ import Security
 ///    protokolliert.
 enum ProviderKeychain {
 
-    static let defaultService = "com.inthezone.flowlokal.provider"
+    static let defaultService = "com.kiaffairs.voiceaffairs.provider"
 
     /// Ein Keychain-Fehler mit dem rohen `OSStatus`. Bewusst ohne Anzeigetext:
     /// die Oberfläche ist zweisprachig und übersetzt selbst.

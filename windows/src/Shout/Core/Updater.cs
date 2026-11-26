@@ -9,13 +9,13 @@ namespace Shout.Core;
 /// Windows-Pendant zu Sparkle in der Mac-App.
 ///
 /// Funktioniert nur in einer per Setup.exe installierten Kopie: dort verwaltet
-/// Velopack die Versionsordner unter %LOCALAPPDATA%\shout. Läuft die App direkt
+/// Velopack die Versionsordner unter %LOCALAPPDATA%\VoiceAffAIrs Läuft die App direkt
 /// aus einem Build-Ordner, meldet <see cref="IsSupported"/> false und die
 /// Oberfläche weist darauf hin, statt einen Fehler zu zeigen.
 /// </summary>
 public sealed class Updater
 {
-    private const string RepoUrl = "https://github.com/LiLoLama/shout";
+    private const string RepoUrl = "https://github.com/clauszeissler-dot/voiceaffairs";
 
     public enum State
     {
@@ -149,7 +149,7 @@ public sealed class Updater
         State.Unsupported => Loc.T(
             "Automatische Aktualisierung steht nur in der installierten Version zur Verfügung (Setup.exe von der Releases-Seite). Diese Kopie läuft aus einem Programmordner."),
         State.Checking => Loc.T("Suche nach Aktualisierungen …"),
-        State.UpToDate => Loc.T("shout. ist aktuell."),
+        State.UpToDate => Loc.T("VoiceAffAIrs ist aktuell."),
         State.Available => Loc.F("Version {0} ist verfügbar.", AvailableVersion),
         State.Downloading => Loc.F("Wird geladen … {0} %", Progress),
         State.ReadyToRestart => Loc.F("Version {0} ist bereit — beim Neustart wird sie übernommen.", AvailableVersion),

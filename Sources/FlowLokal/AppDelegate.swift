@@ -29,7 +29,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         didSet {
             updateStatusItem()
             // Verlässt der Zustand Aufnahme und Verarbeitung (Zustellung, Abbruch, Fehler,
-            // verworfene Aufnahme), kommt ein aufgeschobenes „Neu in shout.“ nach. Kurz
+            // verworfene Aufnahme), kommt ein aufgeschobenes „Neu in VoiceAffAIrs“ nach. Kurz
             // verzögert: Das Einfügen des Diktats soll vorher im Zielfeld angekommen sein.
             if whatsNewPending, state != .recording, state != .working {
                 whatsNewPending = false
@@ -196,8 +196,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
 
     /// Sparkle-Auto-Update: prüft beim Start (SUEnableAutomaticChecks) und per
     /// Menüpunkt gegen den Appcast; installiert EdDSA-signierte Updates per Klick.
+    /// VoiceAffAIrs: ohne `SUFeedURL` in der Info.plist (Fork ohne eigenen Kanal)
+    /// startet Sparkle nicht, damit nie ein Update des Originals installiert wird.
+    private static let updatesConfigured = Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") != nil
     private let updaterController = SPUStandardUpdaterController(
-        startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
+        startingUpdater: AppDelegate.updatesConfigured, updaterDelegate: nil, userDriverDelegate: nil)
     private var lastInsertedText = ""
     private var correctionWindow: NSWindow?
 
@@ -206,7 +209,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     private let dashboardModel = DashboardModel()
     private var dashboardWindow: NSWindow?
     private var onboardingWindow: NSWindow?
-    /// Fenster „Neu in shout.“; `nil` heißt: zu oder nie geöffnet. Zugleich die Sperre
+    /// Fenster „Neu in VoiceAffAIrs“; `nil` heißt: zu oder nie geöffnet. Zugleich die Sperre
     /// gegen doppeltes Schließen (Knopf und `windowWillClose` führen zum selben Pfad).
     private var whatsNewWindow: NSWindow?
     /// Das Fenster sollte erscheinen, aber eine Aufnahme lief gerade.
@@ -247,7 +250,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     /// Setter — ohne Beobachter bliebe der Zauberstab auf altem Stand.
     private var formattingObserver: AnyCancellable?
 
-    /// Zuletzt aktive Fremd-App (nicht shout.) — Ziel fürs Einfügen aus dem Verlauf.
+    /// Zuletzt aktive Fremd-App (nicht VoiceAffAIrs) — Ziel fürs Einfügen aus dem Verlauf.
     private var lastExternalApp: NSRunningApplication?
     /// Ziel von „Ablegen“ im Scratchpad — spiegelt `lastExternalApp` für den Knopf.
     private let handoffTarget = HandoffTarget()
@@ -273,12 +276,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         let appItem = NSMenuItem()
         mainMenu.addItem(appItem)
         let appMenu = NSMenu()
-        let aboutItem = appMenu.addItem(withTitle: Loc.t("Über shout. …"), action: #selector(openAbout), keyEquivalent: "")
+        let aboutItem = appMenu.addItem(withTitle: Loc.t("Über VoiceAffAIrs …"), action: #selector(openAbout), keyEquivalent: "")
         aboutItem.target = self
         let newsItem = appMenu.addItem(withTitle: Loc.t("Neuigkeiten …"), action: #selector(openNews), keyEquivalent: "")
         newsItem.target = self
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: Loc.t("shout. beenden"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appMenu.addItem(withTitle: Loc.t("VoiceAffAIrs beenden"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         appItem.submenu = appMenu
 
         let editItem = NSMenuItem()
@@ -372,7 +375,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
             openDashboard(.aufnahme)
         }
 
-        // „Neu in shout.“: erst nach dem Start, nie mitten in eine Aufnahme.
+        // „Neu in VoiceAffAIrs“: erst nach dem Start, nie mitten in eine Aufnahme.
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
             self?.showWhatsNewIfNeeded()
         }
@@ -418,7 +421,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         // Die Größe bestimmt das Fenster (Vorgabe unten, vom Nutzer veränderbar), nicht die Ansicht.
         hosting.sizingOptions = []
         let window = NSWindow(contentViewController: hosting)
-        window.title = "shout."
+        window.title = "VoiceAffAIrs"
         window.styleMask = [.titled, .closable, .resizable, .fullSizeContentView]
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
@@ -447,7 +450,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
                 onRetryModel: { [weak self] in self?.retryLoadModel() }
             )
             let window = NSWindow(contentViewController: NSHostingController(rootView: view))
-            window.title = "shout."
+            window.title = "VoiceAffAIrs"
             window.styleMask = [.titled, .closable, .fullSizeContentView]
             window.titlebarAppearsTransparent = true
             window.titleVisibility = .hidden
@@ -528,7 +531,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         )
         let hosting = NSHostingController(rootView: view)
         let window = NSWindow(contentViewController: hosting)
-        window.title = Loc.t("shout. — Korrigieren")
+        window.title = Loc.t("VoiceAffAIrs — Korrigieren")
         window.styleMask = [.titled, .closable]
         window.isReleasedWhenClosed = false
         window.delegate = self
@@ -645,7 +648,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     private func startMeetingRecording(_ meeting: MeetingDetector.Meeting, icon: NSImage?) {
         guard !intelOhneSpracherkennung else {
             meetingPrompt.showDone(appName: meeting.name, icon: icon,
-                                   message: Loc.t("Auf Intel-Macs erkennt shout. Sprache nur über einen Anbieter. Richte ihn unter „Modelle“ ein."),
+                                   message: Loc.t("Auf Intel-Macs erkennt VoiceAffAIrs Sprache nur über einen Anbieter. Richte ihn unter „Modelle“ ein."),
                                    onOpen: { [weak self] in self?.openDashboard(.modelle) })
             meetingDetector.decline(meeting)
             return
@@ -857,7 +860,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         scratchpadMenuItem = padItem
         updateScratchpadMenuItem()
 
-        let openItem = NSMenuItem(title: Loc.t("shout. öffnen …"), action: #selector(openMainWindow), keyEquivalent: ",")
+        let openItem = NSMenuItem(title: Loc.t("VoiceAffAIrs öffnen …"), action: #selector(openMainWindow), keyEquivalent: ",")
         openItem.target = self
         menu.addItem(openItem)
 
@@ -875,9 +878,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
                                     action: #selector(SPUStandardUpdaterController.checkForUpdates(_:)),
                                     keyEquivalent: "")
         updateItem.target = updaterController
-        menu.addItem(updateItem)
+        if Self.updatesConfigured { menu.addItem(updateItem) }
 
-        let aboutItem = NSMenuItem(title: Loc.t("Über shout. …"), action: #selector(openAbout), keyEquivalent: "")
+        let aboutItem = NSMenuItem(title: Loc.t("Über VoiceAffAIrs …"), action: #selector(openAbout), keyEquivalent: "")
         aboutItem.target = self
         menu.addItem(aboutItem)
 
@@ -1024,7 +1027,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     @objc private func openMainWindow() { openDashboard(.aufnahme) }
     @objc private func openDictionaryTab() { openDashboard(.woerterbuch) }
 
-    /// „Über shout." — dasselbe Popover, das auch der Klick auf die Wortmarke öffnet.
+    /// „Über VoiceAffAIrs" — dasselbe Popover, das auch der Klick auf die Wortmarke öffnet.
     @objc private func openAbout() {
         openDashboard(dashboardModel.tab)
         dashboardModel.showAbout = true
@@ -1044,12 +1047,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
 
     /// Reicht den Sparkle-Updater als Closures an die Views weiter (kein Sparkle-Import dort).
     private var updateBridge: UpdateBridge {
+        guard Self.updatesConfigured else { return .disabled }
         let updater = updaterController.updater
         return UpdateBridge(
             check: { updater.checkForUpdates() },
             lastCheck: { updater.lastUpdateCheckDate },
             automatic: { updater.automaticallyChecksForUpdates },
-            setAutomatic: { updater.automaticallyChecksForUpdates = $0 }
+            setAutomatic: { updater.automaticallyChecksForUpdates = $0 },
+            available: true
         )
     }
 
@@ -1094,7 +1099,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
                 explainerKeys: { [weak self] in self?.explainerKeys ?? [] }
             )
             let window = NSWindow(contentViewController: NSHostingController(rootView: view))
-            window.title = "shout."
+            window.title = "VoiceAffAIrs"
             window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
             window.titlebarAppearsTransparent = true
             window.titleVisibility = .hidden
@@ -1127,7 +1132,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
             rootView: TranscriptWindowView(job: job, queue: fileQueue,
                                            formatterReady: dashboardModel.formatterReady))
         let window = NSWindow(contentViewController: hosting)
-        window.title = Loc.f("shout. — %@", job.name)
+        window.title = Loc.f("VoiceAffAIrs — %@", job.name)
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
         window.setContentSize(NSSize(width: 820, height: 620))
         window.minSize = NSSize(width: 620, height: 420)
@@ -1203,7 +1208,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
             return Loc.t("Ungültige Backup-Datei.")
         }
         guard bundle.version <= BackupBundle.currentVersion else {
-            return Loc.t("Dieses Backup stammt aus einer neueren Version von shout. Bitte zuerst die App aktualisieren.")
+            return Loc.t("Dieses Backup stammt aus einer neueren Version von VoiceAffAIrs Bitte zuerst die App aktualisieren.")
         }
 
         dictionary.replaceContents(bundle.dictionary)
@@ -1468,7 +1473,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         warnedAboutAccessibility = true
         let alert = NSAlert()
         alert.messageText = Loc.t("Einfügen braucht die Bedienungshilfen.")
-        alert.informativeText = Loc.t("Der Text liegt in der Zwischenablage — ⌘V setzt ihn ein. Damit shout. das selbst kann, muss es unter „Bedienungshilfen“ freigegeben sein.")
+        alert.informativeText = Loc.t("Der Text liegt in der Zwischenablage — ⌘V setzt ihn ein. Damit VoiceAffAIrs das selbst kann, muss es unter „Bedienungshilfen“ freigegeben sein.")
         alert.addButton(withTitle: Loc.t("Einstellungen öffnen"))
         alert.addButton(withTitle: Loc.t("Später"))
         guard alert.runModal() == .alertFirstButtonReturn else { return }
@@ -1573,7 +1578,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
             // Kein Download-Problem: Auf Intel lädt kein lokales Modell, auch das
             // vorherige nicht. „Offline?“ schickte den Nutzer auf die falsche Fährte.
             UserDefaults.standard.set(previous, forKey: "asrModel")
-            dashboardModel.modelNote = Loc.t("Auf Intel-Macs erkennt shout. Sprache nur über einen Anbieter. Richte ihn unter „Modelle“ ein.")
+            dashboardModel.modelNote = Loc.t("Auf Intel-Macs erkennt VoiceAffAIrs Sprache nur über einen Anbieter. Richte ihn unter „Modelle“ ein.")
         } catch {
             // Laden fehlgeschlagen (z. B. offline) → vorheriges Modell wiederherstellen,
             // damit die App funktionsfähig bleibt und nicht still Diktate verschluckt.
@@ -1683,7 +1688,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
 
     private func installHotkeyMonitors() {
         for matching in [NSEvent.EventTypeMask.flagsChanged, .keyDown, .keyUp] {
-            // Global: Ereignisse für andere Apps. Lokal: für shout. selbst.
+            // Global: Ereignisse für andere Apps. Lokal: für VoiceAffAIrs selbst.
             if let m = NSEvent.addGlobalMonitorForEvents(matching: matching, handler: { [weak self] event in
                 self?.route(event, local: false)
             }) { eventMonitors.append(m) }
@@ -1714,7 +1719,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         // im Sekundentakt und feste Shortcuts feuern mehrfach).
         guard !event.isARepeat else { return }
 
-        // Eine Scratchpad-Taste wird nur aus shout. selbst aufgenommen. Ein Druck in
+        // Eine Scratchpad-Taste wird nur aus VoiceAffAIrs selbst aufgenommen. Ein Druck in
         // einer anderen App (⌥L für „@“ in Mail) würde sonst angemeldet und danach
         // systemweit verschluckt. Fremde Ereignisse laufen normal weiter.
         if local, NSApp.isActive, let rolle = scratchpadSettings.capturing {
@@ -1787,7 +1792,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         guard let pressed = settings.modifierPressed(in: event) else { return }
         if pressed {
             // Während eine Scratchpad-Taste aufgenommen wird, gehört die ⌥ zur neuen
-            // Kombination und startet kein Diktat — in shout. selbst, nicht anderswo.
+            // Kombination und startet kein Diktat — in VoiceAffAIrs selbst, nicht anderswo.
             guard !local || scratchpadSettings.capturing == nil else { return }
             dictationModifierDownAt = ProcessInfo.processInfo.systemUptime
             dictationModifierClaimed = false
@@ -2172,7 +2177,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         NSApp.activate(ignoringOtherApps: true)
         let alert = NSAlert()
         alert.messageText = Loc.t("Noch keine Spracherkennung eingerichtet.")
-        alert.informativeText = Loc.t("Auf Intel-Macs erkennt shout. Sprache nur über einen Anbieter. Richte ihn unter „Modelle“ ein.")
+        alert.informativeText = Loc.t("Auf Intel-Macs erkennt VoiceAffAIrs Sprache nur über einen Anbieter. Richte ihn unter „Modelle“ ein.")
         alert.addButton(withTitle: Loc.t("Modelle öffnen"))
         alert.addButton(withTitle: Loc.t("Später"))
         guard alert.runModal() == .alertFirstButtonReturn else { return }

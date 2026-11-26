@@ -1,7 +1,7 @@
 import Foundation
 import Combine
 
-/// Persönliches Wörterbuch für shout.
+/// Persönliches Wörterbuch für VoiceAffAIrs
 ///
 /// Zwei Bestandteile:
 ///  - `terms`: Eigennamen/Fachbegriffe. Werden dem Formatting-LLM als „exakt so

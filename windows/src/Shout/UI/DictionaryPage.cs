@@ -28,7 +28,7 @@ internal sealed class DictionaryPage : PageBase, IRefreshablePage
 
         // MARK: Begriffe
 
-        termField = new ConsoleTextField(Loc.T("Neuer Begriff (z. B. inthezone)"), 240);
+        termField = new ConsoleTextField(Loc.T("Neuer Begriff (z. B. AffAIrs)"), 240);
         var addTerm = new ConsoleButton(Loc.T("Hinzufügen"));
         addTerm.Click2 += AddTerm;
         termField.Inner.KeyDown += (_, e) =>
@@ -41,7 +41,7 @@ internal sealed class DictionaryPage : PageBase, IRefreshablePage
         var importFile = new ConsoleButton(Loc.T("Aus Datei (CSV/TXT) …"));
         importFile.Click2 += ImportFromFile;
 
-        var termsBox = new ConsoleBox { Title = Loc.T("Wörter, die shout. richtig schreiben soll") };
+        var termsBox = new ConsoleBox { Title = Loc.T("Wörter, die VoiceAffAIrs richtig schreiben soll") };
         termsBox.Add(new Cluster(new Control[] { termField, addTerm }) { StretchFirst = true }, 0);
         termsBox.Add(new Cluster(new Control[] { importFile, importStatus }));
         termsBox.Add(emptyTerms);

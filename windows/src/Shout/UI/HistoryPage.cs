@@ -20,7 +20,7 @@ internal sealed class HistoryPage : PageBase, IRefreshablePage
         clearAll = new ConsoleButton(Loc.T("Alle löschen"));
         clearAll.Click2 += () =>
         {
-            if (MessageBox.Show(Loc.T("Gesamten Verlauf löschen?"), "shout.",
+            if (MessageBox.Show(Loc.T("Gesamten Verlauf löschen?"), "VoiceAffAIrs",
                     MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
             history.Clear();
             Rebuild();

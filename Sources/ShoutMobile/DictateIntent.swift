@@ -5,7 +5,7 @@ import AppIntents
 /// beginnt sofort mit der Aufnahme — der iOS-Ersatz für den globalen Hotkey.
 struct DictateIntent: AppIntent {
     static let title: LocalizedStringResource = "Diktieren"
-    static let description = IntentDescription("Öffnet shout. und startet sofort eine Aufnahme.")
+    static let description = IntentDescription("Öffnet VoiceAffAIrs und startet sofort eine Aufnahme.")
     static let openAppWhenRun = true
 
     @MainActor

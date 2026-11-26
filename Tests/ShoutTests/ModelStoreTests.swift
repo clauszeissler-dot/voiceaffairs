@@ -265,7 +265,7 @@ final class ModelStoreTests: XCTestCase {
     func testEigenerOrdnerIstDerUebergebene() throws {
         let ziel = try legeMLXAn(in: basis, kennung: "mlx-community/Qwen3-4B-4bit")
         let store = ModelStore(basisordner: basis, suchordner: [fremd])
-        // Herunterladen würde shout. nach `fremd` — `basis` ist damit fremd.
+        // Herunterladen würde VoiceAffAIrs nach `fremd` — `basis` ist damit fremd.
         XCTAssertEqual(store.abkuerzbarerFund("mlx-community/Qwen3-4B-4bit",
                                               eigenerDownloadOrdner: fremd),
                        ziel)
@@ -443,7 +443,7 @@ final class ModelStoreTests: XCTestCase {
     /// Die Sperre gegen das Abkürzen im eigenen Cache darf nicht an der
     /// Schreibweise scheitern: `/tmp` ist ein Symlink auf `/private/tmp`,
     /// beide Wege bezeichnen denselben Ordner. Mit bloßem
-    /// `standardizedFileURL` gälten sie als verschieden — und shout. kürzte
+    /// `standardizedFileURL` gälten sie als verschieden — und VoiceAffAIrs kürzte
     /// ausgerechnet im eigenen halben Download ab.
     func testEigenerOrdnerWirdUeberDenSymlinkErkannt() throws {
         let (ueberSymlink, echt) = try symlinkPaar()

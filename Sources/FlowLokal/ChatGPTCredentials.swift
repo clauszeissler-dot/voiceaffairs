@@ -24,7 +24,7 @@ enum ChatGPTPlan {
 
     /// Nur bei der allerersten Anmeldung; danach gilt die ausgestellte Client-ID.
     static let registrationClientID = "dynamic_agent_client"
-    static let agentName = "shout."
+    static let agentName = "VoiceAffAIrs"
 
     static let callbackPath = "/auth/callback"
     /// Der Port aus OpenAIs Beispiel. Ist er belegt (z. B. weil Codex sich
@@ -72,7 +72,7 @@ struct ChatGPTSession: Codable, Equatable, Sendable {
 /// nie im Backup, nie im Log (siehe `ProviderKeychain`).
 enum ChatGPTCredentialStore {
 
-    static let defaultService = "com.inthezone.flowlokal.chatgpt"
+    static let defaultService = "com.kiaffairs.voiceaffairs.chatgpt"
 
     private static let accountKey = "registration"
     private static let sessionKey = "session"

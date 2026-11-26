@@ -41,7 +41,7 @@ struct MobileSettingsView: View {
                                      detail: ModelCatalog.asrName(asrModel))
                     }
                     NavigationLink { keyboardPage } label: {
-                        settingsLink(icon: "keyboard", title: Loc.t("shout.-Tastatur"),
+                        settingsLink(icon: "keyboard", title: Loc.t("VoiceAffAIrs-Tastatur"),
                                      detail: Loc.t("Einrichten und Vollzugriff verstehen"))
                     }
                     NavigationLink { dataPage } label: {
@@ -95,22 +95,22 @@ struct MobileSettingsView: View {
             Section {
                 Label(Loc.t("1. Einstellungen → Allgemein → Tastatur → Tastaturen öffnen"),
                       systemImage: "1.circle.fill")
-                Label(Loc.t("2. shout. auswählen und „Vollen Zugriff erlauben“ aktivieren"),
+                Label(Loc.t("2. VoiceAffAIrs auswählen und „Vollen Zugriff erlauben“ aktivieren"),
                       systemImage: "2.circle.fill")
-                Label(Loc.t("3. In einem Textfeld über die Globe-Taste zu shout. wechseln"),
+                Label(Loc.t("3. In einem Textfeld über die Globe-Taste zu VoiceAffAIrs wechseln"),
                       systemImage: "3.circle.fill")
             } header: {
                 Text(Loc.t("Einrichten"))
             } footer: {
-                Text(Loc.t("Vollzugriff wird nur benötigt, damit App und Tastatur das fertige Diktat über den gemeinsamen lokalen Speicher austauschen können. shout. überträgt keine Tastatureingaben und keine Diktate ins Internet."))
+                Text(Loc.t("Vollzugriff wird nur benötigt, damit App und Tastatur das fertige Diktat über den gemeinsamen lokalen Speicher austauschen können. VoiceAffAIrs überträgt keine Tastatureingaben und keine Diktate ins Internet."))
             }
             Section {
                 LabeledContent(Loc.t("Ablauf"), value: Loc.t("Aufnehmen → zurückkehren → einfügen"))
-                Text(Loc.t("Die Aufnahme findet in shout. statt, weil iOS Tastatur-Erweiterungen keinen Mikrofonzugriff erlaubt."))
+                Text(Loc.t("Die Aufnahme findet in VoiceAffAIrs statt, weil iOS Tastatur-Erweiterungen keinen Mikrofonzugriff erlaubt."))
                     .font(.footnote).foregroundStyle(.secondary)
             }
         }
-        .navigationTitle(Loc.t("shout.-Tastatur"))
+        .navigationTitle(Loc.t("VoiceAffAIrs-Tastatur"))
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -352,7 +352,7 @@ struct MobileSettingsView: View {
         } header: {
             Text(Loc.t("Daten (Mac ↔ iPhone)"))
         } footer: {
-            Text(Loc.t("Import ersetzt Wörterbuch, Verlauf, Statistiken und geteilte Einstellungen. Direkt davor legt shout. automatisch eine lokale Sicherheitskopie an."))
+            Text(Loc.t("Import ersetzt Wörterbuch, Verlauf, Statistiken und geteilte Einstellungen. Direkt davor legt VoiceAffAIrs automatisch eine lokale Sicherheitskopie an."))
         }
     }
 
@@ -379,7 +379,7 @@ struct MobileSettingsView: View {
         } header: {
             Text("Open Source")
         } footer: {
-            Text(Loc.t("shout. ist frei und quelloffen (GPL-3.0). Ich bemühe mich, die App aktuell zu halten und zu erweitern — Unterstützung ist freiwillig und hilft sehr. ❤️"))
+            Text(Loc.t("VoiceAffAIrs ist frei und quelloffen (GPL-3.0). Ich bemühe mich, die App aktuell zu halten und zu erweitern — Unterstützung ist freiwillig und hilft sehr. ❤️"))
         }
     }
 }

@@ -21,8 +21,8 @@ public class FormatterPromptTests
     [Fact]
     public void BegriffeStehenImSystemPrompt()
     {
-        var system = FormatterPrompt.System(null, "LiLoLama, shout.");
-        Assert.Contains("LiLoLama, shout.", system, StringComparison.Ordinal);
+        var system = FormatterPrompt.System(null, "LiLoLama, VoiceAffAIrs");
+        Assert.Contains("LiLoLama, VoiceAffAIrs", system, StringComparison.Ordinal);
     }
 
     [Fact]

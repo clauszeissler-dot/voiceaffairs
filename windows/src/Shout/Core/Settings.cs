@@ -26,7 +26,7 @@ public sealed class Settings
     /// <summary>
     /// Der Hotkey ist eine reine Modifier-Taste (z. B. rechte Alt-Taste) oder eine
     /// Taste ohne Modifier (F-Tasten). Beides kann <c>RegisterHotKey</c> nicht,
-    /// deshalb hängt shout. dafür immer den Tastatur-Hook ein — auch im
+    /// deshalb hängt VoiceAffAIrs dafür immer den Tastatur-Hook ein — auch im
     /// Umschalt- und Doppeltipp-Modus.
     /// </summary>
     public bool HotkeyModifierOnly { get; set; }
@@ -111,7 +111,7 @@ public sealed class Settings
     /// <summary>
     /// Name des gewählten Aufnahmegeräts. Der Index allein ist keine Identität: Er
     /// verschiebt sich, sobald ein anderes Mikrofon an- oder abgesteckt wird, und
-    /// shout. nähme dann stillschweigend das falsche Gerät. Der Name entscheidet,
+    /// VoiceAffAIrs nähme dann stillschweigend das falsche Gerät. Der Name entscheidet,
     /// der Index ist nur noch der Rückfall (Mac: Core-Audio-UID).
     /// </summary>
     public string InputDeviceName { get; set; } = "";

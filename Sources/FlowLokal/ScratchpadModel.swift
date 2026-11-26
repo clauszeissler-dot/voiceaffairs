@@ -211,7 +211,7 @@ final class ScratchpadModel: ObservableObject {
 
     // MARK: - Eingang
 
-    /// Dateiname der Eingangs-Notiz; folgt einer Umbenennung in shout.
+    /// Dateiname der Eingangs-Notiz; folgt einer Umbenennung in VoiceAffAIrs
     var inboxFileName: String {
         // Eigener Schlüssel „Eingang.md“: „Eingang“ allein heißt in der Oberfläche
         // schon „Input“ (Audio-Eingang).
