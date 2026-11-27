@@ -65,7 +65,8 @@ final class SystemAudioTap {
 
     /// Mono-Samples, die Rate, in der sie gerade kommen, und der Spitzenpegel des
     /// Mikrofons allein (`nil` ohne Mikrofon). Wird auf dem Audio-Thread gerufen.
-    private var onSamples: (([Float], Double, Float?) -> Void)?
+    /// Samples, Rate, Mikrofon-Spitze, Systemton-Spitze (A-027).
+    private var onSamples: (([Float], Double, Float?, Float) -> Void)?
 
     /// UID des Mikrofons, das tatsächlich im Aggregat steckt — für den Hinweis,
     /// wenn von dort nichts kommt.
@@ -100,7 +101,7 @@ final class SystemAudioTap {
     func start(includeMicrophone: Bool,
                microphoneUID: String? = nil,
                onlyProcesses: [AudioObjectID] = [],
-               onSamples: @escaping ([Float], Double, Float?) -> Void) throws {
+               onSamples: @escaping ([Float], Double, Float?, Float) -> Void) throws {
         self.onSamples = onSamples
         self.includeSubDevices = includeMicrophone
 
@@ -227,7 +228,7 @@ final class SystemAudioTap {
         guard let callback = onSamples else { return }
         let result = Self.mix(list, includeSubDevices: includeSubDevices)
         guard !result.samples.isEmpty else { return }
-        callback(result.samples, sampleRate, result.microphonePeak)
+        callback(result.samples, sampleRate, result.microphonePeak, result.systemPeak)
     }
 
     /// Mischt die Puffer zu Mono und misst nebenbei das Mikrofon für sich.
@@ -236,8 +237,8 @@ final class SystemAudioTap {
     /// `microphonePeak` ist `nil` bei „nur Systemton" und 0, wenn vor dem Tap gar
     /// kein Puffer liegt — dann steckt kein Mikrofon im Aggregat.
     static func mix(_ list: UnsafeMutableAudioBufferListPointer,
-                    includeSubDevices: Bool) -> (samples: [Float], microphonePeak: Float?) {
-        guard list.count > 0 else { return ([], nil) }
+                    includeSubDevices: Bool) -> (samples: [Float], microphonePeak: Float?, systemPeak: Float) {
+        guard list.count > 0 else { return ([], nil, 0) }
 
         // Der Tap ist der letzte Puffer. Bei „nur Systemton" ist er der einzige, der
         // uns interessiert: Die davor sind die Eingänge des Ausgabegeräts, und die
@@ -247,6 +248,8 @@ final class SystemAudioTap {
 
         var mixed: [Float] = []
         var microphonePeak: Float = 0
+        // A-027: Systemton für sich, damit die App zeigt, was vom Meeting ankommt.
+        var systemPeak: Float = 0
         for index in first...tapIndex {
             let buffer = list[index]
             guard let data = buffer.mData else { continue }
@@ -258,6 +261,8 @@ final class SystemAudioTap {
 
             if index < tapIndex {
                 for i in 0..<frames * channels { microphonePeak = max(microphonePeak, abs(samples[i])) }
+            } else {
+                for i in 0..<frames * channels { systemPeak = max(systemPeak, abs(samples[i])) }
             }
             if mixed.isEmpty { mixed = Array(repeating: 0, count: frames) }
             let usable = min(frames, mixed.count)
@@ -267,12 +272,12 @@ final class SystemAudioTap {
                 mixed[frame] += sum / Float(channels)
             }
         }
-        guard !mixed.isEmpty else { return ([], nil) }
+        guard !mixed.isEmpty else { return ([], nil, 0) }
 
         // Bei zwei Quellen halbieren, damit die Summe nicht übersteuert.
         let sources = includeSubDevices ? Float(max(1, tapIndex - first + 1)) : 1
         if sources > 1 { for i in mixed.indices { mixed[i] /= sources } }
-        return (mixed, includeSubDevices ? microphonePeak : nil)
+        return (mixed, includeSubDevices ? microphonePeak : nil, systemPeak)
     }
 
     // MARK: - Core-Audio-Kleinkram

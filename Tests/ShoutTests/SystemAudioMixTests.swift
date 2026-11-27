@@ -60,4 +60,28 @@ final class SystemAudioMixTests: XCTestCase {
         XCTAssertEqual(result.samples, [0.5, -0.5])
         XCTAssertEqual(result.microphonePeak, 0)
     }
+
+    // MARK: A-027 – Systemton getrennt messen (Orange-Spur)
+
+    func testSystemtonPegelKommtNurAusDemTap() {
+        let result = withList([[0.5, 0.0], [0.25, -0.125]]) {
+            SystemAudioTap.mix($0, includeSubDevices: true)
+        }
+        XCTAssertEqual(result.systemPeak, 0.25)
+        XCTAssertEqual(result.microphonePeak, 0.5)
+    }
+
+    func testNurMikrofonSprichtSystemtonBleibtStill() {
+        let result = withList([[0.5, -0.5], [0, 0]]) {
+            SystemAudioTap.mix($0, includeSubDevices: true)
+        }
+        XCTAssertEqual(result.systemPeak, 0)
+    }
+
+    func testNurSystemtonMisstAuchDenTap() {
+        let result = withList([[0.9, 0.9], [0.2, -0.5]]) {
+            SystemAudioTap.mix($0, includeSubDevices: false)
+        }
+        XCTAssertEqual(result.systemPeak, 0.5)
+    }
 }

@@ -51,6 +51,7 @@ Stand: 26.11.2026
 | 10 | A-008, A-018, A-020, A-021, A-022 | Aufnahmeanzeige, Startseite, Logo/App-Icon, Modelle-Seite | 8 | umgesetzt | isolierte Tests grün; native Abnahme/Build offen, Menüleiste zurückgestellt |
 | 11 | A-019 | Live-Transkript während der Aufnahme (mit A-014) | 10 | offen | Probe mit Meeting |
 | 12 | A-024, A-025, A-026 | Notetaker ohne Karte, Aufnahme als Animation in der Pille; Transkriptionsstatus in Pille und Seitenleiste; Klang-Engine nach Stopp | 10 | umgesetzt | Tests rot→grün, Suite 963/0, Build ok; native Abnahme nach Installation |
+| 13 | A-017, A-027, A-028, A-029 | Wispr-Abgleich mit Zeitversatz, zwei Pegelspuren, Laufzeit je Stufe messen und verkürzen | 12 | offen | Vergleichszahlen, Zeitmessung |
 
 ## Nächster konkreter Schritt
 

@@ -26,6 +26,9 @@ final class RecordingIndicator {
         @Published var meetingRecording = false
         @Published var meetingPaused = false
         @Published var meetingLevel: Float = 0
+        /// A-027: getrennte Spuren (Orange Meeting-Ton, Cyan Mikrofon).
+        @Published var meetingSystemLevel: Float?
+        @Published var meetingMicrophoneLevel: Float?
         /// A-025: Text wie „Wird transkribiert · 42 %“, solange ein Mitschnitt
         /// verarbeitet wird; `nil` = nichts zu melden.
         @Published var meetingProcessing: String?
@@ -100,6 +103,12 @@ final class RecordingIndicator {
             self.model.menuOpen.toggle()
             self.applyLayout(for: self.model.mode)
         }
+    }
+
+    /// A-027: Pegel der beiden Spuren; `nil` = Quelle nimmt nicht teil.
+    func setMeetingTracks(system: Float?, microphone: Float?) {
+        model.meetingSystemLevel = system
+        model.meetingMicrophoneLevel = microphone
     }
 
     func setMeetingRecording(_ running: Bool, level: Float, paused: Bool) {
@@ -675,7 +684,8 @@ private struct RecordingPill: View {
         Button(action: model.onMenu) {
             Group {
                 if model.meetingRecording {
-                    MeetingWaveformView(level: model.meetingLevel, paused: model.meetingPaused)
+                    MeetingWaveformView(level: model.meetingLevel, system: model.meetingSystemLevel,
+                                        microphone: model.meetingMicrophoneLevel, paused: model.meetingPaused)
                 } else if model.meetingProcessing != nil {
                     MeetingProcessingWave()
                 } else {

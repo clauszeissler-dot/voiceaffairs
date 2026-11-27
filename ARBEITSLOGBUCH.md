@@ -70,3 +70,10 @@ Ziel: [ZIEL.md](ZIEL.md) · Anforderungen: [AENDERUNGEN.md](AENDERUNGEN.md) · A
 - Volle Suite: 963 Tests, 1 übersprungen, 0 Fehler (pruefung/a024-a026-suite.log). App-Build Debug ok, Release-Build mit Developer ID für Version 3 läuft.
 - Nicht installiert (Claus nimmt gerade ein Meeting mit der laufenden App auf).
 - 11:13 Version 3 Release-Build mit Developer ID (Team ZWT6395G7Q, Hardened Runtime): `codesign --verify --strict --deep` ok, get-task-allow 0, SUFeedURL/SUPublicEDKey fehlen, Bundle-ID com.kiaffairs.voiceaffairs, Name VoiceAffAIrs, `rebrand.py --check` OK. Archiv `pruefung/install-v3/VoiceAffAIrs-v3-20261127.zip` entpackt und erneut verifiziert (pruefung/v3-gates.log). Nicht installiert.
+
+## 2026-11-27 11:25–11:45 – A-017 Wispr-Abgleich, A-028 Laufzeit, A-027 umgesetzt (Claude)
+- Mitschnitt „Meeting 2026-11-27 11-09“ (Version 1, Beides): 3873,7 s. Stopp 11:09:50, Transkript-JSON 11:25:36, also 15:46 min für 64:34 min Ton. Um 11:21 lief bereits die Zusammenfassung (Gemma 4). Die Aufteilung je Stufe ist nicht gemessen, die App protokolliert keine Stufenzeiten.
+- Wispr-Referenz lokal aus `refined.ndjson` (ohne Abtippen, ohne Inhalt im Repo). Versatz 184,0 s (Median aus 571 Treffern, Streuung 3,1 s). Gemeinsamer Ausschnitt 64,5 min, Wispr 9.986 Wörter, App 9.495.
+- Abweichung zu Wispr gesamt 27,4 %, 0 Floskeln, keine Lücke über 20 s (trotz Builds während der Aufnahme). Deutsche Abschnitte (0–10 min, Englischanteil ≈ 10 %): 8,1–8,4 %. Englische Abschnitte: 20–31 %, Abschnitt 60–64 min 89,8 % (Englischanteil Wispr 96 %, App 15 %): Die App übersetzt Englisch ins Deutsche → A-029.
+- Wispr ist keine Wahrheit, nur Referenz. Die 8 % in Deutsch passen zur Kursvideo-Messung (8,2 %).
+- A-027: Tests rot→grün, Suite 966/0, Build ok.

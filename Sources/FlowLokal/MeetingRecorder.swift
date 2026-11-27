@@ -39,6 +39,10 @@ final class MeetingRecorder: ObservableObject {
     @Published private(set) var duration: TimeInterval = 0
     /// Pegel 0…1 für die Anzeige.
     @Published private(set) var level: Float = 0
+    /// A-027: getrennte Spuren. `systemLevel` ist `nil`, wenn kein Systemton läuft;
+    /// `microphoneLevel` ist `nil`, wenn das Mikrofon nicht mit aufgenommen wird.
+    @Published private(set) var systemLevel: Float?
+    @Published private(set) var microphoneLevel: Float?
 
     /// Je Aufnahme frisch, damit ein Gerätewechsel sauber greift (wie beim Diktat).
     private var engine = AVAudioEngine()
@@ -218,6 +222,8 @@ final class MeetingRecorder: ObservableObject {
         paused = false
         duration = 0
         level = 0
+        systemLevel = nil
+        microphoneLevel = nil
         sawSignal = false
         noSignal = false
         listensToMicrophone = false
@@ -303,8 +309,8 @@ final class MeetingRecorder: ObservableObject {
         tapResampler = TapResampler(outputFormat: writeFormat)
         try capture.start(includeMicrophone: includeMicrophone,
                           microphoneUID: microphoneUID,
-                          onlyProcesses: processObject.map { [$0] } ?? []) { [weak self] samples, rate, microphonePeak in
-            self?.handleTap(samples, rate: rate, microphonePeak: microphonePeak)
+                          onlyProcesses: processObject.map { [$0] } ?? []) { [weak self] samples, rate, microphonePeak, systemPeak in
+            self?.handleTap(samples, rate: rate, microphonePeak: microphonePeak, systemPeak: systemPeak)
         }
         listensToMicrophone = includeMicrophone
         microphoneName = capture.microphoneUID.flatMap { uid in
@@ -413,6 +419,8 @@ final class MeetingRecorder: ObservableObject {
         isPaused = false
         paused = false
         level = 0
+        systemLevel = nil
+        microphoneLevel = nil
         NotificationCenter.default.removeObserver(self)
         #if os(iOS)
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
@@ -448,6 +456,7 @@ final class MeetingRecorder: ObservableObject {
         Task { @MainActor [weak self] in
             guard let self, self.isRecording else { return }
             self.level = self.isPaused ? 0 : peak
+            self.microphoneLevel = self.level   // A-027: reine Mikrofonaufnahme
             if peak > 0.0001 { self.sawSignal = true; self.noSignal = false }
             guard !self.paused else { return }
             self.write(converted)
@@ -457,7 +466,7 @@ final class MeetingRecorder: ObservableObject {
     #if os(macOS)
     /// Mono-Samples aus dem Systemton-Tap: in einen Puffer packen, umrechnen,
     /// schreiben. Läuft auf dem Audio-Thread des Aggregats.
-    private nonisolated func handleTap(_ samples: [Float], rate: Double, microphonePeak: Float?) {
+    private nonisolated func handleTap(_ samples: [Float], rate: Double, microphonePeak: Float?, systemPeak: Float) {
         Task { @MainActor [weak self] in
             guard let self, self.isRecording else { return }
             if let microphonePeak, Self.isMicrophoneSignal(microphonePeak) {
@@ -468,6 +477,8 @@ final class MeetingRecorder: ObservableObject {
 
             let peak = Self.peak(of: converted)
             self.level = self.isPaused ? 0 : peak
+            self.systemLevel = self.isPaused ? 0 : systemPeak
+            self.microphoneLevel = microphonePeak.map { self.isPaused ? 0 : $0 }
             if peak > 0.0001 { self.sawSignal = true; self.noSignal = false }
             guard !self.paused else { return }
             self.write(converted)

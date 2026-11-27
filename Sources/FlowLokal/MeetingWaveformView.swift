@@ -1,24 +1,42 @@
 import SwiftUI
 
 /// Both meeting indicators render the same level and pause state.
+/// A-027: Bei „Beides“ zwei Spuren nebeneinander – Orange für den Ton aus dem
+/// Meeting (Systemton), Cyan für das eigene Mikrofon. Fehlt eine Quelle, bleibt
+/// die einzelne Welle in der Farbe der vorhandenen Quelle.
 struct MeetingWaveformView: View {
     let level: Float
+    var system: Float? = nil
+    var microphone: Float? = nil
     let paused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 15, paused: paused || reduceMotion)) { timeline in
+            let t = timeline.date.timeIntervalSinceReferenceDate
             HStack(spacing: 3) {
-                ForEach(0..<5) { index in
-                    Capsule().fill(Color.shoutLive)
-                        .frame(width: 3, height: RecordingWaveform.height(
-                            index: index, level: level, time: timeline.date.timeIntervalSinceReferenceDate,
-                            paused: paused, reduceMotion: reduceMotion))
+                if let system, let microphone {
+                    bars(3, level: system, color: .shoutLive, time: t)
+                    Spacer().frame(width: 2)
+                    bars(3, level: microphone, color: .brandTealText, time: t, phase: 3)
+                } else if let microphone {
+                    bars(5, level: microphone, color: .brandTealText, time: t)
+                } else {
+                    bars(5, level: system ?? level, color: .shoutLive, time: t)
                 }
             }
             .frame(width: 27, height: 24)
         }
         .accessibilityHidden(true)
+    }
+
+    private func bars(_ count: Int, level: Float, color: Color, time: TimeInterval, phase: Int = 0) -> some View {
+        ForEach(0..<count, id: \.self) { index in
+            Capsule().fill(color)
+                .frame(width: 3, height: RecordingWaveform.height(
+                    index: index + phase, level: level, time: time,
+                    paused: paused, reduceMotion: reduceMotion))
+        }
     }
 }
 
@@ -29,7 +47,8 @@ struct MeetingRecordingTile: View {
     var body: some View {
         Button(action: openMeeting) {
             HStack(spacing: 12) {
-                MeetingWaveformView(level: recorder.level, paused: recorder.isPaused)
+                MeetingWaveformView(level: recorder.level, system: recorder.systemLevel,
+                                    microphone: recorder.microphoneLevel, paused: recorder.isPaused)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(Loc.t(recorder.isPaused ? "Aufnahme pausiert" : "Aufnahme läuft"))
                         .font(.system(size: 12, weight: .semibold))

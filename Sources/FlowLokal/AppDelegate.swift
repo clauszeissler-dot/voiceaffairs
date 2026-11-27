@@ -177,6 +177,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     private let notetakerKey = GlobalHotkey()
     private var notetakerShortcutAvailable = false
     private var pillMeetingObserver: AnyCancellable?
+    private var pillTracksObserver: AnyCancellable?
 
     /// Merkt von selbst, dass ein Meeting läuft, und die Karte, die dann fragt.
     private let meetingDetector = MeetingDetector()
@@ -390,6 +391,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
                     self.fileQueue.meetingProcessingStatus.map { Loc.t($0.title) })
             }
         }
+        pillTracksObserver = meetingRecorder.$systemLevel
+            .combineLatest(meetingRecorder.$microphoneLevel)
+            .sink { [weak self] system, microphone in
+                self?.recIndicator.setMeetingTracks(system: system, microphone: microphone)
+            }
         pillMeetingObserver = meetingRecorder.$isRecording
             .combineLatest(meetingRecorder.$level, meetingRecorder.$isPaused)
             .sink { [weak self] running, level, paused in

@@ -168,3 +168,12 @@ Regeln wie in der Vorlage: E-NNN gehört zu A-NNN, Änderungen als datierter Nac
 - Live seit: nicht installiert.
 - Beleg: MeetingFeedbackTests (Statuswahl, Texte, Prozentgrenzen) rot→grün; volle Suite 963/0; App-Build ok.
 - Offen: native Abnahme durch Claus: Welle in der Pille und Kachel in der Seitenleiste während eines echten Laufs. Die Englisch-Übersetzung der neuen Texte fehlt (Loc.t gibt dann den deutschen Text aus).
+
+## E-027 (A-027) Zwei Tonspuren: Meeting-Ton und Mikrofon
+- Problem: Claus sieht nicht, was VoiceAffAIrs vom Meeting und was von seinem Mikrofon hört (27.11.2026).
+- Lösung: `SystemAudioTap.mix` misst neben der Mikrofon-Spitze jetzt auch die Spitze des Tap-Puffers (`systemPeak`). `MeetingRecorder` veröffentlicht `systemLevel` und `microphoneLevel`. Bei reiner Mikrofonaufnahme ist `systemLevel` nil. `MeetingWaveformView` zeigt bei „Beides“ drei orange Balken für den Meeting-Ton und drei cyanfarbene (#4BBCC6) für das Mikrofon, in der Pille und in der Seitenleiste. Ist nur eine Quelle aktiv, gibt es eine Welle in deren Farbe.
+- Verworfen: zwei Spuren übereinander (passt nicht in die 40×26-Pille).
+- Entscheidung: Claus, 27.11.2026; Umsetzung Claude.
+- Live seit: nicht installiert.
+- Beleg: SystemAudioMixTests ohne Umsetzung rot (Kompilierfehler `systemPeak`, pruefung/a027-red.log) → grün; volle Suite 966 Tests, 1 übersprungen, 0 Fehler (pruefung/a027-suite.log); App-Build ok.
+- Offen: native Abnahme: Nur sprechen → nur Cyan bewegt sich, nur Meeting-Ton → nur Orange.
