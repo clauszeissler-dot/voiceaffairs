@@ -137,3 +137,16 @@ Ziel: [ZIEL.md](ZIEL.md) · Anforderungen: [AENDERUNGEN.md](AENDERUNGEN.md) · A
 - Diktat-Antwortzeit am Mini-PC (5/10/20 s Ton, zweiter Durchgang): Whisper turbo GPU 0,27/0,35/0,48 s; Qwen CPU 0,83/2,02/3,84 s. Netz Mac → Mini-PC (Tailscale) 1,4 ms.
 - Nicht getestet: Cohere Transcribe (Modell gesperrt, braucht Claus' Hugging-Face-Zugang), Gemma 4 (laut Bericht nur 30-s-Stücke, englische Meetings 41 % → nicht sinnvoll), Voxtral Realtime (braucht vLLM/CUDA).
 - Kursmaterial am Mini-PC und im Scratchpad gelöscht.
+
+## 2026-11-27 20:05– – Zweite Messrunde Mini-PC (Claude, Auftrag „Alles wird getestet … keine Entscheidung bevor wir nicht alle Zahlen zusammen haben“)
+- Kursvideos für die Messung erneut auf den Mini-PC kopiert (werden nach der Runde gelöscht). Nur Zahlen, keine Inhalte.
+- Nemotron Transcribe mit Whisper-Sprachgruppen: Meeting 13,3 % (Deutsch 21,6 %, Englisch 11,0 %); Fenster 0–5 min weiterhin übersetzt.
+- Qwen3-ASR-1.7B mit Sprachgruppen: Meeting 12,9 %. Qwen3-ASR-0.6B CPU: Kurs 8,7 %.
+- primeline whisper-large-v3-turbo-german (eigene Umwandlung BF16→f32→ggml): Kurs 11,1 %, Meeting 11,2 % (Deutsch 11,5 %, Englisch 8,8 %).
+- Canary-180m-flash (sherpa-onnx): Kurs 11,3 %, Meeting mit Sprachgruppen 18,0 % (Deutsch 27,9 %), 538 s.
+- Voxtral Mini 4B Realtime (llama-mtmd-cli, Vulkan): Kurs 7,6 % (nach Filtern der Statuszeilen, Test rot→grün), Meeting mit 60-s-Stücken 11,7 % (Deutsch 8,5 %, Englisch 10,0 %), 3.829 s (Modell wird je Stück neu geladen). 300-s-Stücke schneiden ab (75,7 %).
+- Gemma 4 E4B (ggml-org GGUF Q8_0, SHA256 ok): llama-mtmd-cli stürzt bei Audio ab (0xC0000409, auch auf CPU); über llama-server (Vulkan) läuft es → neuer Prüfmotor `llama` (Ton + Anweisung, Test rot→grün). Kurs 14,2 % (Clips 4–23 %, mehr ersetzte und fehlende Wörter), Meeting 33,5 % (Deutsch 32,5 %, Englisch 39,7 %), schnell: Meeting 474 s.
+- Diktat-Antwortzeit am Mini-PC (Kursclip 5/10/20 s, zweiter Durchgang, Modell geladen): Whisper turbo GPU 0,55/0,60/0,68 s; Qwen3-ASR-0.6B CPU 0,36/0,84/1,79 s; Gemma 4 GPU 0,45/1,03/2,11 s; Qwen3-ASR-1.7B CPU 0,91/2,06/4,02 s; Parakeet nur Rechnen 0,16/0,28/0,53 s (Aufruf mit Laden 2,9–3,4 s); Canary-180m nur Rechnen 0,34/0,60/1,40 s (mit Laden 1,5–2,6 s).
+- Nur mit Laden je Aufruf messbar: Nemotron Streaming 1,1/1,5/2,2 s, Nemotron Transcribe 7,1/8,8/9,5 s (`nemo-speech serve` stürzt mit GGML_ASSERT ne1 == ne11 ab, kein Schalter gegen Stapelbetrieb), Voxtral Realtime 38/40/44 s (llama-server: Vulkan stürzt ab, CPU meldet HTTP 501; residente Messung nicht möglich).
+- Nicht getestet: Cohere Transcribe (gesperrtes Modell, wartet auf Claus' Hugging-Face-Anmeldung am Mini-PC).
+- Kursmaterial am Mini-PC (eingang\kurs, ausgabe\kurs-*) und im Scratchpad gelöscht (Prüfung: 0 Dateien übrig).

@@ -149,10 +149,12 @@ def voxtral_text(answer):
     return answer.strip().strip('"„“').strip()
 
 
-def asr_payload(b64):
-    """Reine Spracherkennung über llama-server: nur der Ton, das Chat-Template des Modells macht den Rest."""
-    return {'messages': [{'role': 'user', 'content': [
-        {'type': 'input_audio', 'input_audio': {'data': b64, 'format': 'wav'}}]}], 'temperature': 0}
+def asr_payload(b64, prompt=None):
+    """Spracherkennung über llama-server: der Ton, bei Bedarf gefolgt von einer Anweisung (z. B. Gemma)."""
+    content = [{'type': 'input_audio', 'input_audio': {'data': b64, 'format': 'wav'}}]
+    if prompt:
+        content.append({'type': 'text', 'text': prompt})
+    return {'messages': [{'role': 'user', 'content': content}], 'temperature': 0}
 
 
 def qwen_reasoning_language(reasoning):
@@ -166,13 +168,14 @@ QWEN_GGUF = TOOLS / r'models\qwen3-asr-gguf\Qwen3-ASR-1.7B-BF16.gguf'
 QWEN_PROJ = TOOLS / r'models\qwen3-asr-gguf\mmproj-Qwen3-ASR-1.7B-BF16.gguf'
 
 
-def recognize_qwen_gpu(wav, duration, max_len=28.0, port=8096):
-    """Qwen3-ASR-1.7B über llama.cpp (Vulkan): ein Stück je Anfrage, Sprache aus dem Denkblock."""
+def recognize_qwen_gpu(wav, duration, max_len=28.0, port=8096, model=None, mmproj=None, prompt=None, extra=()):
+    """Audiomodell über llama-server (Standard Qwen3-ASR-1.7B): ein Stück je Anfrage, Sprache aus dem Denkblock."""
     import base64
     plan = [(s, e) for s, e in plan_chunks(duration, silences(wav), max_len=max_len) if e - s >= 0.3]
     url = f'http://127.0.0.1:{port}'
-    proc = subprocess.Popen([str(LLAMA_CPP_SERVER), '-m', str(QWEN_GGUF), '--mmproj', str(QWEN_PROJ), '--host', '127.0.0.1',
-                             '--port', str(port), *LLAMA_GPU, '-c', '8192'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    proc = subprocess.Popen([str(LLAMA_CPP_SERVER), '-m', str(model or QWEN_GGUF), '--mmproj', str(mmproj or QWEN_PROJ),
+                             '--host', '127.0.0.1', '--port', str(port), *LLAMA_GPU, '-c', '8192', '-np', '1', *extra],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         for _ in range(180):
             try:
@@ -184,7 +187,7 @@ def recognize_qwen_gpu(wav, duration, max_len=28.0, port=8096):
                 time.sleep(1)
         out, langs = [], {}
         for s, e in plan:
-            body = json.dumps(asr_payload(base64.b64encode(wav_slice(wav, s, e)).decode())).encode()
+            body = json.dumps(asr_payload(base64.b64encode(wav_slice(wav, s, e)).decode(), prompt)).encode()
             req = urllib.request.Request(url + '/v1/chat/completions', data=body, headers={'Content-Type': 'application/json'})
             with urllib.request.urlopen(req, timeout=600) as r:
                 msg = json.loads(r.read())['choices'][0]['message']
@@ -728,6 +731,10 @@ def process(path, out_dir, server, model, language, grouped=False, context=False
             segments, langs, second_pass = recognize_canary180(wav, duration, language, PARAKEET_LEN, groups_for(wav, duration))
         elif server == 'mtmd':
             segments, langs, second_pass = recognize_mtmd(wav, duration, PARAKEET_LEN)
+        elif server == 'llama':
+            segments, langs, second_pass = recognize_qwen_gpu(wav, duration, PARAKEET_LEN, model=MTMD['model'],
+                                                              mmproj=MTMD['mmproj'], prompt=MTMD['prompt'].strip() or None,
+                                                              extra=('--jinja', '--reasoning-budget', '0'))
         elif server == 'qwen-gpu':
             segments, langs, second_pass = recognize_qwen_gpu(wav, duration, PARAKEET_LEN)
         elif server == 'qwen':
@@ -767,7 +774,7 @@ def main():
     ap.add_argument('--beam', type=int, default=None, help='Beam-Suche (Standard: gierig)')
     ap.add_argument('--max-kontext', type=int, default=None, help='-mc für whisper-server (0 = ohne Text-Zusammenhang)')
     ap.add_argument('--am-stueck', action='store_true', help='ganze Datei in einem Aufruf mit fester Sprache')
-    ap.add_argument('--motor', choices=['whisper', 'parakeet', 'voxtral', 'canary', 'nemo', 'qwen', 'qwen-gpu', 'mtmd', 'canary180'], default='whisper')
+    ap.add_argument('--motor', choices=['whisper', 'parakeet', 'voxtral', 'canary', 'nemo', 'qwen', 'qwen-gpu', 'mtmd', 'llama', 'canary180'], default='whisper')
     ap.add_argument('--nemo-modell', help='GGUF für --motor nemo (Transcribe: Decoder, Encoder liegt daneben)')
     ap.add_argument('--nemo-sprache', default=None, help='z. B. de-DE oder auto; ohne Angabe erkennt das Modell selbst')
     ap.add_argument('--nemo-anweisung', default=None, help='eigene Anweisung (nur Transcribe)')
@@ -811,9 +818,9 @@ def main():
         for f in a.dateien:
             process(f, out, 'nemo', None if a.ohne_protokoll else a.modell, a.sprache)
         return
-    if a.motor == 'mtmd':
+    if a.motor in ('mtmd', 'llama'):
         MTMD.update(model=a.mtmd_modell, mmproj=a.mtmd_mmproj, prompt=a.mtmd_prompt)
-    if a.motor in ('qwen', 'qwen-gpu', 'mtmd', 'canary180'):
+    if a.motor in ('qwen', 'qwen-gpu', 'mtmd', 'llama', 'canary180'):
         for f in a.dateien:
             process(f, out, a.motor, None if a.ohne_protokoll else a.modell, a.sprache)
         return

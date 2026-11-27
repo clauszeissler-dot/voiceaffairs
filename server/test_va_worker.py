@@ -165,6 +165,12 @@ class QwenTests(unittest.TestCase):
                          [{'type': 'input_audio', 'input_audio': {'data': 'QUJD', 'format': 'wav'}}])
         self.assertEqual(body['temperature'], 0)
 
+    def test_anfrage_mit_anweisung_nach_dem_ton(self):
+        body = va_worker.asr_payload('QUJD', 'Transcribe.')
+        self.assertEqual(body['messages'][0]['content'],
+                         [{'type': 'input_audio', 'input_audio': {'data': 'QUJD', 'format': 'wav'}},
+                          {'type': 'text', 'text': 'Transcribe.'}])
+
     def test_sprache_aus_dem_denkblock(self):
         self.assertEqual(va_worker.qwen_reasoning_language('language German'), 'de')
         self.assertEqual(va_worker.qwen_reasoning_language(' language English\n'), 'en')
