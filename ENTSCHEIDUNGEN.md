@@ -186,3 +186,12 @@ Regeln wie in der Vorlage: E-NNN gehört zu A-NNN, Änderungen als datierter Nac
 - Live seit: nicht installiert; Prüfmodus läuft mit dem Entwicklungs-Build.
 - Beleg: QSRunTests rot (3 Fehlschläge, pruefung/a030-red.log) → grün 8/8; volle Suite 974 Tests, 1 übersprungen, 0 Fehler (pruefung/a030-suite.log); App-Build ok.
 - Offen: Laden ohne Netz (A-023 kann den Erkennungs-Rückfall betreffen); erster echter Lauf.
+
+## E-029 (A-029) Mitschnitte in Originalsprache, Zusammenfassung auf Deutsch
+- Problem: Mitschnitte nutzten die feste Diktier-Sprache „de“. Englische Passagen wurden ins Deutsche übersetzt: im Meeting vom 27.11. 60–64 min nur 23 % Englisch statt 96 %, 30,6 % Abweichung in englischen Abschnitten.
+- Lösung: Eigene Einstellung `fileTranscriptionLanguage` für Mitschnitte und Dateien (`FileLanguagePolicy`). Standard ist die Originalsprache: Whisper erkennt die Sprache je 30-s-Fenster selbst. „dictation“ übernimmt die Diktier-Sprache, ein Sprachcode setzt sie fest. Das Diktat bleibt unverändert. Die Zusammenfassung bleibt auf Deutsch (Vorgabe Claus 27.11.2026, Prompt unverändert).
+- Verworfen: die Diktier-Sprache auf „automatisch“ stellen (würde das Diktat verändern); Sprache nur einmal je 120-s-Block erkennen (gemischte Blöcke).
+- Entscheidung: Claus, 27.11.2026 („transkript soll in der original sprache erhalten bleiben … zusammenfassung dann rein auf deutsch“); Umsetzung Claude.
+- Live seit: nicht installiert.
+- Beleg: FileLanguageTests rot (Typ fehlt) → grün; Suite 978/0. QS Lauf 1 (fest de) → Lauf 2 (Originalsprache), Meeting gegen Wispr: gesamt 25,2 → 9,0 %, Englisch 30,6 → 9,8 %, Deutsch 11,0 → 9,3 %, 40–45 min 18,6 → 13,3 %, 0–10 min unverändert 7,5/7,3 %. Englischanteil der App in englischen Abschnitten 73 → 92 %. Abschnitt 60–64 min 100,5 → 11,2 %. Probe 4:23: 0,3 % Abweichung zum Vorlauf.
+- Offen: native Einstellung in der Oberfläche (aktuell nur Standard und Startargument); Bestätigung in Lauf 3 und 4 (Wiederholbarkeit).
