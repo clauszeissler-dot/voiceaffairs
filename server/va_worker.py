@@ -184,13 +184,15 @@ def post_multipart(url, fields, file_bytes, timeout=600):
 
 
 class WhisperServer:
-    def __init__(self, port, gpu=True, model=WHISPER_MODEL, beam=None):
+    def __init__(self, port, gpu=True, model=WHISPER_MODEL, beam=None, max_context=None):
         self.url = f'http://127.0.0.1:{port}'
         cmd = [str(WHISPER_SERVER), '-m', str(model), '--host', '127.0.0.1', '--port', str(port), '-l', 'auto', '-t', '8' if gpu else '16']
         if not gpu:
             cmd.append('-ng')
         if beam:
             cmd += ['-bs', str(beam)]
+        if max_context is not None:
+            cmd += ['-mc', str(max_context)]
         self.proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(120):
             try:
@@ -239,10 +241,16 @@ def _segments(r, offset):
     return out
 
 
+WHOLE = False
+
+
 def recognize(server, wav, duration, language, grouped=False, context=False):
     """Stufe 1: Stücke bis 28 s, Sprache je Stück. Mit `grouped` Stufe 2: Abschnitte
     gleicher Sprache am Stück mit fester Sprache neu erkennen (Zusammenhang bleibt)."""
     segments, langs, plan, per_chunk = [], {}, [], []
+    if WHOLE:
+        r = server.transcribe(wav_slice(wav, 0, duration), language)
+        return _segments(r, 0), {r.get('language', '?'): 1}, None
     for start, end in plan_chunks(duration, silences(wav)):
         if end - start < 0.3:
             continue
@@ -313,12 +321,16 @@ def main():
     ap.add_argument('--ohne-protokoll', action='store_true')
     ap.add_argument('--zusammenhang', action='store_true', help='Schluss des vorigen Textes als Prompt')
     ap.add_argument('--beam', type=int, default=None, help='Beam-Suche (Standard: gierig)')
+    ap.add_argument('--max-kontext', type=int, default=None, help='-mc für whisper-server (0 = ohne Text-Zusammenhang)')
+    ap.add_argument('--am-stueck', action='store_true', help='ganze Datei in einem Aufruf mit fester Sprache')
     ap.add_argument('dateien', nargs='+')
     a = ap.parse_args()
     out = Path(a.ausgabe)
     out.mkdir(parents=True, exist_ok=True)
     t = time.monotonic()
-    server = WhisperServer(a.port, gpu=not a.cpu, model=a.whisper_modell, beam=a.beam)
+    server = WhisperServer(a.port, gpu=not a.cpu, model=a.whisper_modell, beam=a.beam, max_context=a.max_kontext)
+    global WHOLE
+    WHOLE = a.am_stueck
     print(json.dumps({'whisper_laden_s': round(time.monotonic() - t, 1)}), flush=True)
     try:
         for f in a.dateien:

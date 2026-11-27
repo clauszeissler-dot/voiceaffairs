@@ -104,3 +104,7 @@ Ziel: [ZIEL.md](ZIEL.md) · Anforderungen: [AENDERUNGEN.md](AENDERUNGEN.md) · A
   - Gegencheck echte deutsche Referenz (5 Kursvideos, 4.620 Wörter, Plattform-Transkript): B 10,6 % gegen Mac 8,2 % → die deutsche Lücke von ca. 2,4 Punkten ist echt, keine Wispr-Eigenheit.
   - Beam-Suche 5 auf der GPU (Vulkan): whisper-server stürzt beim Dekodieren ab (bekannt als L-MINIPC-005). Auf der CPU: 27 min Ton brauchen über 10 min, für Meetings zu langsam (Messung läuft).
 - Kursmaterial nur auf eigenen Geräten (Mac-Scratchpad, Mini-PC `voiceaffairs-qs\kurs`), wird nach der Messung gelöscht.
+- 14:20–14:50 Beam 5 auf CPU (Kursclips): 10,3 % statt 10,6 %, Erkennung etwa zehnmal langsamer (Faktor ca. 0,43) → verworfen.
+  - E am Stück, feste Sprache, ohne Text-Zusammenhang (`-mc 0`), Kursclips: 9,5 % (Mac 8,2 %, B 10,6 %), 5–8 s je Clip. Die Stücke ≤ 28 s kosteten also gut 1 Punkt.
+  - F Meeting: Stücke nur zur Spracherkennung, dann Abschnitte gleicher Sprache am Stück mit `-mc 0`: gesamt 10,7 % (B 11,2, Mac 9,0), Deutsch 11,8 %, Englisch 9,5 %, Erkennung 204 s + 72 s.
+  - Kursmaterial am Mini-PC und im Scratchpad gelöscht.
