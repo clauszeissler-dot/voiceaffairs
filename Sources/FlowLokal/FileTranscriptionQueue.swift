@@ -1,4 +1,5 @@
 import Foundation
+import os
 import AVFoundation
 import Combine
 #if os(iOS)
@@ -136,9 +137,13 @@ final class FileTranscriptionJob: ObservableObject, Identifiable {
     }
 
     /// Zustand zum Sichern.
+    /// A-030: Rechenzeit je Stufe des letzten Laufs.
+    var timings: PipelineTimings?
+
     var snapshot: StoredTranscript {
         StoredTranscript(rawText: rawText, formattedText: formattedText,
-                         segments: segments, duration: duration, speakerNote: speakerNote)
+                         segments: segments, duration: duration, speakerNote: speakerNote,
+                         timings: timings)
     }
 
     /// Übernimmt ein gesichertes Ergebnis. Der Auftrag ist damit fertig — er wurde
@@ -149,6 +154,7 @@ final class FileTranscriptionJob: ObservableObject, Identifiable {
         segments = stored.segments
         duration = stored.duration
         speakerNote = stored.speakerNote
+        timings = stored.timings
         state = .done
     }
 
@@ -170,6 +176,7 @@ final class FileTranscriptionJob: ObservableObject, Identifiable {
 /// gegenseitig blockieren und nur die Fortschrittsanzeige unehrlich machen.
 @MainActor
 final class FileTranscriptionQueue: ObservableObject {
+    private static let log = Logger(subsystem: "com.kiaffairs.voiceaffairs", category: "aufbereitung")
 
     @Published private(set) var jobs: [FileTranscriptionJob] = []
     @Published var selectedJobID: UUID?
@@ -342,6 +349,14 @@ final class FileTranscriptionQueue: ObservableObject {
         let useSpeakers = job.options.speakers
 
         job.state = .transcribing(progress: 0)
+        // A-030: Zeit je Stufe. Die Erkennung enthält ein noch nicht geladenes Modell.
+        let clock = ContinuousClock()
+        let started = clock.now
+        var timings = PipelineTimings(audio: 0, recognition: 0, speakers: nil, summary: nil, total: 0)
+        func seconds(since mark: ContinuousClock.Instant) -> Double {
+            let d = clock.now - mark
+            return Double(d.components.seconds) + Double(d.components.attoseconds) / 1e18
+        }
 
         // Dateien aus der Dateien-App kommen als „security-scoped" URL: ohne diesen
         // Zugriff schlägt das Öffnen auf dem iPhone fehl. Am Mac ist der Aufruf
@@ -391,8 +406,13 @@ final class FileTranscriptionQueue: ObservableObject {
         }
 
         if cancelled.contains(job.id) { job.markCancelled(); return }
+        timings.audio = job.duration
+        timings.recognition = seconds(since: started)
+        let speakersStarted = clock.now
 
         guard !collected.isEmpty else {
+            timings.total = seconds(since: started)
+            job.timings = timings
             finish(job)
             return
         }
@@ -417,6 +437,7 @@ final class FileTranscriptionQueue: ObservableObject {
             }
             allSamples = []   // Speicher sofort freigeben, nicht erst am Ende
             await separator.unload()
+            timings.speakers = seconds(since: speakersStarted)
         } else if useSpeakers, memoryPressure {
             job.speakerNote = Loc.t("Zu wenig Speicher für die Sprechertrennung — der Text ist trotzdem vollständig.")
         }
@@ -429,10 +450,15 @@ final class FileTranscriptionQueue: ObservableObject {
         }
 
         if useMinutes {
+            let summaryStarted = clock.now
             await writeMinutes(for: job)
+            timings.summary = seconds(since: summaryStarted)
             if cancelled.contains(job.id) { job.markCancelled(); return }
         }
 
+        timings.total = seconds(since: started)
+        job.timings = timings
+        Self.log.info("Zeiten: Ton \(Int(timings.audio), privacy: .public) s, Erkennung \(Int(timings.recognition), privacy: .public) s, Sprecher \(Int(timings.speakers ?? -1), privacy: .public) s, Zusammenfassung \(Int(timings.summary ?? -1), privacy: .public) s, gesamt \(Int(timings.total), privacy: .public) s")
         finish(job)
         if selectedJobID == nil { selectedJobID = job.id }
     }

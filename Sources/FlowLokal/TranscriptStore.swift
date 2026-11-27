@@ -11,6 +11,20 @@ struct StoredTranscript: Codable, Equatable {
     var segments: [TranscriptSegment]
     var duration: Double
     var speakerNote: String?
+    /// A-030: Zeiten je Stufe; fehlt bei älteren Ablagen.
+    var timings: PipelineTimings? = nil
+}
+
+/// A-030: Rechenzeit je Stufe in Sekunden.
+struct PipelineTimings: Codable, Equatable {
+    var audio: Double
+    var recognition: Double
+    var speakers: Double?
+    var summary: Double?
+    var total: Double
+
+    /// Rechenzeit je Sekunde Ton; 0,25 heißt: eine Stunde in 15 Minuten.
+    var realtimeFactor: Double { audio > 0 ? total / audio : 0 }
 }
 
 /// Legt das Transkript **neben die Audiodatei** — `Meeting 2026-08-12 09-15.m4a`

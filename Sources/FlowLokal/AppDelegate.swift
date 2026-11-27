@@ -308,6 +308,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // A-030: Prüfmodus ohne Menüleiste, Kurzbefehle und Meeting-Erkennung.
+        if let run = QSRunArguments.parse(recordings: MeetingRecorder.recordingsDirectory(),
+                                          CommandLine.arguments) {
+            runQualityCheck(run)
+            return
+        }
         setupMainMenu()
         formattingObserver = UserDefaults.standard.publisher(for: \.formattingEnabled)
             .removeDuplicates()
@@ -1413,6 +1419,57 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     /// Läuft noch ein Diktat, wartet das Beenden auf seine Zustellung — sonst wäre ein
     /// Diktat in den Eingang oder eine Notiz still weg. Danach kommen die Prüfungen
     /// in `terminationChecks()`.
+    /// A-030: Schickt vorhandene Aufnahmen durch denselben Ablauf wie die App und
+    /// legt Ergebnis samt Zeiten je Stufe in den Ausgabeordner. Die Eingänge werden
+    /// vorher dorthin kopiert, damit die App nichts neben die Originale schreibt.
+    private func runQualityCheck(_ run: QSRunArguments) {
+        Task { @MainActor in
+            let fm = FileManager.default
+            let input = run.output.appendingPathComponent("eingang", isDirectory: true)
+            do {
+                try fm.createDirectory(at: input, withIntermediateDirectories: true)
+                let clock = ContinuousClock()
+                var start = clock.now
+                try await transcriber.load()
+                let asrLoad = clock.now - start
+                start = clock.now
+                await formatter.load()
+                let formatLoad = clock.now - start
+                var copies: [URL] = []
+                for file in run.files {
+                    let target = input.appendingPathComponent(file.lastPathComponent)
+                    try? fm.removeItem(at: target)
+                    try fm.copyItem(at: file, to: target)
+                    copies.append(target)
+                }
+                fileQueue.add(copies)
+                while fileQueue.hasUnfinishedJobs {
+                    try await Task.sleep(nanoseconds: 1_000_000_000)
+                }
+                let encoder = JSONEncoder()
+                encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+                for job in fileQueue.jobs {
+                    let name = job.url.deletingPathExtension().lastPathComponent + ".json"
+                    try encoder.encode(job.snapshot).write(to: run.output.appendingPathComponent(name), options: .atomic)
+                }
+                let summary: [String: Any] = [
+                    "modell_erkennung_laden_s": Double(asrLoad.components.seconds),
+                    "modell_zusammenfassung_laden_s": Double(formatLoad.components.seconds),
+                    "zusammenfassung_bereit": await formatter.isReady,
+                    "auftraege": fileQueue.jobs.count,
+                    "fehlgeschlagen": fileQueue.jobs.filter { if case .failed = $0.state { return true }; return false }.count,
+                ]
+                try JSONSerialization.data(withJSONObject: summary, options: [.prettyPrinted, .sortedKeys])
+                    .write(to: run.output.appendingPathComponent("lauf.json"), options: .atomic)
+                for copy in copies { try? fm.removeItem(at: copy) }
+                exit(0)
+            } catch {
+                NSLog("VoiceAffAIrs Prüfmodus: \(error.localizedDescription)")
+                exit(1)
+            }
+        }
+    }
+
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         // Ein zweites Beenden, während das erste noch wartet, ändert nichts.
         guard pendingTermination == nil else { return .terminateCancel }

@@ -177,3 +177,12 @@ Regeln wie in der Vorlage: E-NNN gehört zu A-NNN, Änderungen als datierter Nac
 - Live seit: nicht installiert.
 - Beleg: SystemAudioMixTests ohne Umsetzung rot (Kompilierfehler `systemPeak`, pruefung/a027-red.log) → grün; volle Suite 966 Tests, 1 übersprungen, 0 Fehler (pruefung/a027-suite.log); App-Build ok.
 - Offen: native Abnahme: Nur sprechen → nur Cyan bewegt sich, nur Meeting-Ton → nur Orange.
+
+## E-030 (A-030) Zeitprotokoll je Stufe und Prüfmodus
+- Problem: Ohne Zeiten je Stufe und ohne wiederholbaren Lauf lässt sich weder sagen, wo die 15:46 min für 64 min Ton hängen, noch ob eine Änderung besser oder schlechter ist (27.11.2026).
+- Lösung: `FileTranscriptionQueue.process` misst Erkennung (mit Modell-Nachladen), Sprechertrennung, Zusammenfassung und gesamt (`PipelineTimings`). Die Zeiten landen in der JSON-Ablage (`timings`, optional, ältere Ablagen bleiben lesbar) und im Systemprotokoll (Kategorie „aufbereitung“, nur Zahlen). Prüfmodus `VoiceAffAIrs --qs-lauf <ausgabe> <dateien…>`: lädt beide Modelle (Ladezeiten getrennt gemessen), kopiert die Eingänge in `<ausgabe>/eingang`, damit nichts neben die Originale geschrieben wird, und nutzt dieselbe Warteschlange mit den Nutzereinstellungen. Danach schreibt er je Datei eine JSON plus `lauf.json` und beendet sich. Ausgabe in den Mitschnitt-Ordner wird abgelehnt.
+- Verworfen: eigenes Kommandozeilenprogramm mit nachgebautem Ablauf (könnte von der App abweichen); Klicken in der App (nicht wiederholbar).
+- Entscheidung: Claus, 27.11.2026 („log für die einzelnen schritte“, „qs loop“); Umsetzung Claude.
+- Live seit: nicht installiert; Prüfmodus läuft mit dem Entwicklungs-Build.
+- Beleg: QSRunTests rot (3 Fehlschläge, pruefung/a030-red.log) → grün 8/8; volle Suite 974 Tests, 1 übersprungen, 0 Fehler (pruefung/a030-suite.log); App-Build ok.
+- Offen: Laden ohne Netz (A-023 kann den Erkennungs-Rückfall betreffen); erster echter Lauf.
