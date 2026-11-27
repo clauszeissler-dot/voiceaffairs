@@ -143,6 +143,7 @@ struct DashboardView: View {
                 MeetingRecordingTile(recorder: meetingRecorder) { model.tab = .meeting }
                     .padding(10)
             }
+            MeetingProcessingTile(queue: files) { model.tab = .meeting }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

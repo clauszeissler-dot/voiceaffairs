@@ -187,6 +187,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     private var deferredMeeting: MeetingDetector.Meeting?
     /// Speist Zeit und Pegel in die Karte — nur während eines solchen Mitschnitts.
     private var meetingTicker: Timer?
+    /// A-024: Herkunft des laufenden Mitschnitts; bestimmt, ob Karten erscheinen.
+    private var meetingOrigin: MeetingStartOrigin = .notetaker
+    /// A-025: fragt jede Sekunde den Stand der Mitschnitt-Transkription ab.
+    private var processingTicker: Timer?
 
     /// Datei-Transkription: eigene Warteschlange, teilt sich Modelle und Wörterbuch
     /// mit dem Diktat. Serialisiert wird über den Transcriber-actor.
@@ -379,6 +383,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
                 notetakerShortcutAvailable = true
             }
         } catch { notetakerShortcutAvailable = false }
+        processingTicker = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.recIndicator.setMeetingProcessing(
+                    self.fileQueue.meetingProcessingStatus.map { Loc.t($0.title) })
+            }
+        }
         pillMeetingObserver = meetingRecorder.$isRecording
             .combineLatest(meetingRecorder.$level, meetingRecorder.$isPaused)
             .sink { [weak self] running, level, paused in
@@ -618,7 +629,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
                                    onOpen: { [weak self] in self?.openDashboard(.meeting) })
             return
         }
-        showMeetingRecordingCard(appName: Loc.t("Meeting"), icon: nil)
+        meetingOrigin = .notetaker
+        if MeetingFeedback.showsRecordingCard(for: .notetaker) {
+            showMeetingRecordingCard(appName: Loc.t("Meeting"), icon: nil)
+        } else {
+            // A-024: Die Pille erscheint von selbst (setMeetingRecording) und zeigt
+            // die Aufnahme als Pegel-Animation; gestoppt wird über ihr Menü.
+            sounds.play(.start)
+        }
     }
 
     // MARK: - Meeting-Erkennung
@@ -719,6 +737,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
             return
         }
         autoMeeting = meeting
+        meetingOrigin = .detectedMeeting
         // Wer hier einmal aufgenommen hat, kennt den Hinweis — er steht auf der Karte.
         UserDefaults.standard.set(true, forKey: "meetingLegalHintShown")
         showMeetingRecordingCard(appName: meeting.name, icon: icon)
@@ -767,6 +786,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
             url, to: "\(meeting?.name ?? Loc.t("Meeting")) \(MeetingRecorder.timestamp())")
         fileQueue.add([named])
         sounds.play(.stop)
+        guard MeetingFeedback.showsDoneCard(for: meetingOrigin) else {
+            // A-024/A-025: Kein Abschluss-Kärtchen; Pille und Seitenleiste zeigen,
+            // dass transkribiert wird.
+            meetingPrompt.dismiss()
+            return
+        }
         meetingPrompt.showDone(
             appName: meeting?.name ?? Loc.t("Meeting"),
             icon: meeting.flatMap { MeetingDetector.hostApp(for: $0)?.icon },

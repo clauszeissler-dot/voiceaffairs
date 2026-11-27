@@ -149,3 +149,22 @@ Regeln wie in der Vorlage: E-NNN gehört zu A-NNN, Änderungen als datierter Nac
 - Live seit: nicht installiert, ausschließlich Arbeitsbaum.
 - Beleg: AudioStopCleanupTests rot (7 Assertion-Fehler, pruefung/a026-red.log) → grün 12/12 mit MeetingMicrophoneTests (pruefung/a026-green.log); App-Build erfolgreich (pruefung/a026-build.log).
 - Offen: Gerätenachweis nach Installation: Mitschnitt „Beides“ mit Bluetooth-Headset stoppen, Stopp-Ton hörbar, `log show` ohne TooManyFramesToProcess. Ob (2) allein die Puffergröße korrigiert, ist ohne Gerät unbelegt; (1) und (3) begrenzen den Fehler in jedem Fall.
+
+## E-024 (A-024) Notetaker ohne Karte, Aufnahme in der Pille
+- Problem: Beim Start über die Pille oder ⌃⌥M erschien die schwebende Karte „Meeting wird mitgeschnitten“. Claus will stattdessen eine kleine Animation in der Pille (27.11.2026).
+- Lösung: `MeetingFeedback` unterscheidet nach Herkunft (`MeetingStartOrigin`). Notetaker: keine Aufnahme- und keine Abschlusskarte, nur der Startton. Die Pille erscheint von selbst über `setMeetingRecording`, auch wenn „Pille immer anzeigen“ aus ist, zeigt die Pegel-Animation (A-018) und stoppt über „Notetaker stoppen“ im Pillen-Menü. Erkannte Meetings behalten beide Karten, dort sind sie die einzige Anzeige mit Stopp-Knopf.
+- Nachtrag zu E-012 (Review 26.11.2026: „Aufnahmekarte/Startton auch beim Start über Pille und ⌃⌥M“): Die Karte entfällt dort ab A-024 auf Wunsch von Claus. Der Startton bleibt. Dass eine Aufnahme nie unbemerkt läuft, sichert jetzt die immer eingeblendete Pille.
+- Verworfen: Karte verkleinern; Zeit in der Pille (sie bleibt klein, die Zeit steht in der Seitenleiste).
+- Entscheidung: Claus, 27.11.2026 („das will ich als kleine animation in der voiceaffairs pille“, „dann mach die änderungen“); Umsetzung Claude.
+- Live seit: nicht installiert.
+- Beleg: MeetingFeedbackTests rot (11 Fehlschläge, pruefung/a024-a025-red.log) → grün; volle Suite 963 Tests, 1 übersprungen, 0 Fehler (pruefung/a024-a026-suite.log); App-Build ok.
+- Offen: native Abnahme durch Claus: Start über Pille und ⌃⌥M ohne Karte, Pille animiert, Stopp über das Menü.
+
+## E-025 (A-025) Transkriptionsstand sichtbar
+- Problem: Nach dem Stopp war nur auf der Seite „Meeting“ zu sehen, dass transkribiert wird. Am 27.11.2026 dauerte das 8 min, den Großteil davon die lokale Zusammenfassung.
+- Lösung: `MeetingProcessingStatus` fasst die Mitschnitt-Aufträge zusammen, ein laufender Auftrag geht vor einem wartenden. Texte: „Wartet auf Transkription“, „Wird transkribiert · 42 %“, „Sprecher werden getrennt“, „Wird zusammengefasst · 60 %“. Die Pille bleibt bis zum Ende sichtbar und zeigt eine Teal-Welle mit dem Text als Hinweis beim Darüberfahren. Die Seitenleiste zeigt auf jeder Seite eine Kachel, ein Klick öffnet „Meeting“. Abfrage jede Sekunde.
+- Verworfen: den Verarbeiten-Modus der Diktat-Pille mitbenutzen (kollidiert mit einem gleichzeitigen Diktat); Dateien-Seite mit einbeziehen (Auftrag betrifft Mitschnitte).
+- Entscheidung: Claus, 27.11.2026; Umsetzung Claude.
+- Live seit: nicht installiert.
+- Beleg: MeetingFeedbackTests (Statuswahl, Texte, Prozentgrenzen) rot→grün; volle Suite 963/0; App-Build ok.
+- Offen: native Abnahme durch Claus: Welle in der Pille und Kachel in der Seitenleiste während eines echten Laufs. Die Englisch-Übersetzung der neuen Texte fehlt (Loc.t gibt dann den deutschen Text aus).

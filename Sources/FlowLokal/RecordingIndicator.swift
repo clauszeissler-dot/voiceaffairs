@@ -26,6 +26,9 @@ final class RecordingIndicator {
         @Published var meetingRecording = false
         @Published var meetingPaused = false
         @Published var meetingLevel: Float = 0
+        /// A-025: Text wie „Wird transkribiert · 42 %“, solange ein Mitschnitt
+        /// verarbeitet wird; `nil` = nichts zu melden.
+        @Published var meetingProcessing: String?
         var onMenu: () -> Void = {}
         var onAction: (PillAction) -> Void = { _ in }
         var shortcut: (PillAction) -> String = { _ in "" }
@@ -108,6 +111,15 @@ final class RecordingIndicator {
         if changed && !running && !persistent && model.mode == .idle { hide() }
     }
 
+    /// A-025: Nach dem Stopp bleibt die Pille sichtbar, bis das Transkript fertig ist.
+    func setMeetingProcessing(_ title: String?) {
+        guard model.meetingProcessing != title else { return }
+        let wasActive = model.meetingProcessing != nil
+        model.meetingProcessing = title
+        if title != nil && !wasActive && panel == nil { showIdle() }
+        if title == nil && wasActive && !persistent && model.mode == .idle && !model.meetingRecording { hide() }
+    }
+
     private func closeMenu() {
         model.menuOpen = false
         applyLayout(for: model.mode)
@@ -158,14 +170,14 @@ final class RecordingIndicator {
     }
 
     /// Nach Abschluss/Abbruch: idle-Pille zeigen (wenn dauerhaft) oder ausblenden.
-    func finish() { (persistent || model.meetingRecording) ? showIdle() : hide() }
+    func finish() { (persistent || model.meetingRecording || model.meetingProcessing != nil) ? showIdle() : hide() }
 
     /// Schaltet den Dauer-Modus um.
     func setPersistent(_ on: Bool) {
         persistent = on
         if on {
             if panel == nil { showIdle() }          // aus dem Nichts einblenden
-        } else if model.mode == .idle && !model.meetingRecording {
+        } else if model.mode == .idle && !model.meetingRecording && model.meetingProcessing == nil {
             hide()                                    // nur die reine Idle-Pille ausblenden
         }
     }
@@ -664,6 +676,8 @@ private struct RecordingPill: View {
             Group {
                 if model.meetingRecording {
                     MeetingWaveformView(level: model.meetingLevel, paused: model.meetingPaused)
+                } else if model.meetingProcessing != nil {
+                    MeetingProcessingWave()
                 } else {
                     Image("PillDictation").renderingMode(.template)
                         .resizable().scaledToFit().frame(width: 16, height: 16)
@@ -674,8 +688,9 @@ private struct RecordingPill: View {
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .help(Loc.t("Aktionen öffnen"))
-        .accessibilityLabel(Loc.t(model.meetingRecording ? "Notetaker läuft – Aktionen öffnen" : "Aktionen öffnen"))
+        .help(model.meetingProcessing ?? Loc.t("Aktionen öffnen"))
+        .accessibilityLabel(model.meetingProcessing.map { "\($0) – " + Loc.t("Aktionen öffnen") }
+                            ?? Loc.t(model.meetingRecording ? "Notetaker läuft – Aktionen öffnen" : "Aktionen öffnen"))
         .opacity(model.mode == .idle ? 1 : 0)
         .allowsHitTesting(model.mode == .idle)
         .animation(.easeOut(duration: 0.14), value: model.mode)

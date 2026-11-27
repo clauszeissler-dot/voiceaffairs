@@ -50,8 +50,8 @@ Stand: 26.11.2026
 | 9 | A-017, A-023 | Vergleich mit Wispr Flow nach Fix, Floskelfilter, ggf. zweiter Lauf; Laden des Rückfallmodells beheben | 8 | offen | Vergleichszahlen |
 | 10 | A-008, A-018, A-020, A-021, A-022 | Aufnahmeanzeige, Startseite, Logo/App-Icon, Modelle-Seite | 8 | umgesetzt | isolierte Tests grün; native Abnahme/Build offen, Menüleiste zurückgestellt |
 | 11 | A-019 | Live-Transkript während der Aufnahme (mit A-014) | 10 | offen | Probe mit Meeting |
-| 12 | A-024, A-025, A-026 | Notetaker ohne Karte, Aufnahme als Animation in der Pille; Transkriptionsstatus in Pille und Seitenleiste | 10 | offen | Verhaltenstests rot→grün, native Abnahme nach Installation |
+| 12 | A-024, A-025, A-026 | Notetaker ohne Karte, Aufnahme als Animation in der Pille; Transkriptionsstatus in Pille und Seitenleiste; Klang-Engine nach Stopp | 10 | umgesetzt | Tests rot→grün, Suite 963/0, Build ok; native Abnahme nach Installation |
 
 ## Nächster konkreter Schritt
 
-Auf Claus' „installieren“ und die Zustimmung zu 1 Minute hörbarer Wiedergabe warten. Dann: offene Mitschnittdateien prüfen (lsof), Version 2 aus pruefung/install-v2/ einspielen, 1 Minute aufnehmen, Dauer, Pegel und Floskelzeilen als Zahlen prüfen (A-016, A-017). Im nächsten echten Meeting Wispr Flow und Version 2 parallel mitschneiden. Danach A-023, A-014 mit A-019, A-015.
+Nach Claus' Meeting (ca. 11:00) und seinem „installieren“: Version 3 (A-024, A-025, A-026 auf Version 2) einspielen, vorher mit lsof prüfen, dass kein Mitschnitt offen ist. Dann am Gerät: Notetaker über Pille starten (keine Karte, Pille animiert), stoppen (Stopp-Ton hörbar, `log show` ohne TooManyFramesToProcess), Pille und Seitenleiste zeigen den Transkriptionsstand. Danach Wispr-Vergleich (A-017), A-023, A-014 mit A-019, A-015.

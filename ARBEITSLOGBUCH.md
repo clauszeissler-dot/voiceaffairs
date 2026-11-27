@@ -61,3 +61,11 @@ Ziel: [ZIEL.md](ZIEL.md) · Anforderungen: [AENDERUNGEN.md](AENDERUNGEN.md) · A
 - Folge: Jeder Renderzyklus schlägt fehl, der Stopp-Ton erreicht nie `.dataPlayedBack`, der Rückruf, der die Engine pausiert, kommt nie → Engine hält das Headset 4 min aktiv. SoundCues behandelt `AVAudioEngineConfigurationChange` nicht.
 - Hypothese, unbelegt: hängt mit der Beobachtung „Headset-Eingang offen“ zusammen.
 - Lösungsvorschlag: in SoundCues auf Konfigurationswechsel reagieren (Engine neu verbinden) und Pause per Zeitlimit absichern; in `teardown()` `inputNode` nur anfassen, wenn er benutzt wurde. Erst Regressionstest, dann Fix.
+
+## 2026-11-27 10:30–11:00 – A-024, A-025, A-026 umgesetzt (Claude)
+- Auftrag Claus: „dann mach die änderungen“; Stopp-Ton am 27.11. 09:53 nicht gehört (bestätigt die Ursache von A-026).
+- Security Contract S0: nur lokale Audio- und Oberflächenlogik, keine neue Vertrauensgrenze, keine Daten nach außen, keine neuen Abhängigkeiten.
+- A-026: AudioStopCleanupTests rot (7 Assertion-Fehler) → grün; Recorder fasst `inputNode` nur bei `.microphone` an; SoundCues mit Neuverbinden nach Konfigurationswechsel und Pause per Zeitlimit. Commit f62e1ec.
+- A-024/A-025: MeetingFeedbackTests rot (11 Fehlschläge) → grün; Notetaker ohne Karten, Pille mit Teal-Welle und Hinweistext, Kachel in der Seitenleiste.
+- Volle Suite: 963 Tests, 1 übersprungen, 0 Fehler (pruefung/a024-a026-suite.log). App-Build Debug ok, Release-Build mit Developer ID für Version 3 läuft.
+- Nicht installiert (Claus nimmt gerade ein Meeting mit der laufenden App auf).

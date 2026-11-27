@@ -43,3 +43,31 @@ enum DurationText {
             : String(format: "%d:%02d", total / 60, total % 60)
     }
 }
+
+/// A-025: Was Pille und Seitenleiste nach einem Mitschnitt melden.
+enum MeetingProcessingStatus: Equatable {
+    case waiting
+    case transcribing(progress: Double)
+    case separatingSpeakers
+    case formatting(progress: Double)
+
+    /// Ein laufender Auftrag geht vor einem wartenden.
+    static func current(_ states: [MeetingProcessingStatus?]) -> MeetingProcessingStatus? {
+        let active = states.compactMap { $0 }
+        return active.first { $0 != .waiting } ?? active.first
+    }
+
+    var title: String {
+        switch self {
+        case .waiting: return "Wartet auf Transkription"
+        case .separatingSpeakers: return "Sprecher werden getrennt"
+        case .transcribing(let p): return Self.withPercent("Wird transkribiert", p)
+        case .formatting(let p): return Self.withPercent("Wird zusammengefasst", p)
+        }
+    }
+
+    private static func withPercent(_ text: String, _ progress: Double) -> String {
+        guard progress.isFinite, progress > 0 else { return text }
+        return "\(text) · \(Int((min(1, progress) * 100).rounded())) %"
+    }
+}

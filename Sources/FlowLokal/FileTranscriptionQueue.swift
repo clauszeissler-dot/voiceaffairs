@@ -91,6 +91,17 @@ final class FileTranscriptionJob: ObservableObject, Identifiable {
     /// Ist gerade nichts zu tun? „Noch nicht verarbeitet" gehört dazu — der Auftrag
     /// wartet auf eine Entscheidung, nicht auf Rechenzeit, und darf das Beenden der
     /// App nicht blockieren.
+    /// A-025: Was Pille und Seitenleiste zu diesem Auftrag melden; `nil` = nichts.
+    var processingStatus: MeetingProcessingStatus? {
+        switch state {
+        case .queued: return .waiting
+        case .transcribing(let p): return .transcribing(progress: p)
+        case .separatingSpeakers: return .separatingSpeakers
+        case .formatting(let p): return .formatting(progress: p)
+        case .unprocessed, .done, .failed, .cancelled: return nil
+        }
+    }
+
     var isFinished: Bool {
         switch state {
         case .unprocessed, .done, .failed, .cancelled: return true
@@ -194,6 +205,12 @@ final class FileTranscriptionQueue: ObservableObject {
 
     /// Läuft gerade ein Auftrag? Blockiert unter anderem den Modellwechsel.
     var isRunning: Bool { runTask != nil }
+
+    /// A-025: Stand der Mitschnitt-Aufträge (nicht der Dateien-Seite).
+    var meetingProcessingStatus: MeetingProcessingStatus? {
+        MeetingProcessingStatus.current(
+            jobs.filter { MeetingRecorder.isOwnRecording($0.url) }.map(\.processingStatus))
+    }
 
     var hasUnfinishedJobs: Bool { jobs.contains { !$0.isFinished } }
 
