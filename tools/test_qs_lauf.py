@@ -43,5 +43,22 @@ class LaufvergleichTests(unittest.TestCase):
         self.assertFalse(r['rohtext_identisch'])
 
 
+class GesamtabgleichTests(unittest.TestCase):
+    def test_fenstergrenzen_verschieben_nichts(self):
+        # Gleicher Text, aber das App-Segment beginnt kurz vor der Fenstergrenze:
+        # ein Abgleich über den ganzen Text darf keine Abweichung zeigen.
+        ref = [(290, 'eins zwei drei vier'), (310, 'fünf sechs sieben acht')]
+        app = [(285.0, 300.0, 'eins zwei drei vier fünf sechs'), (305.0, 320.0, 'sieben acht')]
+        fenster = qs_lauf.fenster_abgleich(ref, app, versatz=0, laenge=300)
+        self.assertEqual(sum(f['fehler'] for f in fenster), 0)
+        self.assertEqual(sum(f['woerter'] for f in fenster), 8)
+
+    def test_fehlendes_wort_wird_dem_richtigen_fenster_zugeordnet(self):
+        ref = [(10, 'eins zwei drei'), (400, 'vier fünf sechs')]
+        app = [(10.0, 12.0, 'eins zwei drei'), (400.0, 402.0, 'vier sechs')]
+        fenster = qs_lauf.fenster_abgleich(ref, app, versatz=0, laenge=300)
+        self.assertEqual([f['fehler'] for f in fenster], [0, 1])
+
+
 if __name__ == '__main__':
     unittest.main()
