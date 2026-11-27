@@ -50,7 +50,7 @@ Stand: 26.11.2026
 | 9 | A-017, A-023 | Vergleich mit Wispr Flow nach Fix, Floskelfilter, ggf. zweiter Lauf; Laden des Rückfallmodells beheben | 8 | offen | Vergleichszahlen |
 | 10 | A-008, A-018, A-020, A-021, A-022 | Aufnahmeanzeige, Startseite, Logo/App-Icon, Modelle-Seite | 8 | umgesetzt | isolierte Tests grün; native Abnahme/Build offen, Menüleiste zurückgestellt |
 | 11 | A-019 | Live-Transkript während der Aufnahme (mit A-014) | 10 | offen | Probe mit Meeting |
-| 12 | A-024, A-025 | Notetaker ohne Karte, Aufnahme als Animation in der Pille; Transkriptionsstatus in Pille und Seitenleiste | 10 | offen | Verhaltenstests rot→grün, native Abnahme nach Installation |
+| 12 | A-024, A-025, A-026 | Notetaker ohne Karte, Aufnahme als Animation in der Pille; Transkriptionsstatus in Pille und Seitenleiste | 10 | offen | Verhaltenstests rot→grün, native Abnahme nach Installation |
 
 ## Nächster konkreter Schritt
 

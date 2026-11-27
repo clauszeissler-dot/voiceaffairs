@@ -54,3 +54,10 @@ Ziel: [ZIEL.md](ZIEL.md) · Anforderungen: [AENDERUNGEN.md](AENDERUNGEN.md) · A
 - A-001 bis A-023 abgeglichen; A-021 auf „in Arbeit“ (Menüleisten-Symbol offen), nichts als geprüft markiert.
 - Version 2 und Testprogramm aus dem temporären Ordner nach pruefung/ gesichert (Signatur der entpackten App geprüft).
 - Prüfungen 22:49: test_asr_compare 5/0, test_rebrand 7/0, rebrand --check OK; seit Commit 5bac0d7 nur Doku und tools/ geändert, daher kein neuer Xcode-Lauf. Kein Verify-Befehl im Projekt hinterlegt.
+
+## 2026-11-27 10:20 – A-026: Audiofehler nach Mitschnitt-Stopp untersucht (nur lesend, Aufnahme von Claus lief)
+- Meldung: `kAudioUnitErr_TooManyFramesToProcess: inFramesToProcess=882, mMaxFramesPerSlice=512`, 50/s von 09:53:10,82 bis 09:57:05, ca. 11.700 Stück. Endete erst, als um 09:57:04 ein neuer Klick einen Gerätewechsel auslöste.
+- Ablauf: 09:53:10,41 `teardown()` greift auf `engine.inputNode` zu → neue AUHAL wird erzeugt und von Gerät 160 (Headset-Ausgang) auf 171 (Aggregat) umgestellt → 09:53:10,73 Konfigurationswechsel an der SoundCues-Engine (0x…c460) → 09:53:10,79 `SoundCues.play(.stop)` startet diese Engine im veralteten Zustand.
+- Folge: Jeder Renderzyklus schlägt fehl, der Stopp-Ton erreicht nie `.dataPlayedBack`, der Rückruf, der die Engine pausiert, kommt nie → Engine hält das Headset 4 min aktiv. SoundCues behandelt `AVAudioEngineConfigurationChange` nicht.
+- Hypothese, unbelegt: hängt mit der Beobachtung „Headset-Eingang offen“ zusammen.
+- Lösungsvorschlag: in SoundCues auf Konfigurationswechsel reagieren (Engine neu verbinden) und Pause per Zeitlimit absichern; in `teardown()` `inputNode` nur anfassen, wenn er benutzt wurde. Erst Regressionstest, dann Fix.
