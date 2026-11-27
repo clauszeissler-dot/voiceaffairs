@@ -93,6 +93,18 @@ def group_by_language(plan, langs, allowed=('de', 'en'), max_len=600.0, default=
     return groups
 
 
+def context_prompt(segments, max_chars=200):
+    """Schluss des bisher erkannten Textes als Zusammenhang für das nächste Stück,
+    an einer Wortgrenze abgeschnitten."""
+    text = ' '.join(str(s.get('text', '')).strip() for s in segments).strip()
+    if len(text) <= max_chars:
+        return text
+    tail = text[-max_chars:]
+    if text[-max_chars - 1] == ' ':
+        return tail          # Ausschnitt beginnt genau an einer Wortgrenze
+    return tail.split(' ', 1)[1] if ' ' in tail else tail
+
+
 def text_chunks(text, target=3000, minimum=2000):
     """Teilt an Satzgrenzen in Stücke um die Ziellänge (wie TextChunker der App, vereinfacht)."""
     sentences = [s for s in re.split(r'(?<=[.!?])\s+', text.strip()) if s]
@@ -172,11 +184,13 @@ def post_multipart(url, fields, file_bytes, timeout=600):
 
 
 class WhisperServer:
-    def __init__(self, port, gpu=True, model=WHISPER_MODEL):
+    def __init__(self, port, gpu=True, model=WHISPER_MODEL, beam=None):
         self.url = f'http://127.0.0.1:{port}'
-        cmd = [str(WHISPER_SERVER), '-m', str(model), '--host', '127.0.0.1', '--port', str(port), '-l', 'auto', '-t', '8']
+        cmd = [str(WHISPER_SERVER), '-m', str(model), '--host', '127.0.0.1', '--port', str(port), '-l', 'auto', '-t', '8' if gpu else '16']
         if not gpu:
             cmd.append('-ng')
+        if beam:
+            cmd += ['-bs', str(beam)]
         self.proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(120):
             try:
@@ -188,9 +202,11 @@ class WhisperServer:
                 time.sleep(0.5)
         raise RuntimeError('whisper-server antwortet nicht')
 
-    def transcribe(self, wav_bytes, language='auto'):
-        return post_multipart(self.url + '/inference', {'response_format': 'verbose_json', 'language': language,
-                                                        'temperature': '0.0'}, wav_bytes)
+    def transcribe(self, wav_bytes, language='auto', prompt=''):
+        fields = {'response_format': 'verbose_json', 'language': language, 'temperature': '0.0'}
+        if prompt:
+            fields['prompt'] = prompt
+        return post_multipart(self.url + '/inference', fields, wav_bytes)
 
     def close(self):
         self.proc.terminate()
@@ -223,14 +239,15 @@ def _segments(r, offset):
     return out
 
 
-def recognize(server, wav, duration, language, grouped=False):
+def recognize(server, wav, duration, language, grouped=False, context=False):
     """Stufe 1: Stücke bis 28 s, Sprache je Stück. Mit `grouped` Stufe 2: Abschnitte
     gleicher Sprache am Stück mit fester Sprache neu erkennen (Zusammenhang bleibt)."""
     segments, langs, plan, per_chunk = [], {}, [], []
     for start, end in plan_chunks(duration, silences(wav)):
         if end - start < 0.3:
             continue
-        r = server.transcribe(wav_slice(wav, start, end), language)
+        r = server.transcribe(wav_slice(wav, start, end), language,
+                              context_prompt(segments[-12:]) if context else '')
         lang = r.get('language') or r.get('detected_language') or '?'
         langs[lang] = langs.get(lang, 0) + 1
         plan.append((start, end))
@@ -263,14 +280,14 @@ def minutes(model, raw, terms=None):
     return '\n\n'.join(out)
 
 
-def process(path, out_dir, server, model, language, grouped=False):
+def process(path, out_dir, server, model, language, grouped=False, context=False):
     t0 = time.monotonic()
     with tempfile.TemporaryDirectory() as tmp:
         wav = Path(tmp) / 'a.wav'
         decode(path, wav)
         with wave.open(str(wav), 'rb') as w:
             duration = w.getnframes() / RATE
-        segments, langs, second_pass = recognize(server, wav, duration, language, grouped)
+        segments, langs, second_pass = recognize(server, wav, duration, language, grouped, context)
     t1 = time.monotonic()
     raw = ' '.join(s['text'] for s in segments)
     formatted = minutes(model, raw) if raw and model else ''
@@ -294,16 +311,18 @@ def main():
     ap.add_argument('--gruppen', action='store_true', help='zweiter Lauf je Sprachabschnitt')
     ap.add_argument('--whisper-modell', default=str(WHISPER_MODEL))
     ap.add_argument('--ohne-protokoll', action='store_true')
+    ap.add_argument('--zusammenhang', action='store_true', help='Schluss des vorigen Textes als Prompt')
+    ap.add_argument('--beam', type=int, default=None, help='Beam-Suche (Standard: gierig)')
     ap.add_argument('dateien', nargs='+')
     a = ap.parse_args()
     out = Path(a.ausgabe)
     out.mkdir(parents=True, exist_ok=True)
     t = time.monotonic()
-    server = WhisperServer(a.port, gpu=not a.cpu, model=a.whisper_modell)
+    server = WhisperServer(a.port, gpu=not a.cpu, model=a.whisper_modell, beam=a.beam)
     print(json.dumps({'whisper_laden_s': round(time.monotonic() - t, 1)}), flush=True)
     try:
         for f in a.dateien:
-            process(f, out, server, None if a.ohne_protokoll else a.modell, a.sprache, a.gruppen)
+            process(f, out, server, None if a.ohne_protokoll else a.modell, a.sprache, a.gruppen, a.zusammenhang)
     finally:
         server.close()
 

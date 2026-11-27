@@ -96,3 +96,11 @@ Ziel: [ZIEL.md](ZIEL.md) · Anforderungen: [AENDERUNGEN.md](AENDERUNGEN.md) · A
 - Mini-PC Lauf 1 (q5_0, Stücke, ohne Sprechertrennung): Meeting 64,5 min in 269 s (Erkennung 109 s, Protokoll 160 s) gegen Mac 557 s. Gegen Wispr gesamt 12,2 % (Mac Lauf 2: 9,0 %), Deutsch 12,8 %, Englisch 10,1 %; Sprachen je Stück: 57 de, 95 en, 1 pt. Probe 4:23 in 57 s; Abweichung zum Mac 8,4 %. Protokoll Englischanteil 4 %.
 - Kriterium ≤ 9 % nicht erfüllt → Varianten: A q5_0 mit zweitem Lauf je Sprachabschnitt; B/C unkomprimiertes large-v3-turbo und large-v3 (Download mit SHA256 gegen Hugging-Face-LFS-Kennung).
 - Hinweis: Ein per Start-Process aus SSH gestarteter Download endete mit der SSH-Sitzung, daher Download in offener Sitzung.
+- 13:20–14:20 Varianten am Mini-PC (Meeting 64,5 min, gegen Wispr; Mac Lauf 2: 9,0 % gesamt / 9,3 % Deutsch / 9,8 % Englisch):
+  - A q5_0 + zweiter Lauf je Sprachabschnitt (lange Form mit fester Sprache): 12,8 / 12,2 / 13,0 %, Erkennung 243 s → verworfen.
+  - B large-v3-turbo unkomprimiert, Stücke ≤ 28 s: 11,2 / 11,9 / 9,4 %, 136 s → bester Mini-PC-Stand.
+  - C large-v3 unkomprimiert: 11,5 / 13,2 / 10,6 %, 300 s → verworfen (doppelte Zeit ohne Gewinn).
+  - D wie B + Schluss des vorigen Textes als Prompt: 19,0 / 12,2 / 13,6 %. Gesamt über beiden Teilwerten heißt, die gemischten Abschnitte laufen aus dem Ruder (Muster wie im App-Kommentar zu Prompts: Audio wird übersprungen) → verworfen, kein Prompt-Zusammenhang. A nutzt in der langen Form denselben Mechanismus.
+  - Gegencheck echte deutsche Referenz (5 Kursvideos, 4.620 Wörter, Plattform-Transkript): B 10,6 % gegen Mac 8,2 % → die deutsche Lücke von ca. 2,4 Punkten ist echt, keine Wispr-Eigenheit.
+  - Beam-Suche 5 auf der GPU (Vulkan): whisper-server stürzt beim Dekodieren ab (bekannt als L-MINIPC-005). Auf der CPU: 27 min Ton brauchen über 10 min, für Meetings zu langsam (Messung läuft).
+- Kursmaterial nur auf eigenen Geräten (Mac-Scratchpad, Mini-PC `voiceaffairs-qs\kurs`), wird nach der Messung gelöscht.

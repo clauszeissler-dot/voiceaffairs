@@ -59,5 +59,18 @@ class SprachgruppenTests(unittest.TestCase):
         self.assertEqual(va_worker.group_by_language([(0, 10)], ['japanese']), [(0, 10, 'de')])
 
 
+class ZusammenhangTests(unittest.TestCase):
+    def test_nimmt_den_schluss_des_vorigen_textes(self):
+        segs = [{'text': 'Erster Satz.'}, {'text': 'Zweiter Satz mit mehr Inhalt.'}]
+        self.assertEqual(va_worker.context_prompt(segs, max_chars=21), 'Satz mit mehr Inhalt.')
+
+    def test_ohne_vorigen_text_kein_zusammenhang(self):
+        self.assertEqual(va_worker.context_prompt([], max_chars=200), '')
+
+    def test_schneidet_an_wortgrenze(self):
+        segs = [{'text': 'eins zwei drei vier'}]
+        self.assertEqual(va_worker.context_prompt(segs, max_chars=12), 'drei vier')
+
+
 if __name__ == '__main__':
     unittest.main()
