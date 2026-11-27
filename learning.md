@@ -31,3 +31,10 @@ Status: `beobachtet`, `kandidat`, `bestätigt/aktiv`, `ersetzt`.
 - Beobachtung: Der Test wartete 3 Stunden auf fünf Klicks; ein Testprogramm aus den App-Quellen lief danach in wenigen Minuten ohne Klick.
 - Konsequenz: Zuerst einen Weg ohne Nutzeraktion prüfen (Quellen direkt ausführen), erst dann um Klicks bitten.
 - Prüfpunkt: nächste Abnahme, die eine Aktion in der App braucht.
+
+## L-006 – Angekündigte Testkandidaten vollständig abarbeiten oder als offen benennen
+- Quelle: Claus 27.11.2026 („Ich sehe hier jetzt nicht den Test von Mistral, was oben noch mit angegeben war“).
+- Geltung: Modell- und Variantenvergleiche (A-033, QS-Schleife).
+- Status: aktiv.
+- Konsequenz: Jeder vorher genannte Kandidat steht im Ergebnisbericht mit Messwert oder ausdrücklich als „nicht getestet, Grund“. Kein Bericht, der nur die getesteten Kandidaten aufführt.
+- Prüfpunkt: Vor dem Ergebnisbericht die angekündigte Kandidatenliste Zeile für Zeile gegen die Tabelle abgleichen.
