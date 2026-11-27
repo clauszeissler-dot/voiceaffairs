@@ -52,6 +52,8 @@ Stand: 26.11.2026
 | 11 | A-019 | Live-Transkript während der Aufnahme (mit A-014) | 10 | offen | Probe mit Meeting |
 | 12 | A-024, A-025, A-026 | Notetaker ohne Karte, Aufnahme als Animation in der Pille; Transkriptionsstatus in Pille und Seitenleiste; Klang-Engine nach Stopp | 10 | umgesetzt | Tests rot→grün, Suite 963/0, Build ok; native Abnahme nach Installation |
 | 13 | A-017, A-027, A-028, A-029 | Wispr-Abgleich mit Zeitversatz, zwei Pegelspuren, Laufzeit je Stufe messen und verkürzen | 12 | offen | Vergleichszahlen, Zeitmessung |
+| 14 | A-030, A-032, A-029, A-031, A-028 | QS-Schleife: (1) Zeitprotokoll + Prüfprogramm, (2) Ausgangslauf mit unverändertem Code, (3) Passage 40–45 min + Englisch-Fix, (4) Bestätigungslauf, (6) Wörterbuch-Nutzen testen, (7) mind. 2 Gesamtläufe | 13 | offen | Kriterien vorab: Deutsch ≤ 8 % nicht verschlechtern, Englisch-Abschnitte ≥ 80 % Englischanteil, zweiter Lauf nur bei messbarem Gewinn |
+| 15 | A-014, A-019, A-015 | Live-Transkription mit Reiter und Fragen an das Transkript, gemessen mit dem Prüfprogramm; Feinschliff am Ende nur bei belegtem Gewinn | 14 | offen | Vergleich Live gegen Dateiweg im Prüfprogramm |
 
 ## Nächster konkreter Schritt
 
