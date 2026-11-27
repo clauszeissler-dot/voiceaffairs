@@ -34,6 +34,9 @@ final class SoundCues {
     private let format: AVAudioFormat?
     private var buffers: [Cue: AVAudioPCMBuffer] = [:]
     private var playToken = 0   // erkennt, ob seit dem Scheduling ein neuer Cue kam
+    /// A-026: merkt Gerätewechsel, damit vor dem nächsten Ton neu verbunden wird.
+    private var engineState = SoundCueEngineState()
+    private var configObserver: NSObjectProtocol?
 
     private var enabled: Bool { UserDefaults.standard.object(forKey: "soundCuesEnabled") as? Bool ?? true }
 
@@ -65,6 +68,32 @@ final class SoundCues {
         engine.attach(player)
         engine.connect(player, to: engine.mainMixerNode, format: canonical)
         engine.prepare()
+
+        // A-026: Nach einem Gerätewechsel (z. B. Aggregat beim Mitschnitt-Stopp)
+        // im alten Zustand weiterzulaufen, endete in einer Fehlerschleife.
+        configObserver = NotificationCenter.default.addObserver(
+            forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.engineState.configurationChanged() }
+        }
+    }
+
+    /// A-026: Engine anhalten und den Player neu verbinden, damit sie das aktuelle
+    /// Gerät (Rate, Puffergröße) übernimmt.
+    private func reconnect() {
+        guard let format else { return }
+        player.stop()
+        engine.stop()
+        engine.disconnectNodeOutput(player)
+        engine.connect(player, to: engine.mainMixerNode, format: format)
+        engine.prepare()
+    }
+
+    /// Pausiert die Engine, sofern seit `token` kein neuer Ton kam.
+    private func pauseIfCurrent(_ token: Int) {
+        guard playToken == token else { return }
+        player.pause()
+        engine.pause()
     }
 
     func play(_ cue: Cue) {
@@ -72,6 +101,7 @@ final class SoundCues {
         do {
             // engine.isRunning statt eines Einmal-Flags: nach einem Audio-Config-Wechsel
             // (Kopfhörer an/ab) stoppt die Engine — dann hier sauber neu starten.
+            if engineState.takeReconnect() { reconnect() }
             if !engine.isRunning { try engine.start() }
             playToken &+= 1
             let token = playToken
@@ -79,13 +109,22 @@ final class SoundCues {
             // Kommt zwischenzeitlich ein neuer Cue (Token geändert), NICHT pausieren.
             player.scheduleBuffer(buffer, at: nil, options: .interrupts,
                                   completionCallbackType: .dataPlayedBack) { [weak self] _ in
-                Task { @MainActor in
-                    guard let self, self.playToken == token else { return }
-                    self.player.pause()
-                    self.engine.pause()
-                }
+                Task { @MainActor in self?.pauseIfCurrent(token) }
             }
             if !player.isPlaying { player.play() }
+            // A-026: Sicherung, falls der Rückruf ausbleibt (Fehlerschleife nach
+            // Gerätewechsel). Danach steht die Engine, beim nächsten Ton wird neu
+            // verbunden.
+            let seconds = Double(buffer.frameLength) / buffer.format.sampleRate
+            DispatchQueue.main.asyncAfter(
+                deadline: .now() + SoundCueEngineState.pauseDeadline(cueDuration: seconds)
+            ) { [weak self] in
+                MainActor.assumeIsolated {
+                    guard let self, self.playToken == token, self.engine.isRunning else { return }
+                    self.engineState.configurationChanged()
+                    self.pauseIfCurrent(token)
+                }
+            }
         } catch {
             NSLog("SoundCues: Wiedergabe fehlgeschlagen: \(error)")
         }

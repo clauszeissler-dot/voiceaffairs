@@ -140,3 +140,12 @@ Regeln wie in der Vorlage: E-NNN gehört zu A-NNN, Änderungen als datierter Nac
 - Live seit: nicht installiert, ausschließlich Arbeitsbaum.
 - Beleg: Filtertest rot (unpassende Modelle sichtbar)→grün, gesamter isolierter Swift-Lauf 5/0; Syntaxprüfung. Exakter ModelsView-Typecheck durch SwiftUI.State-Makroprozess sandboxblockiert.
 - Offen: Reviewer-Build/volle Suite und native Prüfung von Auswahl, Cacheerkennung, Filterumschaltung und Persistenz nach erneutem Öffnen.
+
+## E-026 (A-026) Keine hängende Klang-Engine nach dem Mitschnitt-Stopp
+- Problem: Nach dem Stopp um 09:53:10 am 27.11.2026 lief die SoundCues-Engine 4 min in einer Fehlerschleife (TooManyFramesToProcess 882 > 512, rund 11.700 Meldungen) und hielt das Headset belegt. Den Stopp-Ton hat Claus nicht gehört (bestätigt 27.11.2026).
+- Lösung: (1) `MeetingRecorder.teardown()` fasst `engine.inputNode` nur noch an, wenn die Quelle `.microphone` war (`releasesEngineInput(for:)`). Bei „Systemton“ und „Beides“ wird keine Audio-Einheit am Standard-Eingang mehr angelegt, also gibt es keinen Gerätewechsel. (2) SoundCues beobachtet `AVAudioEngineConfigurationChange` und verbindet vor dem nächsten Ton neu (`SoundCueEngineState`). (3) Zeitlimit: Die Engine wird spätestens nach Tonlänge + 1 s pausiert, auch wenn der Abspiel-Rückruf ausbleibt.
+- Verworfen: Engine nach jedem Ton komplett neu anlegen (kostet Startlatenz bei jedem Diktat); Fehlermeldungen nur unterdrücken.
+- Entscheidung: Claus, 27.11.2026 („dann mach die änderungen“); Umsetzung Claude.
+- Live seit: nicht installiert, ausschließlich Arbeitsbaum.
+- Beleg: AudioStopCleanupTests rot (7 Assertion-Fehler, pruefung/a026-red.log) → grün 12/12 mit MeetingMicrophoneTests (pruefung/a026-green.log); App-Build erfolgreich (pruefung/a026-build.log).
+- Offen: Gerätenachweis nach Installation: Mitschnitt „Beides“ mit Bluetooth-Headset stoppen, Stopp-Ton hörbar, `log show` ohne TooManyFramesToProcess. Ob (2) allein die Puffergröße korrigiert, ist ohne Gerät unbelegt; (1) und (3) begrenzen den Fehler in jedem Fall.

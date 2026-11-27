@@ -42,6 +42,8 @@ final class MeetingRecorder: ObservableObject {
 
     /// Je Aufnahme frisch, damit ein Gerätewechsel sauber greift (wie beim Diktat).
     private var engine = AVAudioEngine()
+    /// A-026: Welche Quelle läuft. Nur bei `.microphone` gehört der Engine-Eingang uns.
+    private var activeSource: MeetingSource?
     private var file: AVAudioFile?
     private var url: URL?
     /// Eigene Warteschlange fürs Schreiben: Die Datei-Ausgabe gehört nicht auf den
@@ -231,6 +233,7 @@ final class MeetingRecorder: ObservableObject {
         let microphone: String? = nil
         #endif
 
+        activeSource = source
         do {
             switch source {
             case .microphone:
@@ -391,8 +394,14 @@ final class MeetingRecorder: ObservableObject {
     }
 
     private func teardown() {
-        engine.inputNode.removeTap(onBus: 0)
-        engine.stop()
+        // A-026: `engine.inputNode` legt beim ersten Zugriff eine Audio-Einheit am
+        // Standard-Eingang an. Bei „Systemton“/„Beides“ war die nie in Gebrauch;
+        // sie erst beim Aufräumen anzufassen, löste einen Gerätewechsel aus.
+        if let source = activeSource, Self.releasesEngineInput(for: source) {
+            engine.inputNode.removeTap(onBus: 0)
+            engine.stop()
+        }
+        activeSource = nil
         #if os(macOS)
         if #available(macOS 14.2, *) { (tap as? SystemAudioTap)?.stop() }
         tap = nil
@@ -539,5 +548,12 @@ enum MeetingRecorderError: LocalizedError {
         case .systemAudioFailed(let detail):
             return "Der Systemton konnte nicht abgegriffen werden: \(detail)"
         }
+    }
+}
+
+extension MeetingRecorder {
+    /// A-026: Nur die reine Mikrofon-Aufnahme benutzt den Eingang der eigenen Engine.
+    nonisolated static func releasesEngineInput(for source: MeetingSource) -> Bool {
+        source == .microphone
     }
 }
