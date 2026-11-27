@@ -165,6 +165,39 @@ def recognize_voxtral(wav, duration, max_len=120.0, port=8097):
         proc.terminate()
 
 
+CANARY_PY = TOOLS / r'voiceaffairs-qs\venv-canary\Scripts\python.exe'
+
+
+def recognize_canary(server, wav, duration, language, max_len=28.0):
+    """Canary-1b-v2: Sprache je Stück aus Whisper (Durchgang 1) oder fest vorgegeben."""
+    plan = [(s, e) for s, e in plan_chunks(duration, silences(wav), max_len=max_len) if e - s >= 0.3]
+    langs = []
+    for s, e in plan:
+        if language in ('de', 'en'):
+            langs.append(language)
+        else:
+            r = server.transcribe(wav_slice(wav, s, e), 'auto')
+            langs.append(CODES.get(r.get('language'), None))
+    codes = [g for g in langs]
+    for i, c in enumerate(codes):   # fremde Sprache: Nachbar übernehmen, sonst Deutsch
+        if c is None:
+            codes[i] = next((codes[j] for j in range(i - 1, -1, -1) if codes[j]), None) or \
+                       next((codes[j] for j in range(i + 1, len(codes)) if codes[j]), None) or 'de'
+    with tempfile.TemporaryDirectory() as tmp:
+        items = []
+        for i, ((s, e), c) in enumerate(zip(plan, codes)):
+            f = Path(tmp) / f'{i:05d}.wav'
+            f.write_bytes(wav_slice(wav, s, e))
+            items.append({'path': str(f), 'lang': c})
+        (Path(tmp) / 'm.json').write_text(json.dumps(items), encoding='utf-8')
+        r = run([str(CANARY_PY), str(Path(__file__).with_name('va_canary.py')), str(Path(tmp) / 'm.json'), str(Path(tmp) / 'r.json')])
+        if r.returncode != 0:
+            raise RuntimeError('Canary fehlgeschlagen: ' + r.stderr[-300:])
+        texts = json.loads((Path(tmp) / 'r.json').read_text(encoding='utf-8'))
+    counts = {c: codes.count(c) for c in set(codes)}
+    return [{'start': round(s, 2), 'end': round(e, 2), 'text': t} for (s, e), t in zip(plan, texts) if t], counts, None
+
+
 def parse_sherpa(output, expected):
     """JSON-Zeilen von sherpa-onnx-offline in Eingabereihenfolge."""
     texts = [json.loads(l)['text'].strip() for l in output.splitlines() if l.startswith('{') and '"text"' in l]
@@ -422,7 +455,9 @@ def process(path, out_dir, server, model, language, grouped=False, context=False
         decode(path, wav)
         with wave.open(str(wav), 'rb') as w:
             duration = w.getnframes() / RATE
-        if server == 'voxtral':
+        if isinstance(server, tuple) and server[0] == 'canary':
+            segments, langs, second_pass = recognize_canary(server[1], wav, duration, language)
+        elif server == 'voxtral':
             segments, langs, second_pass = recognize_voxtral(wav, duration, PARAKEET_LEN)
         elif server is None:
             segments, langs, second_pass = recognize_parakeet(wav, duration, PARAKEET_LEN)
@@ -455,7 +490,7 @@ def main():
     ap.add_argument('--beam', type=int, default=None, help='Beam-Suche (Standard: gierig)')
     ap.add_argument('--max-kontext', type=int, default=None, help='-mc für whisper-server (0 = ohne Text-Zusammenhang)')
     ap.add_argument('--am-stueck', action='store_true', help='ganze Datei in einem Aufruf mit fester Sprache')
-    ap.add_argument('--motor', choices=['whisper', 'parakeet', 'voxtral'], default='whisper')
+    ap.add_argument('--motor', choices=['whisper', 'parakeet', 'voxtral', 'canary'], default='whisper')
     ap.add_argument('--nur-bereinigen', action='store_true', help='Dateien sind fertige JSON-Transkripte; nur Bereinigungslauf')
     ap.add_argument('--stueck-s', type=float, default=28.0, help='Höchstlänge der Stücke (Parakeet)')
     ap.add_argument('dateien', nargs='+')
@@ -477,6 +512,15 @@ def main():
     if a.motor in ('parakeet', 'voxtral'):
         for f in a.dateien:
             process(f, out, None if a.motor == 'parakeet' else 'voxtral', None if a.ohne_protokoll else a.modell, a.sprache)
+        return
+    if a.motor == 'canary':
+        srv = None if a.sprache in ('de', 'en') else WhisperServer(a.port, model=a.whisper_modell)
+        try:
+            for f in a.dateien:
+                process(f, out, ('canary', srv), None if a.ohne_protokoll else a.modell, a.sprache)
+        finally:
+            if srv:
+                srv.close()
         return
     t = time.monotonic()
     server = WhisperServer(a.port, gpu=not a.cpu, model=a.whisper_modell, beam=a.beam, max_context=a.max_kontext)

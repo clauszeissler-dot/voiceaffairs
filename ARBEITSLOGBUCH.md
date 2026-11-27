@@ -120,3 +120,8 @@ Ziel: [ZIEL.md](ZIEL.md) · Anforderungen: [AENDERUNGEN.md](AENDERUNGEN.md) · A
   - Kursclips: 120-s-Stücke 38,6 % (bis 414 von 985 Wörtern fehlen), 30-s-Stücke 41,8 %, Erkennung 72–163 s je 5-min-Clip (Faktor ca. 0,3) → in dieser Laufzeit unbrauchbar, Meeting nicht mehr gemessen. Ob eine neuere llama.cpp-Laufzeit besser ist, ist ungeprüft.
   - Canary-1b-v2 noch nicht getestet.
   - Kursmaterial wieder gelöscht.
+- 16:45–17:15 Canary (Auftrag „mach noch den test mit canary“): canary-1b-v2 ONNX int8 (istupakov, Stand 5ebc1520cef7, SHA256 ok, CC-BY-4.0) über onnx-asr 0.12.0 (MIT) in eigener venv `voiceaffairs-qs\venv-canary`, CPU. Sprache je 28-s-Stück aus Whisper turbo (Canary hat keine eigene Spracherkennung), Kursclips fest Deutsch.
+  - Kursclips 10,1 % (Erkennung 25–42 s je 5-min-Clip). Meeting gesamt 13,5 %, Deutsch 14,0 %, Englisch 12,0 %, Erkennung 490 s inklusive Whisper-Spracherkennung → schlechter als Whisper F (10,7 %), verworfen.
+  - canary-180m-flash (sherpa-onnx) nicht getestet: kleinere Fassung desselben Ansatzes, der schon mit 1b verliert.
+  - Die Canary-Anbindung (`recognize_canary`, `va_canary.py`) ist nur an echten Läufen geprüft, ohne Unit-Test (Experiment).
+  - Kursmaterial wieder gelöscht.
