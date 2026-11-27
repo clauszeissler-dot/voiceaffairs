@@ -54,4 +54,12 @@ final class QSRunTests: XCTestCase {
         XCTAssertNil(QSRunArguments.parse(recordings: rec, ["app", "--qs-lauf", rec.path, "/a/x.m4a"]))
         XCTAssertNil(QSRunArguments.parse(recordings: rec, ["app", "--qs-lauf", rec.path + "/", "/a/x.m4a"]))
     }
+
+    /// Einstellungen für einen Lauf kommen als `-schlüssel wert` dahinter (Argument-
+    /// Domäne, nicht gespeichert) und dürfen nicht als Datei gelten.
+    func testEinstellungenNachDenDateienSindKeineDateien() {
+        let run = QSRunArguments.parse(recordings: rec, ["app", "--qs-lauf", "/tmp/aus", "/a/x.m4a",
+                                                         "-fileTranscriptionLanguage", "de"])
+        XCTAssertEqual(run?.files.map(\.path), ["/a/x.m4a"])
+    }
 }

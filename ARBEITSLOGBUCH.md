@@ -77,3 +77,12 @@ Ziel: [ZIEL.md](ZIEL.md) · Anforderungen: [AENDERUNGEN.md](AENDERUNGEN.md) · A
 - Abweichung zu Wispr gesamt 27,4 %, 0 Floskeln, keine Lücke über 20 s (trotz Builds während der Aufnahme). Deutsche Abschnitte (0–10 min, Englischanteil ≈ 10 %): 8,1–8,4 %. Englische Abschnitte: 20–31 %, Abschnitt 60–64 min 89,8 % (Englischanteil Wispr 96 %, App 15 %): Die App übersetzt Englisch ins Deutsche → A-029.
 - Wispr ist keine Wahrheit, nur Referenz. Die 8 % in Deutsch passen zur Kursvideo-Messung (8,2 %).
 - A-027: Tests rot→grün, Suite 966/0, Build ok.
+
+## 2026-11-27 11:55–12:30 – A-030 Ausgangslauf (Lauf 1), A-029 umgesetzt (Claude)
+- Lauf 1 (Release-Build, Code ohne Erkennungsänderung, Sprache fest „de“), Prüfsatz: Probe 4:23 und Meeting 64:34. Modelle laden: Erkennung 6 s, Zusammenfassung 3 s.
+- Zeiten Meeting (3874 s Ton): Erkennung 253 s, Sprecher 14 s, Zusammenfassung 362 s, gesamt 628 s (Echtzeitfaktor 0,16). In der App am Vormittag waren es 946 s, damals parallel zu Builds.
+- Zeiten Probe (264 s Ton): Erkennung 149 s, Sprecher 9 s, Zusammenfassung 50 s, gesamt 208 s. Erkennung im ersten Auftrag langsam (vermutlich Modell-Erstlauf/Kompilierung, unbelegt).
+- Wiederholbarkeit: nicht identisch. Probe 0,2 % Abweichung zum Vorlauf, Meeting 6,6 %, konzentriert in englischen Abschnitten (50–64 min). Deutsch 0–10 min: 2 abweichende Stellen.
+- Messmethode korrigiert: Fenster je 5 min zuerst nach Segmentstart → Grenzartefakte (bis 8 %). Jetzt Gesamtabgleich und danach Aufteilung nach Referenzzeit (Test rot→grün).
+- Gegen Wispr (Gesamtabgleich): Deutsch 11,0 % (Fenster 0–10 min 7,1–7,7 %, 40–45 min 18,6 %), Englisch 30,6 %, gesamt 25,2 %; Englischanteil der App in englischen Abschnitten 73 % (Wispr ≥ 75 %); Abschnitt 60–64 min: 23 % statt 96 %.
+- A-029: eigene Mitschnitt-Sprache `fileTranscriptionLanguage` (Standard: Originalsprache je 30-s-Fenster), Diktat unverändert. FileLanguageTests rot (fehlender Typ) → grün; Prüfmodus nimmt `-schlüssel wert` als Laufeinstellung (Test rot → grün). Suite 978/0.

@@ -104,8 +104,15 @@ actor Transcriber {
     ///
     /// Ohne den Wachhund aus `transcribe`: Eine Datei mit langen Sprechpausen
     /// sähe dort regelmäßig „verdächtig" aus, ohne dass etwas fehlt.
+    ///
+    /// A-029: Nur Mitschnitte und Dateien nehmen diesen Weg. Sie nutzen die eigene
+    /// Mitschnitt-Sprache (Standard: Originalsprache je Fenster) statt der Diktier-Sprache.
     func transcribeSegments(_ samples: [Float]) async throws -> [TranscriptSegment] {
-        try await erkenne(samples).segments
+        let d = UserDefaults.standard
+        let fileLanguage = FileLanguagePolicy.language(
+            setting: d.string(forKey: FileLanguagePolicy.key),
+            dictation: d.string(forKey: "transcriptionLanguage") ?? "de")
+        return try await erkenne(samples, language: fileLanguage).segments
     }
 
     /// Erkennt — und weicht bei einem Fehler des Anbieters auf ein vorhandenes
@@ -115,6 +122,10 @@ actor Transcriber {
     /// „Schlüssel abgelehnt" hilft weiter, „lokales Modell nicht gefunden" führt
     /// in die Irre, denn das lokale Modell war nie die Absicht des Nutzers.
     private func erkenne(_ samples: [Float]) async throws -> SpeechResult {
+        try await erkenne(samples, language: language)
+    }
+
+    private func erkenne(_ samples: [Float], language: String?) async throws -> SpeechResult {
         guard let engine else { throw TranscriberError.notLoaded }
         do {
             return try await engine.transcribe(samples: samples, language: language)
@@ -147,5 +158,19 @@ actor Transcriber {
         guard await neu.isReady else { return nil }
         fallback = neu
         return neu
+    }
+}
+
+/// A-029: Sprache für Mitschnitte und Dateien, getrennt von der Diktier-Sprache.
+/// `nil` = Whisper erkennt die Sprache je 30-s-Fenster selbst (Originalsprache).
+enum FileLanguagePolicy {
+    static let key = "fileTranscriptionLanguage"
+
+    static func language(setting: String?, dictation: String) -> String? {
+        switch setting {
+        case nil, "auto": return nil
+        case "dictation": return dictation == "auto" ? nil : dictation
+        case let code?: return code
+        }
     }
 }

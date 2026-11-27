@@ -16,7 +16,11 @@ struct QSRunArguments {
         guard let index = arguments.firstIndex(of: flag), arguments.count > index + 2 else { return nil }
         let output = URL(fileURLWithPath: arguments[index + 1]).standardizedFileURL
         guard output.path != recordings.standardizedFileURL.path else { return nil }
-        let files = arguments[(index + 2)...].map { URL(fileURLWithPath: $0).standardizedFileURL }
+        // Dahinter folgende `-schlüssel wert` sind Einstellungen für diesen Lauf
+        // (Argument-Domäne von macOS, nicht gespeichert), keine Dateien.
+        let files = arguments[(index + 2)...].prefix { !$0.hasPrefix("-") }
+            .map { URL(fileURLWithPath: $0).standardizedFileURL }
+        guard !files.isEmpty else { return nil }
         return QSRunArguments(output: output, files: files)
     }
 }
