@@ -88,3 +88,11 @@ Ziel: [ZIEL.md](ZIEL.md) · Anforderungen: [AENDERUNGEN.md](AENDERUNGEN.md) · A
 - A-029: eigene Mitschnitt-Sprache `fileTranscriptionLanguage` (Standard: Originalsprache je 30-s-Fenster), Diktat unverändert. FileLanguageTests rot (fehlender Typ) → grün; Prüfmodus nimmt `-schlüssel wert` als Laufeinstellung (Test rot → grün). Suite 978/0.
 - 12:13–12:24 Lauf 2 (Originalsprache je Fenster): Meeting gegen Wispr gesamt 9,0 % (Lauf 1: 25,2 %), Deutsch 9,3 %, Englisch 9,8 %, 40–45 min 13,3 %, Englischanteil 92 %. Zeiten Meeting: Erkennung 208 s, Sprecher 13 s, Zusammenfassung 336 s, gesamt 557 s (Faktor 0,14). Probe: Erkennung 24 s statt 149 s. Der langsame erste Auftrag in Lauf 1 war Erstlauf-Aufwand, im zweiten Lauf verschwunden (Ursache unbelegt, vermutlich Modell-Kompilierung im Cache). Zusammenfassung ist jetzt mit 60 % der größte Zeitblock.
 - A-032 Passage 40–45 min (Lauf 1): 4 Sprecher, 12 Sprecherwechsel (0–10 min: 1–2 Sprecher, 0–1 Wechsel); Fehler überwiegend ersetzte Wortgruppen (3–9 Wörter: 62, 10+: 18), dazu übersetzte englische Einwürfe. Nach A-029 von 18,6 auf 13,3 % gesunken.
+
+## 2026-11-27 12:40–13:20 – A-033 Machbarkeit Mini-PC (Claude)
+- Mini-PC (lesend geprüft): AMD Ryzen AI Max+ 395, 16 Kerne/32 Threads, Radeon 8060S, 64 GB RAM (36 GB frei), Windows 11 Pro. whisper.cpp 96ec4d9 mit whisper-server, Modell large-v3-turbo q5_0; Ollama qwen3.5:35b-a3b/27b.
+- Neuer Ordner `C:\MiniPC-Tools\voiceaffairs-qs` (eingang, ausgabe). whisper-server und Ollama nur an 127.0.0.1. Kein Dienst, keine Portfreigabe.
+- `server/va_worker.py` (Tests 9/9): Stücke ≤ 28 s an Stillen, Sprache je Stück, Protokoll mit denselben Prompts wie die App (immer Deutsch).
+- Mini-PC Lauf 1 (q5_0, Stücke, ohne Sprechertrennung): Meeting 64,5 min in 269 s (Erkennung 109 s, Protokoll 160 s) gegen Mac 557 s. Gegen Wispr gesamt 12,2 % (Mac Lauf 2: 9,0 %), Deutsch 12,8 %, Englisch 10,1 %; Sprachen je Stück: 57 de, 95 en, 1 pt. Probe 4:23 in 57 s; Abweichung zum Mac 8,4 %. Protokoll Englischanteil 4 %.
+- Kriterium ≤ 9 % nicht erfüllt → Varianten: A q5_0 mit zweitem Lauf je Sprachabschnitt; B/C unkomprimiertes large-v3-turbo und large-v3 (Download mit SHA256 gegen Hugging-Face-LFS-Kennung).
+- Hinweis: Ein per Start-Process aus SSH gestarteter Download endete mit der SSH-Sitzung, daher Download in offener Sitzung.

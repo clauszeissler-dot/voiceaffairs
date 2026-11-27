@@ -71,6 +71,28 @@ def plan_chunks(duration, silences, max_len=28.0, min_len=5.0):
     return plan
 
 
+CODES = {'german': 'de', 'english': 'en', 'de': 'de', 'en': 'en'}
+
+
+def group_by_language(plan, langs, allowed=('de', 'en'), max_len=600.0, default='de'):
+    """Fasst aufeinanderfolgende Stücke gleicher Sprache zu Abschnitten zusammen.
+    Stücke mit einer nicht erlaubten Sprache übernehmen die Sprache des Vorgängers,
+    sonst des Nachfolgers, sonst `default`."""
+    codes = [CODES.get(l) if CODES.get(l) in allowed else None for l in langs]
+    for i, c in enumerate(codes):
+        if c is None:
+            prev = next((codes[j] for j in range(i - 1, -1, -1) if codes[j]), None)
+            nxt = next((codes[j] for j in range(i + 1, len(codes)) if codes[j]), None)
+            codes[i] = prev or nxt or default
+    groups = []
+    for (start, end), code in zip(plan, codes):
+        if groups and groups[-1][2] == code and end - groups[-1][0] <= max_len:
+            groups[-1] = (groups[-1][0], end, code)
+        else:
+            groups.append((start, end, code))
+    return groups
+
+
 def text_chunks(text, target=3000, minimum=2000):
     """Teilt an Satzgrenzen in Stücke um die Ziellänge (wie TextChunker der App, vereinfacht)."""
     sentences = [s for s in re.split(r'(?<=[.!?])\s+', text.strip()) if s]
@@ -150,9 +172,9 @@ def post_multipart(url, fields, file_bytes, timeout=600):
 
 
 class WhisperServer:
-    def __init__(self, port, gpu=True):
+    def __init__(self, port, gpu=True, model=WHISPER_MODEL):
         self.url = f'http://127.0.0.1:{port}'
-        cmd = [str(WHISPER_SERVER), '-m', str(WHISPER_MODEL), '--host', '127.0.0.1', '--port', str(port), '-l', 'auto', '-t', '8']
+        cmd = [str(WHISPER_SERVER), '-m', str(model), '--host', '127.0.0.1', '--port', str(port), '-l', 'auto', '-t', '8']
         if not gpu:
             cmd.append('-ng')
         self.proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -189,22 +211,38 @@ def ollama_chat(model, system, user, temperature=0.3):
 
 # ---------------------------------------------------------------- Ablauf
 
-def recognize(server, wav, duration, language):
-    segments, langs = [], {}
+def _segments(r, offset):
+    out = []
+    for s in r.get('segments') or []:
+        text = str(s.get('text', '')).strip()
+        if not text or text.startswith('[') and text.endswith(']'):
+            continue
+        s0 = float(s.get('start', s.get('t0', 0)))
+        s1 = float(s.get('end', s.get('t1', s0)))
+        out.append({'start': round(offset + s0, 2), 'end': round(offset + s1, 2), 'text': text})
+    return out
+
+
+def recognize(server, wav, duration, language, grouped=False):
+    """Stufe 1: Stücke bis 28 s, Sprache je Stück. Mit `grouped` Stufe 2: Abschnitte
+    gleicher Sprache am Stück mit fester Sprache neu erkennen (Zusammenhang bleibt)."""
+    segments, langs, plan, per_chunk = [], {}, [], []
     for start, end in plan_chunks(duration, silences(wav)):
         if end - start < 0.3:
             continue
         r = server.transcribe(wav_slice(wav, start, end), language)
         lang = r.get('language') or r.get('detected_language') or '?'
         langs[lang] = langs.get(lang, 0) + 1
-        for s in r.get('segments') or []:
-            text = str(s.get('text', '')).strip()
-            if not text or text.startswith('[') and text.endswith(']'):
-                continue
-            s0 = float(s.get('start', s.get('t0', 0)))
-            s1 = float(s.get('end', s.get('t1', s0)))
-            segments.append({'start': round(start + s0, 2), 'end': round(start + s1, 2), 'text': text})
-    return segments, langs
+        plan.append((start, end))
+        per_chunk.append(lang)
+        segments.extend(_segments(r, start))
+    if not grouped:
+        return segments, langs, None
+    t = time.monotonic()
+    second = []
+    for start, end, code in group_by_language(plan, per_chunk):
+        second.extend(_segments(server.transcribe(wav_slice(wav, start, end), code), start))
+    return second, langs, time.monotonic() - t
 
 
 def minutes(model, raw, terms=None):
@@ -225,23 +263,24 @@ def minutes(model, raw, terms=None):
     return '\n\n'.join(out)
 
 
-def process(path, out_dir, server, model, language):
+def process(path, out_dir, server, model, language, grouped=False):
     t0 = time.monotonic()
     with tempfile.TemporaryDirectory() as tmp:
         wav = Path(tmp) / 'a.wav'
         decode(path, wav)
         with wave.open(str(wav), 'rb') as w:
             duration = w.getnframes() / RATE
-        segments, langs = recognize(server, wav, duration, language)
+        segments, langs, second_pass = recognize(server, wav, duration, language, grouped)
     t1 = time.monotonic()
     raw = ' '.join(s['text'] for s in segments)
-    formatted = minutes(model, raw) if raw else ''
+    formatted = minutes(model, raw) if raw and model else ''
     t2 = time.monotonic()
     stored = {'rawText': raw, 'formattedText': formatted, 'segments': segments, 'duration': duration,
               'timings': {'audio': duration, 'recognition': t1 - t0, 'speakers': None, 'summary': t2 - t1, 'total': t2 - t0},
-              'languages': langs}
+              'languages': langs, 'second_pass_s': second_pass}
     (out_dir / (Path(path).stem + '.json')).write_text(json.dumps(stored, ensure_ascii=False, indent=1), encoding='utf-8')
     print(json.dumps({'datei': Path(path).stem, 'audio_s': round(duration), 'erkennung_s': round(t1 - t0),
+                      'zweiter_lauf_s': None if second_pass is None else round(second_pass),
                       'zusammenfassung_s': round(t2 - t1), 'segmente': len(segments), 'sprachen': langs}), flush=True)
 
 
@@ -252,16 +291,19 @@ def main():
     ap.add_argument('--modell', default='qwen3.5:35b-a3b')
     ap.add_argument('--sprache', default='auto')
     ap.add_argument('--cpu', action='store_true')
+    ap.add_argument('--gruppen', action='store_true', help='zweiter Lauf je Sprachabschnitt')
+    ap.add_argument('--whisper-modell', default=str(WHISPER_MODEL))
+    ap.add_argument('--ohne-protokoll', action='store_true')
     ap.add_argument('dateien', nargs='+')
     a = ap.parse_args()
     out = Path(a.ausgabe)
     out.mkdir(parents=True, exist_ok=True)
     t = time.monotonic()
-    server = WhisperServer(a.port, gpu=not a.cpu)
+    server = WhisperServer(a.port, gpu=not a.cpu, model=a.whisper_modell)
     print(json.dumps({'whisper_laden_s': round(time.monotonic() - t, 1)}), flush=True)
     try:
         for f in a.dateien:
-            process(f, out, server, a.modell, a.sprache)
+            process(f, out, server, None if a.ohne_protokoll else a.modell, a.sprache, a.gruppen)
     finally:
         server.close()
 

@@ -36,5 +36,28 @@ class TextteilungTests(unittest.TestCase):
         self.assertEqual(' '.join(teile), text)
 
 
+class SprachgruppenTests(unittest.TestCase):
+    def test_gleiche_sprache_wird_zusammengefasst(self):
+        plan = [(0, 28), (28, 56), (56, 80), (80, 100)]
+        langs = ['german', 'german', 'english', 'english']
+        self.assertEqual(va_worker.group_by_language(plan, langs),
+                         [(0, 56, 'de'), (56, 100, 'en')])
+
+    def test_fremde_sprache_uebernimmt_nachbarn(self):
+        plan = [(0, 28), (28, 56), (56, 80)]
+        langs = ['english', 'portuguese', 'english']
+        self.assertEqual(va_worker.group_by_language(plan, langs), [(0, 80, 'en')])
+
+    def test_gruppen_haben_hoechstlaenge(self):
+        plan = [(i * 28, (i + 1) * 28) for i in range(30)]
+        groups = va_worker.group_by_language(plan, ['german'] * 30, max_len=300)
+        self.assertTrue(all(e - s <= 300 for s, e, _ in groups))
+        self.assertEqual(groups[0][0], 0)
+        self.assertEqual(groups[-1][1], 840)
+
+    def test_ohne_erlaubte_sprache_gilt_deutsch(self):
+        self.assertEqual(va_worker.group_by_language([(0, 10)], ['japanese']), [(0, 10, 'de')])
+
+
 if __name__ == '__main__':
     unittest.main()
