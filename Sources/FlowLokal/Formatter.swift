@@ -210,7 +210,7 @@ actor Formatter {
         // Stufe 1 macht den Löwenanteil der Arbeit — 90 % des Fortschritts.
         var sections: [TranscriptMinutes.Section] = []
         for (i, part) in parts.enumerated() {
-            guard let answer = await respond(system: sectionPrompt(termHint: termHint),
+            guard let answer = await respond(system: Self.minutesSectionPrompt(termHint: termHint),
                                              user: part, temperature: 0.3) else { continue }
             var section = TranscriptMinutes.parseSection(answer)
             // Hat das Modell den Text verschluckt, ist der Abschnitt des Transkripts
@@ -237,19 +237,20 @@ actor Formatter {
         let overview = sections.compactMap(\.title).map { "- \($0)" }.joined(separator: "\n")
             + "\n" + points.map { "- \($0)" }.joined(separator: "\n")
         guard overview.count > 20 else { return nil }
-        let system = """
+        return await respond(system: Self.minutesSummaryPrompt, user: overview, temperature: 0.3)
+    }
+
+    static let minutesSummaryPrompt = """
         Du fasst ein Besprechungs- oder Gesprächsprotokoll zusammen. Du bekommst die \
         Themen und Kernpunkte, nicht den Volltext.
         Regeln:
-        - Antworte in derselben Sprache wie die Eingabe.
+        - Antworte immer auf Deutsch, auch wenn die Eingabe englisch oder gemischt ist.
         - Drei bis fünf Sätze Fließtext, keine Aufzählung, keine Überschrift.
         - Nur zusammenfassen, was dasteht. Nichts hinzuerfinden, nicht bewerten.
         Gib AUSSCHLIESSLICH die Zusammenfassung aus.
         """
-        return await respond(system: system, user: overview, temperature: 0.3)
-    }
 
-    private func sectionPrompt(termHint: String?) -> String {
+    static func minutesSectionPrompt(termHint: String?) -> String {
         let terms = termHint.map {
             "\n- Eigennamen/Fachbegriffe EXAKT so schreiben: \($0)."
         } ?? ""
@@ -258,7 +259,8 @@ actor Formatter {
         Du bekommst einen Abschnitt des Transkripts.
 
         Regeln:\(terms)
-        - Antworte in exakt derselben Sprache wie die Eingabe.
+        - Antworte immer auf Deutsch, auch wenn der Abschnitt englisch oder gemischt ist. \
+        Wörtliche Zitate und Eigennamen bleiben im Original.
         - Erfinde nichts dazu. Was nicht im Abschnitt steht, kommt nicht ins Protokoll.
         - Entferne Füllwörter, Wiederholungen, Versprecher und Erkennungsfehler-Reste.
         - Fasse zusammengehörende Sätze zu Absätzen zusammen und formuliere sie flüssig.
