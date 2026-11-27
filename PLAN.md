@@ -54,4 +54,4 @@ Stand: 26.11.2026
 
 ## Nächster konkreter Schritt
 
-Nach Claus' Meeting (ca. 11:00) und seinem „installieren“: Version 3 (A-024, A-025, A-026 auf Version 2) einspielen, vorher mit lsof prüfen, dass kein Mitschnitt offen ist. Dann am Gerät: Notetaker über Pille starten (keine Karte, Pille animiert), stoppen (Stopp-Ton hörbar, `log show` ohne TooManyFramesToProcess), Pille und Seitenleiste zeigen den Transkriptionsstand. Danach Wispr-Vergleich (A-017), A-023, A-014 mit A-019, A-015.
+Nach Claus' Meeting (ca. 11:00) und seinem „installieren“: Version 3 (A-024, A-025, A-026 auf Version 2) einspielen, vorher prüfen, dass neben dem Meeting-Mitschnitt die `.json` liegt (Transkript und Zusammenfassung fertig). lsof allein reicht nicht: Während der Zusammenfassung ist keine Datei offen, eine Installation würde den Auftrag abbrechen. Dann am Gerät: Notetaker über Pille starten (keine Karte, Pille animiert), stoppen (Stopp-Ton hörbar, `log show` ohne TooManyFramesToProcess), Pille und Seitenleiste zeigen den Transkriptionsstand. Danach Wispr-Vergleich (A-017), A-023, A-014 mit A-019, A-015.
