@@ -5,10 +5,11 @@ manifest: [{"path": "<wav>", "lang": "German"|"English"|null}]
 Ergebnis: [{"text": ..., "language": ...}] in gleicher Reihenfolge.
 """
 import json
+import os
 import sys
 from pathlib import Path
 
-MODEL_DIR = Path(r'C:\MiniPC-Tools\models\qwen3-asr-1.7b')
+MODEL_DIR = Path(os.environ.get('QWEN_MODEL_DIR', r'C:\MiniPC-Tools\models\qwen3-asr-1.7b'))
 
 
 def main(manifest, result, batch=8):

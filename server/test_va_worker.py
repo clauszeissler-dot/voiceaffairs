@@ -180,5 +180,34 @@ class QwenTests(unittest.TestCase):
         self.assertIsNone(va_worker.qwen_language('auto'))
 
 
+class SprachgruppenStueckeTests(unittest.TestCase):
+    def test_stuecke_bleiben_in_ihrer_gruppe_und_tragen_deren_sprache(self):
+        gruppen = [(0.0, 45.0, 'de'), (45.0, 70.0, 'en')]
+        stille = [(20.0, 21.0), (60.0, 61.0)]
+        self.assertEqual(va_worker.chunks_in_groups(gruppen, stille, max_len=28.0),
+                         [(0.0, 20.5, 'de'), (20.5, 45.0, 'de'), (45.0, 70.0, 'en')])
+
+    def test_ohne_stille_harte_schnitte_innerhalb_der_gruppe(self):
+        self.assertEqual(va_worker.chunks_in_groups([(10.0, 70.0, 'en')], [], max_len=28.0),
+                         [(10.0, 38.0, 'en'), (38.0, 66.0, 'en'), (66.0, 70.0, 'en')])
+
+
+class MtmdAusgabeTests(unittest.TestCase):
+    def test_qwen_format_mit_sprache(self):
+        self.assertEqual(va_worker.mtmd_text('language German<asr_text>Hallo zusammen.\n'), ('de', 'Hallo zusammen.'))
+
+    def test_reiner_text(self):
+        self.assertEqual(va_worker.mtmd_text('  Hello there.  \n\n'), ('?', 'Hello there.'))
+
+    def test_leer(self):
+        self.assertEqual(va_worker.mtmd_text(''), ('?', ''))
+
+    def test_statuszeilen_des_streamings_fallen_weg(self):
+        out = ('Transcribing 51.7 s of audio, fed in chunks of 320 ms\n\n Das ist der Text.\n\n'
+               'run_audio_stream: 657 tokens, 51.66 s audio in 25.83 s (2.00x realtime)\n'
+               'run_audio_stream: encoder 10.90 s, decoder 14.93 s, 39.3 ms per 80 ms step')
+        self.assertEqual(va_worker.mtmd_text(out), ('?', 'Das ist der Text.'))
+
+
 if __name__ == '__main__':
     unittest.main()

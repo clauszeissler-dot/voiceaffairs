@@ -73,6 +73,15 @@ def plan_chunks(duration, silences, max_len=28.0, min_len=5.0):
     return plan
 
 
+def chunks_in_groups(groups, silences, max_len=28.0):
+    """Stücke bis max_len innerhalb jeder Sprachgruppe, an Stille geschnitten; jedes trägt die Gruppensprache."""
+    out = []
+    for g0, g1, code in groups:
+        inner = [(s - g0, e - g0) for s, e in silences if g0 < (s + e) / 2 < g1]
+        out += [(round(g0 + s, 3), round(g0 + e, 3), code) for s, e in plan_chunks(g1 - g0, inner, max_len=max_len)]
+    return out
+
+
 CODES = {'german': 'de', 'english': 'en', 'de': 'de', 'en': 'en'}
 
 
@@ -123,6 +132,7 @@ def text_chunks(text, target=3000, minimum=2000):
 
 
 LLAMA_SERVER = Path.home() / r'AppData\Local\Programs\Ollama\lib\ollama\llama-server.exe'
+LLAMA_GPU = ['-ngl', '99']
 VOXTRAL = TOOLS / r'models\voxtral\Voxtral-Mini-3B-2507-Q4_K_M.gguf'
 VOXTRAL_PROJ = TOOLS / r'models\voxtral\mmproj-Voxtral-Mini-3B-2507-Q8_0.gguf'
 VOXTRAL_PROMPT = ('Was wird in dieser Aufnahme gesagt? Gib nur den gesprochenen Text wörtlich in der '
@@ -162,7 +172,7 @@ def recognize_qwen_gpu(wav, duration, max_len=28.0, port=8096):
     plan = [(s, e) for s, e in plan_chunks(duration, silences(wav), max_len=max_len) if e - s >= 0.3]
     url = f'http://127.0.0.1:{port}'
     proc = subprocess.Popen([str(LLAMA_CPP_SERVER), '-m', str(QWEN_GGUF), '--mmproj', str(QWEN_PROJ), '--host', '127.0.0.1',
-                             '--port', str(port), '-ngl', '99', '-c', '8192'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                             '--port', str(port), *LLAMA_GPU, '-c', '8192'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         for _ in range(180):
             try:
@@ -188,12 +198,46 @@ def recognize_qwen_gpu(wav, duration, max_len=28.0, port=8096):
         proc.terminate()
 
 
+def mtmd_text(output):
+    """Ausgabe von llama-mtmd-cli: Qwen3-ASR schreibt 'language X<asr_text>Text', andere nur Text."""
+    lines = [l for l in (output or '').splitlines()
+             if not l.startswith(('Transcribing ', 'run_audio_stream:'))]   # Statuszeilen des Streaming-Pfads
+    out = '\n'.join(lines).strip()
+    if '<asr_text>' in out:
+        head, _, text = out.partition('<asr_text>')
+        return qwen_reasoning_language(head), text.strip()
+    return '?', out
+
+
+MTMD_CLI = TOOLS / r'llama.cpp-b12816\bin\llama-mtmd-cli.exe'
+MTMD = {'model': None, 'mmproj': None, 'prompt': ' '}
+
+
+def recognize_mtmd(wav, duration, max_len=60.0):
+    """Audiomodell über llama-mtmd-cli (Vulkan), ein Aufruf je Stück (llama-server stürzt dort ab)."""
+    plan = [(s, e) for s, e in plan_chunks(duration, silences(wav), max_len=max_len) if e - s >= 0.3]
+    out, langs = [], {}
+    with tempfile.TemporaryDirectory() as tmp:
+        f = Path(tmp) / 'c.wav'
+        for s, e in plan:
+            f.write_bytes(wav_slice(wav, s, e))
+            r = run([str(MTMD_CLI), '-m', str(MTMD['model']), '--mmproj', str(MTMD['mmproj']), '--audio', str(f),
+                     '-p', MTMD['prompt'], '-ngl', '99', '--temp', '0', '-n', '1024'])
+            if r.returncode != 0:
+                raise RuntimeError(f'llama-mtmd-cli fehlgeschlagen (Rückgabecode {r.returncode})')
+            code, text = mtmd_text(r.stdout)
+            langs[code] = langs.get(code, 0) + 1
+            if text:
+                out.append({'start': round(s, 2), 'end': round(e, 2), 'text': text})
+    return out, langs, None
+
+
 def recognize_voxtral(wav, duration, max_len=120.0, port=8097):
     import base64
     plan = [(s, e) for s, e in plan_chunks(duration, silences(wav), max_len=max_len) if e - s >= 0.3]
     url = f'http://127.0.0.1:{port}'
     proc = subprocess.Popen([str(LLAMA_SERVER), '-m', str(VOXTRAL), '--mmproj', str(VOXTRAL_PROJ), '--host', '127.0.0.1',
-                             '--port', str(port), '-ngl', '99', '-c', '16384'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                             '--port', str(port), *LLAMA_GPU, '-c', '16384'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         for _ in range(120):
             try:
@@ -488,40 +532,46 @@ NEMO_BIN = TOOLS / r'nemo-speech-0.3.0\vulkan\nemo-speech-0.3.0-windows-x86_64-v
 NEMO = {'model': None, 'language': None, 'instruction': None, 'device': 'vulkan', 'diarize': False, 'options': []}
 
 
-def recognize_nemo(wav, duration, max_len):
+def recognize_nemo(wav, duration, max_len, groups=None):
     """NVIDIA NeMo-Speech.cpp (Nemotron 3.5 Transcribe oder ASR Streaming): Stücke bis max_len,
-    an Stille geschnitten, ein Aufruf für den ganzen Ordner, Wortzeiten aus dem JSON."""
-    plan = [(s, e) for s, e in plan_chunks(duration, silences(wav), max_len=max_len, min_len=min(5.0, max_len / 2)) if e - s >= 0.3]
+    an Stille geschnitten, ein Aufruf je Sprache, Wortzeiten aus dem JSON. Mit `groups`
+    (aus whisper_groups) bekommt jedes Stück die Sprache seiner Gruppe als Hinweis."""
+    if groups:
+        plan = [p for p in chunks_in_groups(groups, silences(wav), max_len=max_len) if p[1] - p[0] >= 0.3]
+    else:
+        plan = [(s, e, NEMO['language']) for s, e in plan_chunks(duration, silences(wav), max_len=max_len,
+                                                                 min_len=min(5.0, max_len / 2)) if e - s >= 0.3]
+    segments, langs = [None] * len(plan), {}
     with tempfile.TemporaryDirectory() as tmp:
-        src, dst = Path(tmp) / 'in', Path(tmp) / 'out'
-        src.mkdir()
-        for i, (s, e) in enumerate(plan):
-            (src / f'{i:05d}.wav').write_bytes(wav_slice(wav, s, e))
-        cmd = [str(NEMO_BIN), 'transcribe', str(src), '--model', str(NEMO['model']), '--backend', NEMO['device'],
-               '-f', 'json', '--word-times', '--output-dir', str(dst), '--force',
-               '--no-batching']   # Stapelbetrieb stürzt bei gemischten Längen ab (GGML_ASSERT ne1 == ne11)
-        if NEMO['language']:
-            cmd += ['-l', NEMO['language']]
-        if NEMO['instruction']:
-            cmd += ['--instruction', NEMO['instruction']]
-        if NEMO['diarize']:
-            cmd.append('--diarize')
-        for opt in NEMO['options']:   # z. B. streaming.rnnt_right_context=-1 → --asr.streaming.rnnt_right_context -1
-            key, _, value = opt.partition('=')
-            cmd += [f'--asr.{key}', value]
-        r = run(cmd)
-        if r.returncode != 0:
-            raise RuntimeError(f'nemo-speech fehlgeschlagen (Rückgabecode {r.returncode}): ' + r.stderr[-300:])
-        segments, langs = [], {}
-        for i, (s, e) in enumerate(plan):
-            f = dst / f'{i:05d}.json'
-            if not f.exists():
-                raise RuntimeError(f'nemo-speech: Ergebnis für Stück {i} fehlt')
-            res = json.loads(f.read_text(encoding='utf-8'))
-            for code in res.get('languages') if isinstance(res.get('languages'), list) else [res.get('languages') or '?']:
-                langs[code] = langs.get(code, 0) + 1
-            segments.extend(nemo_segments(res, s))
-    return segments, langs, None
+        for code in sorted({c or '' for _, _, c in plan}):
+            src, dst = Path(tmp) / f'in-{code or "x"}', Path(tmp) / f'out-{code or "x"}'
+            src.mkdir()
+            idx = [i for i, p in enumerate(plan) if (p[2] or '') == code]
+            for i in idx:
+                (src / f'{i:05d}.wav').write_bytes(wav_slice(wav, plan[i][0], plan[i][1]))
+            cmd = [str(NEMO_BIN), 'transcribe', str(src), '--model', str(NEMO['model']), '--backend', NEMO['device'],
+                   '-f', 'json', '--word-times', '--output-dir', str(dst), '--force',
+                   '--no-batching']   # Stapelbetrieb stürzt bei gemischten Längen ab (GGML_ASSERT ne1 == ne11)
+            if code:
+                cmd += ['-l', code]
+            if NEMO['instruction']:
+                cmd += ['--instruction', NEMO['instruction'].replace('{sprache}', {'de': 'German', 'en': 'English'}.get(code, 'as spoken'))]
+            if NEMO['diarize']:
+                cmd.append('--diarize')
+            for opt in NEMO['options']:   # z. B. streaming.rnnt_right_context=-1 → --asr.streaming.rnnt_right_context -1
+                key, _, value = opt.partition('=')
+                cmd += [f'--asr.{key}', value]
+            r = run(cmd)
+            if r.returncode != 0:
+                raise RuntimeError(f'nemo-speech fehlgeschlagen (Rückgabecode {r.returncode}): ' + r.stderr[-300:])
+            for i in idx:
+                f = dst / f'{i:05d}.json'
+                if not f.exists():
+                    raise RuntimeError(f'nemo-speech: Ergebnis für Stück {i} fehlt')
+                res = json.loads(f.read_text(encoding='utf-8'))
+                langs[code or '?'] = langs.get(code or '?', 0) + 1
+                segments[i] = nemo_segments(res, plan[i][0])
+    return [x for seg in segments for x in seg], langs, None
 
 
 QWEN_PY = TOOLS / r'voiceaffairs-qs\venv-qwen\Scripts\python.exe'
@@ -536,15 +586,20 @@ def qwen_language(code):
     return QWEN_NAMES.get(code)
 
 
-def recognize_qwen(wav, duration, language, max_len=28.0):
-    """Qwen3-ASR-1.7B (CPU, eigene venv): Stücke bis max_len, Sprache je Stück vom Modell."""
-    plan = [(s, e) for s, e in plan_chunks(duration, silences(wav), max_len=max_len) if e - s >= 0.3]
+def recognize_qwen(wav, duration, language, max_len=28.0, groups=None):
+    """Qwen3-ASR-1.7B (CPU, eigene venv): Stücke bis max_len, Sprache je Stück vom Modell
+    oder mit `groups` fest aus der Sprachgruppe."""
+    if groups:
+        plan3 = [p for p in chunks_in_groups(groups, silences(wav), max_len=max_len) if p[1] - p[0] >= 0.3]
+    else:
+        plan3 = [(s, e, language) for s, e in plan_chunks(duration, silences(wav), max_len=max_len) if e - s >= 0.3]
+    plan = [(s, e) for s, e, _ in plan3]
     with tempfile.TemporaryDirectory() as tmp:
         items = []
         for i, (s, e) in enumerate(plan):
             f = Path(tmp) / f'{i:05d}.wav'
             f.write_bytes(wav_slice(wav, s, e))
-            items.append({'path': str(f), 'lang': qwen_language(language)})
+            items.append({'path': str(f), 'lang': qwen_language(plan3[i][2])})
         (Path(tmp) / 'm.json').write_text(json.dumps(items), encoding='utf-8')
         r = run([str(QWEN_PY), str(Path(__file__).with_name('va_qwen.py')), str(Path(tmp) / 'm.json'), str(Path(tmp) / 'r.json')])
         if r.returncode != 0:
@@ -555,6 +610,51 @@ def recognize_qwen(wav, duration, language, max_len=28.0):
         c = qwen_code(x.get('language'))
         langs[c] = langs.get(c, 0) + 1
     return [{'start': round(s, 2), 'end': round(e, 2), 'text': x['text']} for (s, e), x in zip(plan, res) if x['text']], langs, None
+
+
+def whisper_groups(server, wav, duration):
+    """Nur Spracherkennung: Whisper je Stück bis 28 s, dann Abschnitte gleicher Sprache (bis 600 s)."""
+    plan, per_chunk = [], []
+    for start, end in plan_chunks(duration, silences(wav)):
+        if end - start < 0.3:
+            continue
+        r = server.transcribe(wav_slice(wav, start, end), 'auto')
+        plan.append((start, end))
+        per_chunk.append(r.get('language') or r.get('detected_language') or '?')
+    return group_by_language(plan, per_chunk)
+
+
+CANARY180 = TOOLS / r'stt\canary180\sherpa-onnx-nemo-canary-180m-flash-en-es-de-fr'
+
+
+def recognize_canary180(wav, duration, language, max_len=28.0, groups=None):
+    """Canary-180m-flash (sherpa-onnx, CPU): Sprache fest oder aus den Whisper-Gruppen, Gruppen zu 8 Dateien."""
+    if groups:
+        plan = [p for p in chunks_in_groups(groups, silences(wav), max_len=max_len) if p[1] - p[0] >= 0.3]
+    else:
+        plan = [(s, e, language if language in ('de', 'en') else 'de')
+                for s, e in plan_chunks(duration, silences(wav), max_len=max_len) if e - s >= 0.3]
+    texts, m = [''] * len(plan), CANARY180
+    with tempfile.TemporaryDirectory() as tmp:
+        for code in sorted({c for _, _, c in plan}):
+            idx = [i for i, p in enumerate(plan) if p[2] == code]
+            files = []
+            for i in idx:
+                f = Path(tmp) / f'{i:05d}.wav'
+                f.write_bytes(wav_slice(wav, plan[i][0], plan[i][1]))
+                files.append(str(f))
+            for j in range(0, len(files), 8):
+                batch = files[j:j + 8]
+                r = run([str(SHERPA_BIN), f'--tokens={m}\\tokens.txt', f'--canary-encoder={m}\\encoder.onnx',
+                         f'--canary-decoder={m}\\decoder.onnx', f'--canary-src-lang={code}', f'--canary-tgt-lang={code}',
+                         '--canary-use-pnc=true', '--num-threads=16', *batch])
+                try:
+                    for i, t in zip(idx[j:j + 8], parse_sherpa(r.stdout + r.stderr, len(batch))):
+                        texts[i] = t
+                except RuntimeError as e:
+                    raise RuntimeError(f'{e} (Rückgabecode {r.returncode})') from None
+    counts = {c: sum(1 for p in plan if p[2] == c) for c in {p[2] for p in plan}}
+    return [{'start': round(s, 2), 'end': round(e, 2), 'text': t} for (s, e, _), t in zip(plan, texts) if t], counts, None
 
 
 def recognize(server, wav, duration, language, grouped=False, context=False):
@@ -601,6 +701,20 @@ def minutes(model, raw, terms=None):
     return '\n\n'.join(out)
 
 
+GROUP_SERVER = None
+
+
+def groups_for(wav, duration):
+    """Sprachgruppen aus Whisper, wenn --sprachgruppen gesetzt ist; Whisper wird danach beendet (GPU frei)."""
+    if not GROUP_SERVER:
+        return None
+    srv = WhisperServer(GROUP_SERVER['port'], model=GROUP_SERVER['model'])
+    try:
+        return whisper_groups(srv, wav, duration)
+    finally:
+        srv.close()
+
+
 def process(path, out_dir, server, model, language, grouped=False, context=False):
     t0 = time.monotonic()
     with tempfile.TemporaryDirectory() as tmp:
@@ -610,12 +724,16 @@ def process(path, out_dir, server, model, language, grouped=False, context=False
             duration = w.getnframes() / RATE
         if isinstance(server, tuple) and server[0] == 'canary':
             segments, langs, second_pass = recognize_canary(server[1], wav, duration, language)
+        elif server == 'canary180':
+            segments, langs, second_pass = recognize_canary180(wav, duration, language, PARAKEET_LEN, groups_for(wav, duration))
+        elif server == 'mtmd':
+            segments, langs, second_pass = recognize_mtmd(wav, duration, PARAKEET_LEN)
         elif server == 'qwen-gpu':
             segments, langs, second_pass = recognize_qwen_gpu(wav, duration, PARAKEET_LEN)
         elif server == 'qwen':
-            segments, langs, second_pass = recognize_qwen(wav, duration, language, PARAKEET_LEN)
+            segments, langs, second_pass = recognize_qwen(wav, duration, language, PARAKEET_LEN, groups_for(wav, duration))
         elif server == 'nemo':
-            segments, langs, second_pass = recognize_nemo(wav, duration, PARAKEET_LEN)
+            segments, langs, second_pass = recognize_nemo(wav, duration, PARAKEET_LEN, groups_for(wav, duration))
         elif server == 'voxtral':
             segments, langs, second_pass = recognize_voxtral(wav, duration, PARAKEET_LEN)
         elif server is None:
@@ -649,7 +767,7 @@ def main():
     ap.add_argument('--beam', type=int, default=None, help='Beam-Suche (Standard: gierig)')
     ap.add_argument('--max-kontext', type=int, default=None, help='-mc für whisper-server (0 = ohne Text-Zusammenhang)')
     ap.add_argument('--am-stueck', action='store_true', help='ganze Datei in einem Aufruf mit fester Sprache')
-    ap.add_argument('--motor', choices=['whisper', 'parakeet', 'voxtral', 'canary', 'nemo', 'qwen', 'qwen-gpu'], default='whisper')
+    ap.add_argument('--motor', choices=['whisper', 'parakeet', 'voxtral', 'canary', 'nemo', 'qwen', 'qwen-gpu', 'mtmd', 'canary180'], default='whisper')
     ap.add_argument('--nemo-modell', help='GGUF für --motor nemo (Transcribe: Decoder, Encoder liegt daneben)')
     ap.add_argument('--nemo-sprache', default=None, help='z. B. de-DE oder auto; ohne Angabe erkennt das Modell selbst')
     ap.add_argument('--nemo-anweisung', default=None, help='eigene Anweisung (nur Transcribe)')
@@ -658,12 +776,25 @@ def main():
     ap.add_argument('--nemo-option', action='append', default=[], help='ASR-Einstellung SCHLUESSEL=WERT, mehrfach')
     ap.add_argument('--nur-bereinigen', action='store_true', help='Dateien sind fertige JSON-Transkripte; nur Bereinigungslauf')
     ap.add_argument('--stueck-s', type=float, default=28.0, help='Höchstlänge der Stücke (Parakeet)')
+    ap.add_argument('--llama-server', default=None, help='anderer llama-server für voxtral/qwen-gpu')
+    ap.add_argument('--mtmd-modell')
+    ap.add_argument('--mtmd-mmproj')
+    ap.add_argument('--mtmd-prompt', default=' ')
+    ap.add_argument('--sprachgruppen', action='store_true', help='Sprache je Abschnitt aus Whisper (nemo/qwen)')
+    ap.add_argument('--llama-cpu', action='store_true', help='llama-server ganz auf der CPU')
     ap.add_argument('dateien', nargs='+')
     a = ap.parse_args()
     out = Path(a.ausgabe)
     out.mkdir(parents=True, exist_ok=True)
-    global PARAKEET_LEN
+    global PARAKEET_LEN, LLAMA_SERVER, LLAMA_CPP_SERVER, LLAMA_GPU
     PARAKEET_LEN = a.stueck_s
+    if a.llama_server:
+        LLAMA_SERVER = LLAMA_CPP_SERVER = Path(a.llama_server)
+    global GROUP_SERVER
+    if a.sprachgruppen:
+        GROUP_SERVER = {'port': a.port, 'model': a.whisper_modell}
+    if a.llama_cpu:
+        LLAMA_GPU = ['-ngl', '0', '--no-mmproj-offload']
     if a.nur_bereinigen:
         for f in a.dateien:
             stored = json.loads(Path(f).read_text(encoding='utf-8'))
@@ -680,7 +811,9 @@ def main():
         for f in a.dateien:
             process(f, out, 'nemo', None if a.ohne_protokoll else a.modell, a.sprache)
         return
-    if a.motor in ('qwen', 'qwen-gpu'):
+    if a.motor == 'mtmd':
+        MTMD.update(model=a.mtmd_modell, mmproj=a.mtmd_mmproj, prompt=a.mtmd_prompt)
+    if a.motor in ('qwen', 'qwen-gpu', 'mtmd', 'canary180'):
         for f in a.dateien:
             process(f, out, a.motor, None if a.ohne_protokoll else a.modell, a.sprache)
         return
