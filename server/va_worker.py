@@ -139,6 +139,55 @@ def voxtral_text(answer):
     return answer.strip().strip('"„“').strip()
 
 
+def asr_payload(b64):
+    """Reine Spracherkennung über llama-server: nur der Ton, das Chat-Template des Modells macht den Rest."""
+    return {'messages': [{'role': 'user', 'content': [
+        {'type': 'input_audio', 'input_audio': {'data': b64, 'format': 'wav'}}]}], 'temperature': 0}
+
+
+def qwen_reasoning_language(reasoning):
+    """Qwen3-ASR schreibt die erkannte Sprache als 'language German' in den Denkblock."""
+    m = re.search(r'language\s+([A-Za-z]+)', reasoning or '')
+    return qwen_code(m.group(1)) if m else '?'
+
+
+LLAMA_CPP_SERVER = TOOLS / r'llama.cpp-b12816\bin\llama-server.exe'
+QWEN_GGUF = TOOLS / r'models\qwen3-asr-gguf\Qwen3-ASR-1.7B-BF16.gguf'
+QWEN_PROJ = TOOLS / r'models\qwen3-asr-gguf\mmproj-Qwen3-ASR-1.7B-BF16.gguf'
+
+
+def recognize_qwen_gpu(wav, duration, max_len=28.0, port=8096):
+    """Qwen3-ASR-1.7B über llama.cpp (Vulkan): ein Stück je Anfrage, Sprache aus dem Denkblock."""
+    import base64
+    plan = [(s, e) for s, e in plan_chunks(duration, silences(wav), max_len=max_len) if e - s >= 0.3]
+    url = f'http://127.0.0.1:{port}'
+    proc = subprocess.Popen([str(LLAMA_CPP_SERVER), '-m', str(QWEN_GGUF), '--mmproj', str(QWEN_PROJ), '--host', '127.0.0.1',
+                             '--port', str(port), '-ngl', '99', '-c', '8192'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        for _ in range(180):
+            try:
+                if json.loads(urllib.request.urlopen(url + '/health', timeout=2).read()).get('status') == 'ok':
+                    break
+            except Exception:
+                if proc.poll() is not None:
+                    raise RuntimeError('llama-server beendet sich beim Start')
+                time.sleep(1)
+        out, langs = [], {}
+        for s, e in plan:
+            body = json.dumps(asr_payload(base64.b64encode(wav_slice(wav, s, e)).decode())).encode()
+            req = urllib.request.Request(url + '/v1/chat/completions', data=body, headers={'Content-Type': 'application/json'})
+            with urllib.request.urlopen(req, timeout=600) as r:
+                msg = json.loads(r.read())['choices'][0]['message']
+            code = qwen_reasoning_language(msg.get('reasoning_content'))
+            langs[code] = langs.get(code, 0) + 1
+            text = str(msg.get('content') or '').strip()
+            if text:
+                out.append({'start': round(s, 2), 'end': round(e, 2), 'text': text})
+        return out, langs, None
+    finally:
+        proc.terminate()
+
+
 def recognize_voxtral(wav, duration, max_len=120.0, port=8097):
     import base64
     plan = [(s, e) for s, e in plan_chunks(duration, silences(wav), max_len=max_len) if e - s >= 0.3]
@@ -204,6 +253,37 @@ def parse_sherpa(output, expected):
     if len(texts) != expected:
         raise RuntimeError(f'sherpa-onnx lieferte {len(texts)} statt {expected} Ergebnisse')
     return texts
+
+
+def nemo_segments(result, offset, max_words=25, gap=0.8):
+    """JSON von nemo-speech (NVIDIA NeMo-Speech.cpp) in Abschnitte: Schnitt bei Pause,
+    Sprecherwechsel oder max_words Wörtern. Ohne Wortzeiten ein Abschnitt über das Stück."""
+    words = [w for w in result.get('words') or [] if str(w.get('word', '')).strip()]
+    full = str(result.get('text', '')).split()
+    if full and len(words) < 0.9 * len(full):   # Wortzuordnung unvollständig: ganzer Text statt Lücken
+        words = []
+    if not words:
+        text = str(result.get('text', '')).strip()
+        if not text:
+            return []
+        return [{'start': round(offset, 2), 'end': round(offset + float(result.get('duration', 0)), 2), 'text': text}]
+    out, cur = [], []
+
+    def flush():
+        if cur:
+            seg = {'start': round(offset + float(cur[0]['start']), 2), 'end': round(offset + float(cur[-1]['end']), 2),
+                   'text': ' '.join(str(w['word']).strip() for w in cur)}
+            if cur[0].get('speaker') is not None:
+                seg['speaker'] = cur[0]['speaker']
+            out.append(seg)
+            cur.clear()
+    for w in words:
+        if cur and (float(w['start']) - float(cur[-1]['end']) > gap or len(cur) >= max_words
+                    or w.get('speaker') != cur[-1].get('speaker')):
+            flush()
+        cur.append(w)
+    flush()
+    return out
 
 
 CLEANUP_PROMPT = """Du korrigierst ein automatisch erstelltes Transkript Zeile für Zeile.
@@ -404,6 +484,79 @@ def recognize_parakeet(wav, duration, max_len=28.0):
     return [{'start': round(s, 2), 'end': round(e, 2), 'text': t} for (s, e), t in zip(plan, texts) if t], {'parakeet': len(plan)}, None
 
 
+NEMO_BIN = TOOLS / r'nemo-speech-0.3.0\vulkan\nemo-speech-0.3.0-windows-x86_64-vulkan\bin\nemo-speech.exe'
+NEMO = {'model': None, 'language': None, 'instruction': None, 'device': 'vulkan', 'diarize': False, 'options': []}
+
+
+def recognize_nemo(wav, duration, max_len):
+    """NVIDIA NeMo-Speech.cpp (Nemotron 3.5 Transcribe oder ASR Streaming): Stücke bis max_len,
+    an Stille geschnitten, ein Aufruf für den ganzen Ordner, Wortzeiten aus dem JSON."""
+    plan = [(s, e) for s, e in plan_chunks(duration, silences(wav), max_len=max_len, min_len=min(5.0, max_len / 2)) if e - s >= 0.3]
+    with tempfile.TemporaryDirectory() as tmp:
+        src, dst = Path(tmp) / 'in', Path(tmp) / 'out'
+        src.mkdir()
+        for i, (s, e) in enumerate(plan):
+            (src / f'{i:05d}.wav').write_bytes(wav_slice(wav, s, e))
+        cmd = [str(NEMO_BIN), 'transcribe', str(src), '--model', str(NEMO['model']), '--backend', NEMO['device'],
+               '-f', 'json', '--word-times', '--output-dir', str(dst), '--force',
+               '--no-batching']   # Stapelbetrieb stürzt bei gemischten Längen ab (GGML_ASSERT ne1 == ne11)
+        if NEMO['language']:
+            cmd += ['-l', NEMO['language']]
+        if NEMO['instruction']:
+            cmd += ['--instruction', NEMO['instruction']]
+        if NEMO['diarize']:
+            cmd.append('--diarize')
+        for opt in NEMO['options']:   # z. B. streaming.rnnt_right_context=-1 → --asr.streaming.rnnt_right_context -1
+            key, _, value = opt.partition('=')
+            cmd += [f'--asr.{key}', value]
+        r = run(cmd)
+        if r.returncode != 0:
+            raise RuntimeError(f'nemo-speech fehlgeschlagen (Rückgabecode {r.returncode}): ' + r.stderr[-300:])
+        segments, langs = [], {}
+        for i, (s, e) in enumerate(plan):
+            f = dst / f'{i:05d}.json'
+            if not f.exists():
+                raise RuntimeError(f'nemo-speech: Ergebnis für Stück {i} fehlt')
+            res = json.loads(f.read_text(encoding='utf-8'))
+            for code in res.get('languages') if isinstance(res.get('languages'), list) else [res.get('languages') or '?']:
+                langs[code] = langs.get(code, 0) + 1
+            segments.extend(nemo_segments(res, s))
+    return segments, langs, None
+
+
+QWEN_PY = TOOLS / r'voiceaffairs-qs\venv-qwen\Scripts\python.exe'
+QWEN_NAMES = {'de': 'German', 'en': 'English'}
+
+
+def qwen_code(name):
+    return {v.lower(): k for k, v in QWEN_NAMES.items()}.get(str(name).lower(), '?') if name else '?'
+
+
+def qwen_language(code):
+    return QWEN_NAMES.get(code)
+
+
+def recognize_qwen(wav, duration, language, max_len=28.0):
+    """Qwen3-ASR-1.7B (CPU, eigene venv): Stücke bis max_len, Sprache je Stück vom Modell."""
+    plan = [(s, e) for s, e in plan_chunks(duration, silences(wav), max_len=max_len) if e - s >= 0.3]
+    with tempfile.TemporaryDirectory() as tmp:
+        items = []
+        for i, (s, e) in enumerate(plan):
+            f = Path(tmp) / f'{i:05d}.wav'
+            f.write_bytes(wav_slice(wav, s, e))
+            items.append({'path': str(f), 'lang': qwen_language(language)})
+        (Path(tmp) / 'm.json').write_text(json.dumps(items), encoding='utf-8')
+        r = run([str(QWEN_PY), str(Path(__file__).with_name('va_qwen.py')), str(Path(tmp) / 'm.json'), str(Path(tmp) / 'r.json')])
+        if r.returncode != 0:
+            raise RuntimeError('Qwen3-ASR fehlgeschlagen: ' + r.stderr[-300:])
+        res = json.loads((Path(tmp) / 'r.json').read_text(encoding='utf-8'))
+    langs = {}
+    for x in res:
+        c = qwen_code(x.get('language'))
+        langs[c] = langs.get(c, 0) + 1
+    return [{'start': round(s, 2), 'end': round(e, 2), 'text': x['text']} for (s, e), x in zip(plan, res) if x['text']], langs, None
+
+
 def recognize(server, wav, duration, language, grouped=False, context=False):
     """Stufe 1: Stücke bis 28 s, Sprache je Stück. Mit `grouped` Stufe 2: Abschnitte
     gleicher Sprache am Stück mit fester Sprache neu erkennen (Zusammenhang bleibt)."""
@@ -457,6 +610,12 @@ def process(path, out_dir, server, model, language, grouped=False, context=False
             duration = w.getnframes() / RATE
         if isinstance(server, tuple) and server[0] == 'canary':
             segments, langs, second_pass = recognize_canary(server[1], wav, duration, language)
+        elif server == 'qwen-gpu':
+            segments, langs, second_pass = recognize_qwen_gpu(wav, duration, PARAKEET_LEN)
+        elif server == 'qwen':
+            segments, langs, second_pass = recognize_qwen(wav, duration, language, PARAKEET_LEN)
+        elif server == 'nemo':
+            segments, langs, second_pass = recognize_nemo(wav, duration, PARAKEET_LEN)
         elif server == 'voxtral':
             segments, langs, second_pass = recognize_voxtral(wav, duration, PARAKEET_LEN)
         elif server is None:
@@ -490,7 +649,13 @@ def main():
     ap.add_argument('--beam', type=int, default=None, help='Beam-Suche (Standard: gierig)')
     ap.add_argument('--max-kontext', type=int, default=None, help='-mc für whisper-server (0 = ohne Text-Zusammenhang)')
     ap.add_argument('--am-stueck', action='store_true', help='ganze Datei in einem Aufruf mit fester Sprache')
-    ap.add_argument('--motor', choices=['whisper', 'parakeet', 'voxtral', 'canary'], default='whisper')
+    ap.add_argument('--motor', choices=['whisper', 'parakeet', 'voxtral', 'canary', 'nemo', 'qwen', 'qwen-gpu'], default='whisper')
+    ap.add_argument('--nemo-modell', help='GGUF für --motor nemo (Transcribe: Decoder, Encoder liegt daneben)')
+    ap.add_argument('--nemo-sprache', default=None, help='z. B. de-DE oder auto; ohne Angabe erkennt das Modell selbst')
+    ap.add_argument('--nemo-anweisung', default=None, help='eigene Anweisung (nur Transcribe)')
+    ap.add_argument('--nemo-geraet', default='vulkan', choices=['vulkan', 'cpu'])
+    ap.add_argument('--nemo-sprecher', action='store_true', help='Sprecher kennzeichnen (--diarize)')
+    ap.add_argument('--nemo-option', action='append', default=[], help='ASR-Einstellung SCHLUESSEL=WERT, mehrfach')
     ap.add_argument('--nur-bereinigen', action='store_true', help='Dateien sind fertige JSON-Transkripte; nur Bereinigungslauf')
     ap.add_argument('--stueck-s', type=float, default=28.0, help='Höchstlänge der Stücke (Parakeet)')
     ap.add_argument('dateien', nargs='+')
@@ -508,6 +673,16 @@ def main():
             stored.setdefault('timings', {})['cleanup'] = time.monotonic() - t
             (out / Path(f).name).write_text(json.dumps(stored, ensure_ascii=False, indent=1), encoding='utf-8')
             print(json.dumps({'datei': Path(f).stem, 'bereinigung_s': round(time.monotonic() - t)}), flush=True)
+        return
+    if a.motor == 'nemo':
+        NEMO.update(model=a.nemo_modell, language=a.nemo_sprache, instruction=a.nemo_anweisung,
+                    device=a.nemo_geraet, diarize=a.nemo_sprecher, options=a.nemo_option)
+        for f in a.dateien:
+            process(f, out, 'nemo', None if a.ohne_protokoll else a.modell, a.sprache)
+        return
+    if a.motor in ('qwen', 'qwen-gpu'):
+        for f in a.dateien:
+            process(f, out, a.motor, None if a.ohne_protokoll else a.modell, a.sprache)
         return
     if a.motor in ('parakeet', 'voxtral'):
         for f in a.dateien:

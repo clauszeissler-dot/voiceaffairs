@@ -125,3 +125,15 @@ Ziel: [ZIEL.md](ZIEL.md) · Anforderungen: [AENDERUNGEN.md](AENDERUNGEN.md) · A
   - canary-180m-flash (sherpa-onnx) nicht getestet: kleinere Fassung desselben Ansatzes, der schon mit 1b verliert.
   - Die Canary-Anbindung (`recognize_canary`, `va_canary.py`) ist nur an echten Läufen geprüft, ohne Unit-Test (Experiment).
   - Kursmaterial wieder gelöscht.
+
+## 2026-11-27 18:10–20:05 – Weitere Modelle am Mini-PC (Claude, Auftrag „Dann testen bitte umfassende auf dem minipc“)
+- Recherche vorab: Wispr nutzt das eigene Modell Canto-2 (Hersteller: 4,5 % Deutsch auf Lesesprache), Voicely nutzt ElevenLabs (Cloud, EU) plus Nebius für die Textaufbereitung.
+- Laufzeit NVIDIA NeMo-Speech.cpp 0.3.0 (offizielle Windows-Vulkan-Fassung, SHA256 gegen SHA256SUMS ok). Modelle offiziell von nvidia auf Hugging Face, SHA256 ok: nemotron-3.5-asr-streaming-0.6b q8_0, Nemotron-3.5-Transcribe-30B-A4B IQ4_NL + Encoder F16 (22 GB, 54 min Download).
+- Stapelbetrieb von nemo-speech stürzt bei gemischten Stücklängen ab (GGML_ASSERT ne1 == ne11) → `--no-batching`.
+- Nemotron 3.5 ASR Streaming 0.6B: Meeting 19,7 % (600-s-Stücke) / 19,1 % (28 s, Deutsch 26,1 %), Kursclips 13,6 % (160 ms), 12,3 % (größter Vorlauf) → für Meeting und Diktat verworfen.
+- Nemotron 3.5 Transcribe 30B-A4B (Vulkan, 60 s Ton in 30 s inkl. Laden; Meeting ca. 200 s): Ohne Anweisung übersetzt es Teile ins Englische (Kursclip k0: 32 % englische Wörter, 29,5 %). Mit „Readable text“-Anweisung Kursclips 7,4 %, mit wörtlicher Anweisung 9,5 %. Meeting 19,2–24,9 %: einzelne 5-min-Fenster 5–7 %, andere 40–59 % (gemischte Abschnitte ins Englische übersetzt, Text ausgelassen). Wortzeiten bei langen Stücken unvollständig → Rückfall auf den Stücktext (Test rot→grün). Für Meetings vorerst verworfen: zu unzuverlässig.
+- Qwen3-ASR-1.7B (Apache-2.0, offizielle Gewichte, qwen-asr 0.0.6, torch 2.15 CPU): Kursclips 7,1 % (bester Wert bisher, Mac 8,2 %), Meeting 12,2 % (Deutsch 13,9 %, Englisch 12,4 %), CPU sehr langsam (Meeting 1.451 s).
+- Qwen3-ASR über llama.cpp b12816 (ggml-org GGUF BF16, SHA256 ok): llama-mtmd-cli läuft auf Vulkan, llama-server stürzt auf Vulkan bei jeder Audio-Anfrage ohne Meldung ab (CPU geht).
+- Diktat-Antwortzeit am Mini-PC (5/10/20 s Ton, zweiter Durchgang): Whisper turbo GPU 0,27/0,35/0,48 s; Qwen CPU 0,83/2,02/3,84 s. Netz Mac → Mini-PC (Tailscale) 1,4 ms.
+- Nicht getestet: Cohere Transcribe (Modell gesperrt, braucht Claus' Hugging-Face-Zugang), Gemma 4 (laut Bericht nur 30-s-Stücke, englische Meetings 41 % → nicht sinnvoll), Voxtral Realtime (braucht vLLM/CUDA).
+- Kursmaterial am Mini-PC und im Scratchpad gelöscht.

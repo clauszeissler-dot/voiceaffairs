@@ -118,5 +118,67 @@ class VoxtralTests(unittest.TestCase):
         self.assertEqual(va_worker.voxtral_text('  Text  '), 'Text')
 
 
+class NemoAusgabeTests(unittest.TestCase):
+    def _w(self, word, start, end, speaker=None):
+        d = {'word': word, 'start': start, 'end': end, 'confidence': 1}
+        if speaker is not None:
+            d['speaker'] = speaker
+        return d
+
+    def test_woerter_werden_an_pausen_zu_abschnitten_mit_versatz(self):
+        r = {'text': 'Hallo zusammen. Wie geht es?', 'words': [
+            self._w('Hallo', 0.0, 0.4), self._w('zusammen.', 0.5, 1.0),
+            self._w('Wie', 2.5, 2.7), self._w('geht', 2.8, 3.0), self._w('es?', 3.1, 3.3)]}
+        self.assertEqual(va_worker.nemo_segments(r, offset=100.0), [
+            {'start': 100.0, 'end': 101.0, 'text': 'Hallo zusammen.'},
+            {'start': 102.5, 'end': 103.3, 'text': 'Wie geht es?'}])
+
+    def test_lange_rede_ohne_pause_wird_nach_hoechstzahl_geteilt(self):
+        r = {'text': '', 'words': [self._w(f'w{i}', i * 0.3, i * 0.3 + 0.2) for i in range(30)]}
+        segs = va_worker.nemo_segments(r, offset=0.0, max_words=12)
+        self.assertEqual([len(s['text'].split()) for s in segs], [12, 12, 6])
+
+    def test_sprecherwechsel_beginnt_neuen_abschnitt(self):
+        r = {'text': '', 'words': [self._w('ja', 0.0, 0.2, 1), self._w('genau', 0.3, 0.5, 2)]}
+        segs = va_worker.nemo_segments(r, offset=0.0)
+        self.assertEqual([(s['text'], s.get('speaker')) for s in segs], [('ja', 1), ('genau', 2)])
+
+    def test_ohne_wortzeiten_ein_abschnitt_ueber_das_stueck(self):
+        r = {'text': ' Alles klar. ', 'duration': 4.0}
+        self.assertEqual(va_worker.nemo_segments(r, offset=10.0), [{'start': 10.0, 'end': 14.0, 'text': 'Alles klar.'}])
+
+    def test_unvollstaendige_wortzeiten_nehmen_den_ganzen_text(self):
+        # Wortzuordnung deckt nur einen Teil des Texts ab: lieber grobe Zeit als fehlender Text.
+        r = {'text': 'eins zwei drei vier fünf sechs sieben acht neun zehn', 'duration': 20.0,
+             'words': [self._w('eins', 0.0, 0.2), self._w('zwei', 0.3, 0.5)]}
+        self.assertEqual(va_worker.nemo_segments(r, offset=0.0),
+                         [{'start': 0.0, 'end': 20.0, 'text': 'eins zwei drei vier fünf sechs sieben acht neun zehn'}])
+
+    def test_leere_ausgabe_ergibt_nichts(self):
+        self.assertEqual(va_worker.nemo_segments({'text': '', 'words': []}, offset=0.0), [])
+
+
+class QwenTests(unittest.TestCase):
+    def test_anfrage_nur_mit_ton(self):
+        body = va_worker.asr_payload('QUJD')
+        self.assertEqual(body['messages'][0]['content'],
+                         [{'type': 'input_audio', 'input_audio': {'data': 'QUJD', 'format': 'wav'}}])
+        self.assertEqual(body['temperature'], 0)
+
+    def test_sprache_aus_dem_denkblock(self):
+        self.assertEqual(va_worker.qwen_reasoning_language('language German'), 'de')
+        self.assertEqual(va_worker.qwen_reasoning_language(' language English\n'), 'en')
+        self.assertEqual(va_worker.qwen_reasoning_language(None), '?')
+
+    def test_sprachnamen_werden_zu_kuerzeln(self):
+        self.assertEqual(va_worker.qwen_code('German'), 'de')
+        self.assertEqual(va_worker.qwen_code('English'), 'en')
+        self.assertEqual(va_worker.qwen_code(None), '?')
+
+    def test_feste_sprache_wird_zum_qwen_namen(self):
+        self.assertEqual(va_worker.qwen_language('de'), 'German')
+        self.assertIsNone(va_worker.qwen_language('auto'))
+
+
 if __name__ == '__main__':
     unittest.main()
