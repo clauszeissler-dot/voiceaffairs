@@ -62,7 +62,7 @@ Ziel: [ZIEL.md](ZIEL.md) · Anforderungen: [AENDERUNGEN.md](AENDERUNGEN.md) · A
 - Hypothese, unbelegt: hängt mit der Beobachtung „Headset-Eingang offen“ zusammen.
 - Lösungsvorschlag: in SoundCues auf Konfigurationswechsel reagieren (Engine neu verbinden) und Pause per Zeitlimit absichern; in `teardown()` `inputNode` nur anfassen, wenn er benutzt wurde. Erst Regressionstest, dann Fix.
 
-## 2026-11-27 10:30–11:00 – A-024, A-025, A-026 umgesetzt (Claude)
+## 2026-11-27 10:20–10:58 – A-024, A-025, A-026 umgesetzt (Claude; Zeiten aus Commits f62e1ec 10:49 und 2bbfc50 10:58)
 - Auftrag Claus: „dann mach die änderungen“; Stopp-Ton am 27.11. 09:53 nicht gehört (bestätigt die Ursache von A-026).
 - Security Contract S0: nur lokale Audio- und Oberflächenlogik, keine neue Vertrauensgrenze, keine Daten nach außen, keine neuen Abhängigkeiten.
 - A-026: AudioStopCleanupTests rot (7 Assertion-Fehler) → grün; Recorder fasst `inputNode` nur bei `.microphone` an; SoundCues mit Neuverbinden nach Konfigurationswechsel und Pause per Zeitlimit. Commit f62e1ec.
