@@ -104,5 +104,19 @@ class BereinigungTests(unittest.TestCase):
         self.assertEqual(va_worker.apply_cleanup(segs, '1| Die Firma plant eine große Feier im Sommer'), segs)
 
 
+class VoxtralTests(unittest.TestCase):
+    def test_anfrage_enthaelt_ton_und_wortlaut_anweisung(self):
+        body = va_worker.voxtral_payload('QUJD')
+        msg = body['messages'][0]['content']
+        self.assertEqual(msg[0], {'type': 'input_audio', 'input_audio': {'data': 'QUJD', 'format': 'wav'}})
+        self.assertIn('wörtlich', msg[1]['text'])
+        self.assertIn('Originalsprache', msg[1]['text'])
+        self.assertEqual(body['temperature'], 0)
+
+    def test_antwort_ohne_anfuehrungszeichen(self):
+        self.assertEqual(va_worker.voxtral_text('"Alles hat ein Ende."'), 'Alles hat ein Ende.')
+        self.assertEqual(va_worker.voxtral_text('  Text  '), 'Text')
+
+
 if __name__ == '__main__':
     unittest.main()

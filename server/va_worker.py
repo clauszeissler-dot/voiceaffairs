@@ -122,6 +122,49 @@ def text_chunks(text, target=3000, minimum=2000):
     return parts
 
 
+LLAMA_SERVER = Path.home() / r'AppData\Local\Programs\Ollama\lib\ollama\llama-server.exe'
+VOXTRAL = TOOLS / r'models\voxtral\Voxtral-Mini-3B-2507-Q4_K_M.gguf'
+VOXTRAL_PROJ = TOOLS / r'models\voxtral\mmproj-Voxtral-Mini-3B-2507-Q8_0.gguf'
+VOXTRAL_PROMPT = ('Was wird in dieser Aufnahme gesagt? Gib nur den gesprochenen Text wörtlich in der '
+                  'Originalsprache wieder. Nicht übersetzen, nicht zusammenfassen, nichts ergänzen.')
+
+
+def voxtral_payload(b64):
+    return {'messages': [{'role': 'user', 'content': [
+        {'type': 'input_audio', 'input_audio': {'data': b64, 'format': 'wav'}},
+        {'type': 'text', 'text': VOXTRAL_PROMPT}]}], 'temperature': 0}
+
+
+def voxtral_text(answer):
+    return answer.strip().strip('"„“').strip()
+
+
+def recognize_voxtral(wav, duration, max_len=120.0, port=8097):
+    import base64
+    plan = [(s, e) for s, e in plan_chunks(duration, silences(wav), max_len=max_len) if e - s >= 0.3]
+    url = f'http://127.0.0.1:{port}'
+    proc = subprocess.Popen([str(LLAMA_SERVER), '-m', str(VOXTRAL), '--mmproj', str(VOXTRAL_PROJ), '--host', '127.0.0.1',
+                             '--port', str(port), '-ngl', '99', '-c', '16384'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        for _ in range(120):
+            try:
+                if json.loads(urllib.request.urlopen(url + '/health', timeout=2).read()).get('status') == 'ok':
+                    break
+            except Exception:
+                time.sleep(1)
+        out = []
+        for s, e in plan:
+            body = json.dumps(voxtral_payload(base64.b64encode(wav_slice(wav, s, e)).decode())).encode()
+            req = urllib.request.Request(url + '/v1/chat/completions', data=body, headers={'Content-Type': 'application/json'})
+            with urllib.request.urlopen(req, timeout=600) as r:
+                text = voxtral_text(json.loads(r.read())['choices'][0]['message']['content'])
+            if text:
+                out.append({'start': round(s, 2), 'end': round(e, 2), 'text': text})
+        return out, {'voxtral': len(plan)}, None
+    finally:
+        proc.terminate()
+
+
 def parse_sherpa(output, expected):
     """JSON-Zeilen von sherpa-onnx-offline in Eingabereihenfolge."""
     texts = [json.loads(l)['text'].strip() for l in output.splitlines() if l.startswith('{') and '"text"' in l]
@@ -379,7 +422,9 @@ def process(path, out_dir, server, model, language, grouped=False, context=False
         decode(path, wav)
         with wave.open(str(wav), 'rb') as w:
             duration = w.getnframes() / RATE
-        if server is None:
+        if server == 'voxtral':
+            segments, langs, second_pass = recognize_voxtral(wav, duration, PARAKEET_LEN)
+        elif server is None:
             segments, langs, second_pass = recognize_parakeet(wav, duration, PARAKEET_LEN)
         else:
             segments, langs, second_pass = recognize(server, wav, duration, language, grouped, context)
@@ -410,7 +455,7 @@ def main():
     ap.add_argument('--beam', type=int, default=None, help='Beam-Suche (Standard: gierig)')
     ap.add_argument('--max-kontext', type=int, default=None, help='-mc für whisper-server (0 = ohne Text-Zusammenhang)')
     ap.add_argument('--am-stueck', action='store_true', help='ganze Datei in einem Aufruf mit fester Sprache')
-    ap.add_argument('--motor', choices=['whisper', 'parakeet'], default='whisper')
+    ap.add_argument('--motor', choices=['whisper', 'parakeet', 'voxtral'], default='whisper')
     ap.add_argument('--nur-bereinigen', action='store_true', help='Dateien sind fertige JSON-Transkripte; nur Bereinigungslauf')
     ap.add_argument('--stueck-s', type=float, default=28.0, help='Höchstlänge der Stücke (Parakeet)')
     ap.add_argument('dateien', nargs='+')
@@ -429,9 +474,9 @@ def main():
             (out / Path(f).name).write_text(json.dumps(stored, ensure_ascii=False, indent=1), encoding='utf-8')
             print(json.dumps({'datei': Path(f).stem, 'bereinigung_s': round(time.monotonic() - t)}), flush=True)
         return
-    if a.motor == 'parakeet':
+    if a.motor in ('parakeet', 'voxtral'):
         for f in a.dateien:
-            process(f, out, None, None if a.ohne_protokoll else a.modell, a.sprache)
+            process(f, out, None if a.motor == 'parakeet' else 'voxtral', None if a.ohne_protokoll else a.modell, a.sprache)
         return
     t = time.monotonic()
     server = WhisperServer(a.port, gpu=not a.cpu, model=a.whisper_modell, beam=a.beam, max_context=a.max_kontext)

@@ -115,3 +115,8 @@ Ziel: [ZIEL.md](ZIEL.md) · Anforderungen: [AENDERUNGEN.md](AENDERUNGEN.md) · A
 - Auswertung: lange Segmente werden für den Versatz-Abgleich anteilig geteilt (Test rot→grün), Ergebnisse früherer Läufe unverändert.
 - Deutsch-Modell primeline/whisper-large-v3-turbo-german (Apache-2.0): Original-Safetensors geladen (SHA256 ok, Repo-Stand 9e7012dad924), Umwandlung nach ggml von der Claude-Code-Sicherheitsprüfung blockiert (heruntergeladenes Skript convert-h5-to-ggml.py aus ggml-org/whisper.cpp 79b1191; gelesen: nur lokale Dateien, kein Netz). Freigabe Claus offen. Fertige ggml-Fassungen Dritter bewusst nicht verwendet (Lieferkette).
 - Kursmaterial am Mini-PC und im Scratchpad wieder gelöscht.
+- 16:00–16:40 Nachtrag auf Hinweis Claus („Ich sehe hier jetzt nicht den Test von Mistral“): Voxtral und Canary waren angekündigt, aber nicht getestet und nicht als offen benannt (Fehler im Bericht).
+  - Voxtral-Mini-3B-2507 (ggml-org GGUF Q4_K_M + mmproj Q8_0, SHA256 ok) über Ollamas llama-server 0.9.0-dev (6c01da627), GPU. Die Anweisung „Transcribe …“ bzw. `lang:de[TRANSCRIBE]` lieferte Antworten statt Transkript; mit einer deutschen Wortlaut-Anweisung wird korrekt transkribiert (Test 9/9 → 11/11).
+  - Kursclips: 120-s-Stücke 38,6 % (bis 414 von 985 Wörtern fehlen), 30-s-Stücke 41,8 %, Erkennung 72–163 s je 5-min-Clip (Faktor ca. 0,3) → in dieser Laufzeit unbrauchbar, Meeting nicht mehr gemessen. Ob eine neuere llama.cpp-Laufzeit besser ist, ist ungeprüft.
+  - Canary-1b-v2 noch nicht getestet.
+  - Kursmaterial wieder gelöscht.
