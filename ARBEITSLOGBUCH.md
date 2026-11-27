@@ -69,3 +69,4 @@ Ziel: [ZIEL.md](ZIEL.md) · Anforderungen: [AENDERUNGEN.md](AENDERUNGEN.md) · A
 - A-024/A-025: MeetingFeedbackTests rot (11 Fehlschläge) → grün; Notetaker ohne Karten, Pille mit Teal-Welle und Hinweistext, Kachel in der Seitenleiste.
 - Volle Suite: 963 Tests, 1 übersprungen, 0 Fehler (pruefung/a024-a026-suite.log). App-Build Debug ok, Release-Build mit Developer ID für Version 3 läuft.
 - Nicht installiert (Claus nimmt gerade ein Meeting mit der laufenden App auf).
+- 11:13 Version 3 Release-Build mit Developer ID (Team ZWT6395G7Q, Hardened Runtime): `codesign --verify --strict --deep` ok, get-task-allow 0, SUFeedURL/SUPublicEDKey fehlen, Bundle-ID com.kiaffairs.voiceaffairs, Name VoiceAffAIrs, `rebrand.py --check` OK. Archiv `pruefung/install-v3/VoiceAffAIrs-v3-20261127.zip` entpackt und erneut verifiziert (pruefung/v3-gates.log). Nicht installiert.
