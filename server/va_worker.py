@@ -24,6 +24,8 @@ WHISPER_SERVER = TOOLS / r'whisper.cpp\build\bin\Release\whisper-server.exe'
 WHISPER_MODEL = TOOLS / r'models\ggml-large-v3-turbo-q5_0.bin'
 OLLAMA = 'http://127.0.0.1:11434'
 RATE = 16000
+SHERPA_BIN = TOOLS / r'stt\parakeet\sherpa-onnx-v2.0.3-win-x64-shared-MT-Release-no-tts\bin\sherpa-onnx-offline.exe'
+PARAKEET = TOOLS / r'stt\parakeet\sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8'
 
 # Identisch mit Formatter.minutesSectionPrompt / minutesSummaryPrompt der App (A-029).
 SECTION_PROMPT = """Du machst aus einem automatisch erstellten Transkript ein lesbares Protokoll. Du bekommst einen Abschnitt des Transkripts.
@@ -118,6 +120,65 @@ def text_chunks(text, target=3000, minimum=2000):
     if cur:
         parts.append(cur)
     return parts
+
+
+def parse_sherpa(output, expected):
+    """JSON-Zeilen von sherpa-onnx-offline in Eingabereihenfolge."""
+    texts = [json.loads(l)['text'].strip() for l in output.splitlines() if l.startswith('{') and '"text"' in l]
+    if len(texts) != expected:
+        raise RuntimeError(f'sherpa-onnx lieferte {len(texts)} statt {expected} Ergebnisse')
+    return texts
+
+
+CLEANUP_PROMPT = """Du korrigierst ein automatisch erstelltes Transkript Zeile für Zeile.
+Jede Zeile beginnt mit Nummer und senkrechtem Strich, z. B. "3| text".
+
+Regeln:{terms}
+- Korrigiere NUR offensichtliche Erkennungsfehler: falsch verstandene Wörter, Rechtschreibung, Groß-/Kleinschreibung, Satzzeichen.
+- Behalte den Wortlaut, die Sprache jeder Zeile (Deutsch bleibt Deutsch, Englisch bleibt Englisch) und die Reihenfolge.
+- Nichts umformulieren, nichts zusammenfassen, nichts ergänzen, nichts übersetzen, keine Zeilen zusammenlegen oder teilen.
+- Ist eine Zeile richtig, gib sie unverändert zurück.
+
+Antworte AUSSCHLIESSLICH mit genau denselben Zeilennummern im selben Format."""
+
+
+def cleanup_input(segments):
+    return '\n'.join(f'{i}| {s["text"]}' for i, s in enumerate(segments, 1))
+
+
+def _overlap(a, b):
+    wa, wb = re.findall(r'\w+', a.lower()), re.findall(r'\w+', b.lower())
+    if not wa:
+        return 1.0
+    sb = set(wb)
+    return sum(w in sb for w in wa) / len(wa)
+
+
+def apply_cleanup(segments, answer, min_overlap=0.5):
+    """Übernimmt korrigierte Zeilen nur, wenn alle Nummern genau einmal da sind; eine
+    Zeile, die zu mehr als der Hälfte aus neuen Wörtern besteht, bleibt im Original."""
+    lines = {}
+    for line in answer.splitlines():
+        m = re.match(r'\s*(\d+)\s*\|\s?(.*)$', line)
+        if m:
+            lines[int(m.group(1))] = m.group(2).strip()
+    if sorted(lines) != list(range(1, len(segments) + 1)):
+        return segments
+    out = []
+    for i, seg in enumerate(segments, 1):
+        new = lines[i]
+        ok = new and _overlap(seg['text'], new) >= min_overlap and _overlap(new, seg['text']) >= min_overlap
+        out.append({**seg, 'text': new} if ok else seg)
+    return out
+
+
+def cleanup(model, segments, terms=None, group=20):
+    hint = f'\n- Eigennamen/Fachbegriffe EXAKT so schreiben: {terms}.' if terms else ''
+    out = []
+    for i in range(0, len(segments), group):
+        part = segments[i:i + group]
+        out += apply_cleanup(part, ollama_chat(model, CLEANUP_PROMPT.format(terms=hint), cleanup_input(part), temperature=0.0))
+    return out
 
 
 def parse_section(answer):
@@ -242,6 +303,29 @@ def _segments(r, offset):
 
 
 WHOLE = False
+PARAKEET_LEN = 28.0
+
+
+def recognize_parakeet(wav, duration, max_len=28.0):
+    """Parakeet v3 (sherpa-onnx, CPU): ein Aufruf für alle Stücke, Sprache erkennt das Modell selbst."""
+    plan = [(s, e) for s, e in plan_chunks(duration, silences(wav), max_len=max_len) if e - s >= 0.3]
+    with tempfile.TemporaryDirectory() as tmp:
+        files = []
+        for i, (s, e) in enumerate(plan):
+            f = Path(tmp) / f'{i:05d}.wav'
+            f.write_bytes(wav_slice(wav, s, e))
+            files.append(str(f))
+        m = PARAKEET
+        texts = []
+        for i in range(0, len(files), 8):   # in Gruppen: ein großer Stapel liefert nichts zurück
+            batch = files[i:i + 8]
+            r = run([str(SHERPA_BIN), f'--tokens={m}\\tokens.txt', f'--encoder={m}\\encoder.int8.onnx',
+                     f'--decoder={m}\\decoder.int8.onnx', f'--joiner={m}\\joiner.int8.onnx', '--num-threads=16', *batch])
+            try:
+                texts += parse_sherpa(r.stdout + r.stderr, len(batch))
+            except RuntimeError as e:
+                raise RuntimeError(f'{e} (Rückgabecode {r.returncode})') from None
+    return [{'start': round(s, 2), 'end': round(e, 2), 'text': t} for (s, e), t in zip(plan, texts) if t], {'parakeet': len(plan)}, None
 
 
 def recognize(server, wav, duration, language, grouped=False, context=False):
@@ -295,7 +379,10 @@ def process(path, out_dir, server, model, language, grouped=False, context=False
         decode(path, wav)
         with wave.open(str(wav), 'rb') as w:
             duration = w.getnframes() / RATE
-        segments, langs, second_pass = recognize(server, wav, duration, language, grouped, context)
+        if server is None:
+            segments, langs, second_pass = recognize_parakeet(wav, duration, PARAKEET_LEN)
+        else:
+            segments, langs, second_pass = recognize(server, wav, duration, language, grouped, context)
     t1 = time.monotonic()
     raw = ' '.join(s['text'] for s in segments)
     formatted = minutes(model, raw) if raw and model else ''
@@ -323,10 +410,29 @@ def main():
     ap.add_argument('--beam', type=int, default=None, help='Beam-Suche (Standard: gierig)')
     ap.add_argument('--max-kontext', type=int, default=None, help='-mc für whisper-server (0 = ohne Text-Zusammenhang)')
     ap.add_argument('--am-stueck', action='store_true', help='ganze Datei in einem Aufruf mit fester Sprache')
+    ap.add_argument('--motor', choices=['whisper', 'parakeet'], default='whisper')
+    ap.add_argument('--nur-bereinigen', action='store_true', help='Dateien sind fertige JSON-Transkripte; nur Bereinigungslauf')
+    ap.add_argument('--stueck-s', type=float, default=28.0, help='Höchstlänge der Stücke (Parakeet)')
     ap.add_argument('dateien', nargs='+')
     a = ap.parse_args()
     out = Path(a.ausgabe)
     out.mkdir(parents=True, exist_ok=True)
+    global PARAKEET_LEN
+    PARAKEET_LEN = a.stueck_s
+    if a.nur_bereinigen:
+        for f in a.dateien:
+            stored = json.loads(Path(f).read_text(encoding='utf-8'))
+            t = time.monotonic()
+            stored['segments'] = cleanup(a.modell, stored['segments'])
+            stored['rawText'] = ' '.join(x['text'] for x in stored['segments'])
+            stored.setdefault('timings', {})['cleanup'] = time.monotonic() - t
+            (out / Path(f).name).write_text(json.dumps(stored, ensure_ascii=False, indent=1), encoding='utf-8')
+            print(json.dumps({'datei': Path(f).stem, 'bereinigung_s': round(time.monotonic() - t)}), flush=True)
+        return
+    if a.motor == 'parakeet':
+        for f in a.dateien:
+            process(f, out, None, None if a.ohne_protokoll else a.modell, a.sprache)
+        return
     t = time.monotonic()
     server = WhisperServer(a.port, gpu=not a.cpu, model=a.whisper_modell, beam=a.beam, max_context=a.max_kontext)
     global WHOLE

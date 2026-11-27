@@ -60,5 +60,19 @@ class GesamtabgleichTests(unittest.TestCase):
         self.assertEqual([f['fehler'] for f in fenster], [0, 1])
 
 
+class LangeSegmenteTests(unittest.TestCase):
+    def test_lange_segmente_werden_anteilig_geteilt(self):
+        app = [(0.0, 100.0, ' '.join(f'w{i}' for i in range(40)))]
+        teile = qs_lauf.feine_segmente(app, woerter=10)
+        self.assertEqual(len(teile), 4)
+        self.assertEqual(teile[1][0], 25.0)
+        self.assertEqual(teile[-1][1], 100.0)
+        self.assertEqual(' '.join(t for *_, t in teile), app[0][2])
+
+    def test_kurze_segmente_bleiben(self):
+        app = [(0.0, 5.0, 'eins zwei drei')]
+        self.assertEqual(qs_lauf.feine_segmente(app), app)
+
+
 if __name__ == '__main__':
     unittest.main()

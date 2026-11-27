@@ -72,5 +72,37 @@ class ZusammenhangTests(unittest.TestCase):
         self.assertEqual(va_worker.context_prompt(segs, max_chars=12), 'drei vier')
 
 
+class SherpaAusgabeTests(unittest.TestCase):
+    def test_liest_texte_in_eingabereihenfolge(self):
+        out = ("Done!\nC:\\a\\0.wav\n----\nC:\\a\\1.wav\n----\nnum threads: 16\n"
+               '{"lang": "", "text": "Alles hat ein Ende.", "timestamps": [0.0]}\n'
+               '{"lang": "", "text": " Ask not.", "timestamps": [0.0]}\n')
+        self.assertEqual(va_worker.parse_sherpa(out, 2), ['Alles hat ein Ende.', 'Ask not.'])
+
+    def test_falsche_anzahl_ist_fehler(self):
+        with self.assertRaises(RuntimeError):
+            va_worker.parse_sherpa('{"text": "a"}\n', 2)
+
+
+class BereinigungTests(unittest.TestCase):
+    def test_nummerierte_zeilen_hin_und_zurueck(self):
+        segs = [{'start': 0, 'end': 1, 'text': 'ich hab das gesehn'}, {'start': 1, 'end': 2, 'text': 'okay'}]
+        prompt = va_worker.cleanup_input(segs)
+        self.assertEqual(prompt, '1| ich hab das gesehn\n2| okay')
+        antwort = '1| Ich hab das gesehen.\n2| Okay.'
+        self.assertEqual(va_worker.apply_cleanup(segs, antwort),
+                         [{'start': 0, 'end': 1, 'text': 'Ich hab das gesehen.'}, {'start': 1, 'end': 2, 'text': 'Okay.'}])
+
+    def test_fehlende_oder_zusaetzliche_zeilen_lassen_original_stehen(self):
+        segs = [{'start': 0, 'end': 1, 'text': 'a'}, {'start': 1, 'end': 2, 'text': 'b'}]
+        self.assertEqual(va_worker.apply_cleanup(segs, '1| A'), segs)
+        self.assertEqual(va_worker.apply_cleanup(segs, '1| A\n2| B\n3| C'), segs)
+
+    def test_stark_veraenderte_zeile_bleibt_original(self):
+        # Schutz gegen Umformulieren/Erfinden: mehr als die Hälfte der Wörter neu → Original.
+        segs = [{'start': 0, 'end': 1, 'text': 'wir treffen uns am montag'}]
+        self.assertEqual(va_worker.apply_cleanup(segs, '1| Die Firma plant eine große Feier im Sommer'), segs)
+
+
 if __name__ == '__main__':
     unittest.main()

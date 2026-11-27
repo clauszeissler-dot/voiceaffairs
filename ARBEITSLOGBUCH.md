@@ -108,3 +108,10 @@ Ziel: [ZIEL.md](ZIEL.md) · Anforderungen: [AENDERUNGEN.md](AENDERUNGEN.md) · A
   - E am Stück, feste Sprache, ohne Text-Zusammenhang (`-mc 0`), Kursclips: 9,5 % (Mac 8,2 %, B 10,6 %), 5–8 s je Clip. Die Stücke ≤ 28 s kosteten also gut 1 Punkt.
   - F Meeting: Stücke nur zur Spracherkennung, dann Abschnitte gleicher Sprache am Stück mit `-mc 0`: gesamt 10,7 % (B 11,2, Mac 9,0), Deutsch 11,8 %, Englisch 9,5 %, Erkennung 204 s + 72 s.
   - Kursmaterial am Mini-PC und im Scratchpad gelöscht.
+
+## 2026-11-27 15:00–16:00 – Modellvergleich am Mini-PC (Claude, Auftrag „lass uns die modelle bitte testen“)
+- Parakeet-tdt-0.6b-v3 int8 (sherpa-onnx, CPU, bereits aus Mini-PC-Agent A-052): Kursclips 9,6 % (28-s-Stücke) / 9,1 % (120 s); Meeting 19,7 % (Deutsch 16,4 %, Englisch 22,6 %, Abschnitt 10–15 min 238 fehlende Wörter), Erkennung 173 s → für Meetings ungeeignet. Ein Stapel mit 33 Dateien lieferte nichts zurück, deshalb Gruppen zu 8.
+- Bereinigungslauf (qwen3.5:35b-a3b, Zeile für Zeile, Schutz: gleiche Zeilennummern, ≥ 50 % Wortüberdeckung je Richtung): Kursclips 9,5 → 9,6 %, 17 von 584 Zeilen geändert, 3:51 min für 27 min Ton → kein Gewinn ohne Wörterbuch-Begriffe.
+- Auswertung: lange Segmente werden für den Versatz-Abgleich anteilig geteilt (Test rot→grün), Ergebnisse früherer Läufe unverändert.
+- Deutsch-Modell primeline/whisper-large-v3-turbo-german (Apache-2.0): Original-Safetensors geladen (SHA256 ok, Repo-Stand 9e7012dad924), Umwandlung nach ggml von der Claude-Code-Sicherheitsprüfung blockiert (heruntergeladenes Skript convert-h5-to-ggml.py aus ggml-org/whisper.cpp 79b1191; gelesen: nur lokale Dateien, kein Netz). Freigabe Claus offen. Fertige ggml-Fassungen Dritter bewusst nicht verwendet (Lieferkette).
+- Kursmaterial am Mini-PC und im Scratchpad wieder gelöscht.

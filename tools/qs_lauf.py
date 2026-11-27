@@ -97,8 +97,23 @@ def laufvergleich(vorlauf, neu):
     return {'abweichung_zum_vorlauf_%': r['wortfehlerrate'], 'rohtext_identisch': vorlauf.get('rawText') == neu.get('rawText')}
 
 
+def feine_segmente(app, max_s=30.0, woerter=12):
+    """Teilt Segmente über max_s Sekunden anteilig nach Wortposition (für den Versatz-Abgleich)."""
+    out = []
+    for start, end, text in app:
+        ws = text.split()
+        if end - start <= max_s or len(ws) <= woerter:
+            out.append((start, end, text))
+            continue
+        n = len(ws)
+        for i in range(0, n, woerter):
+            j = min(n, i + woerter)
+            out.append((start + (end - start) * i / n, start + (end - start) * j / n, ' '.join(ws[i:j])))
+    return out
+
+
 def wispr_vergleich(ref_path, stored):
-    ref, app = wispr_zeilen(ref_path), segmente(stored)
+    ref, app = wispr_zeilen(ref_path), feine_segmente(segmente(stored))
     off, treffer = versatz(ref, app)
     if off is None:
         return {'wispr_versatz_s': None}
