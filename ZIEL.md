@@ -30,5 +30,6 @@
 | Datum | Anlass / Anforderungs-ID | Änderung | Entscheidungsquelle |
 | --- | --- | --- | --- |
 | 26.11.2026 | A-006, A-007 | iPad und Android zurückgestellt | Claus im Chat |
+| 27.11.2026 | A-033, A-034, A-007 | Rechenarbeit für Mitschnitte auf den Mini-PC, Mac und später Android als Clients; Diktatweg wird gemessen und dann entschieden. Android bleibt Ziel für später. | Claus im Chat („von anfang an auch so gedacht … alles auf dem mini läuft“) |
 
 Umsetzung: [PLAN.md](PLAN.md) · Verlauf: [ARBEITSLOGBUCH.md](ARBEITSLOGBUCH.md)
