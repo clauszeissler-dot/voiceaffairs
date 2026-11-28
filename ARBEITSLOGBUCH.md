@@ -171,3 +171,9 @@ Ziel: [ZIEL.md](ZIEL.md) · Anforderungen: [AENDERUNGEN.md](AENDERUNGEN.md) · A
 - Diktat vom Mac über tailnet: 0,49/0,57/0,75 s; parallel zu Mitschnitt-Fenster 1,27/0,93/1,16 s.
 - Missbrauch: LAN- und Tailscale-IP auf 8179/8180, LAN auf 8445 → keine Verbindung; /inference 404; kein WAV 400; 70 MB 413.
 - Offen: Sprechertrennung und Zusammenfassung noch am Mac (Schritt 16); Diktat-Abnahme Claus ab Montag.
+
+## 2026-11-28 spät – Android-App mit Bubble (A-007, Auftrag Claus: „Bubble mit dem Icon … umschalten zwischen Diktat und Meeting. Mehr braucht es nicht.“)
+- Werkzeug: Temurin 17.0.21.1 (Adoptium-API, SHA256 ok) und Gradle 8.7 (services.gradle.org, SHA256 ok) im Benutzerordner `~/Library/Java`, ohne Admin; Wrapper mit `distributionSha256Sum`. AGP 8.5.2 laut offizieller Tabelle für API 34/JDK 17/Gradle 8.7.
+- `android/`: Bedienungshilfe-Dienst (Bubble an editierbaren Feldern, nicht an Passwortfeldern), Vordergrunddienst Mikrofon, Einfügen per ACTION_SET_TEXT am Cursor, sonst Einfügen aus Zwischenablage; Meeting in 600-s-Fenstern ohne Sprache, Transkript in der App, nicht übertragene Aufnahmen erneut senden.
+- TDD: CoreTest 18 Tests, rot 15 Fehlschläge → grün 18/18. Lint 0 Fehler, 7 Hinweise (5 × SetTextI18n, InlinedApi POST_NOTIFICATIONS, DataExtractionRules-Hinweis trotz allowBackup=false + Regeln). APK release (Debug-Schlüssel), apksigner ok, sha256 468170b41d26fd63137521095d74bd0358a07bf518c67eb8cf1048d264e79e10. Rechte: RECORD_AUDIO, INTERNET, FOREGROUND_SERVICE(_MICROPHONE), POST_NOTIFICATIONS; Bubble-Dienst nur mit BIND_ACCESSIBILITY_SERVICE erreichbar, RecordService nicht exportiert, kein Klartext-Verkehr.
+- Offen: Abnahme am Galaxy Z Fold 8 (Mikrofon aus dem Hintergrund, Einfügen in WhatsApp/Gmail/Chrome/Samsung Notes, Meeting über Akku-Sperre hinweg).
