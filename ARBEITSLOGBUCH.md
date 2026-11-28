@@ -163,3 +163,11 @@ Ziel: [ZIEL.md](ZIEL.md) · Anforderungen: [AENDERUNGEN.md](AENDERUNGEN.md) · A
 - Behalten, weil anders genutzt: ggml-large-v3-turbo.bin (Diktatdienst), ggml-large-v3-turbo-q5_0.bin (Juno-STT, va_worker-Standard), ggml-base.bin (Shout/compute-runner), ggml-small.bin (Herkunft 25.11. unklar), stt\parakeet (Mini-PC-Agent A-052), C:\MiniPC-Tools\qwen (Juno-TTS), Ollama-Modelle, eingang\ Meeting-Aufnahmen (für die offene handkorrigierte Referenz).
 - Nachweis: Dienst VoiceAffAIrs-Whisper läuft weiter, 127.0.0.1:8178 antwortet 200.
 - Offen: va_worker.py enthält noch die Motoren der verworfenen Modelle (Pfade jetzt ins Leere).
+
+## 2026-11-28 abends – Vorschaltdienst am Mini-PC: Diktat und Mitschnitte über einen Endpunkt (Auftrag Claus: „Erst Mal alles 100% am Mini“)
+- `server/va_proxy.py` (TDD: test_va_proxy 11 Tests rot 9 Fehlschläge/2 Fehler → grün; gesamt 47/47) vor zwei whisper-server-Instanzen (turbo, -mc 0): 8178 Diktat, 8179 Mitschnitt. Weg: ≤ 60 s oder feste Sprache direkt, sonst Variante F je Fenster.
+- `server/dienst-start.ps1` ersetzt whisper-start.ps1 in der Aufgabe VoiceAffAIrs-Whisper; tailscale serve :8445 → 127.0.0.1:8180.
+- Meeting über App-Weg (600-s-Fenster, Sprache automatisch): 11,3 % (vorher 25,9 %), 208 s für 64 min, 30–33 s je Fenster.
+- Diktat vom Mac über tailnet: 0,49/0,57/0,75 s; parallel zu Mitschnitt-Fenster 1,27/0,93/1,16 s.
+- Missbrauch: LAN- und Tailscale-IP auf 8179/8180, LAN auf 8445 → keine Verbindung; /inference 404; kein WAV 400; 70 MB 413.
+- Offen: Sprechertrennung und Zusammenfassung noch am Mac (Schritt 16); Diktat-Abnahme Claus ab Montag.
