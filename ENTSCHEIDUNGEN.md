@@ -213,8 +213,9 @@ Regeln wie in der Vorlage: E-NNN gehört zu A-NNN, Änderungen als datierter Nac
 
 ## E-034 (A-034) Diktat: Modell Whisper large-v3-turbo, Weg noch offen
 - Problem: Diktat muss schneller sein als Mitschnitte.
-- Lösung (Modell): Whisper large-v3-turbo. Antwortzeit am Mini-PC bei geladenem Modell 0,27/0,35/0,48 s (5/10/20 s, Lauf 27.11.) bzw. 0,55/0,60/0,68 s (Lauf 28.11., anderer Clip und Antwortformat); beide Läufe stehen, keiner wurde verworfen. Netz Mac → Mini-PC 1,4 ms.
+- Lösung: Modell Whisper large-v3-turbo. Antwortzeit am Mini-PC bei geladenem Modell 0,27/0,35/0,48 s (5/10/20 s, Lauf 27.11.) bzw. 0,55/0,60/0,68 s (Lauf 28.11., anderer Clip und Antwortformat); beide Läufe stehen, keiner wurde verworfen. Netz Mac → Mini-PC 1,4 ms.
 - Verworfen: Qwen3-ASR-0.6B 0,36/0,84/1,79 s; Gemma 4 0,45/1,03/2,11 s; Qwen3-ASR-1.7B 0,91/2,06/4,02 s; Canary-180m und Parakeet nur mit Laden je Aufruf (1,5–3,4 s); Nemotron 1,1–9,5 s und Voxtral Realtime 38–44 s nur mit Laden messbar.
 - Entscheidung: Modell Claus, 28.11.2026 (s. E-033). Weg (Mac lokal mit WhisperKit oder über den Mini-PC) entscheidet Claus.
 - Live seit: –
 - Offen: Antwortzeit des Mac-Wegs an denselben Proben; Wahl des Wegs.
+- Nachtrag 28.11.2026 (E-034): Weg entschieden: über den Mini-PC (Claus, 28.11.2026, Auswahl „Über den Mini-PC“). Dienst eingerichtet: https://desktop-l99h3an.tail74f2e6.ts.net:8445/v1 (tailnet only), 10 s Ton in 0,71–0,76 s vom Mac. Nicht live in der App: Die Einstellung gilt auch für Mitschnitte, und die laufen über diesen Weg mit 25,9 % statt 9,0 % (Mac lokal). Offen: getrennte Einstellung für Diktat und Mitschnitte (Swift-Änderung, braucht „installieren“) oder Mitschnitte über den Dienst aus Plan-Schritt 16.

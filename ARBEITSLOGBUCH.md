@@ -150,3 +150,10 @@ Ziel: [ZIEL.md](ZIEL.md) · Anforderungen: [AENDERUNGEN.md](AENDERUNGEN.md) · A
 - Nur mit Laden je Aufruf messbar: Nemotron Streaming 1,1/1,5/2,2 s, Nemotron Transcribe 7,1/8,8/9,5 s (`nemo-speech serve` stürzt mit GGML_ASSERT ne1 == ne11 ab, kein Schalter gegen Stapelbetrieb), Voxtral Realtime 38/40/44 s (llama-server: Vulkan stürzt ab, CPU meldet HTTP 501; residente Messung nicht möglich).
 - Nicht getestet: Cohere Transcribe (gesperrtes Modell, wartet auf Claus' Hugging-Face-Anmeldung am Mini-PC).
 - Kursmaterial am Mini-PC (eingang\kurs, ausgabe\kurs-*) und im Scratchpad gelöscht (Prüfung: 0 Dateien übrig).
+
+## 2026-11-28 – Whisper turbo als Dienst am Mini-PC (Claude, Auftrag „Dann lass uns whisper turbo einbauen und das Thema beenden“; Diktat-Weg „Über den Mini-PC“)
+- Entscheidung in E-033/E-034 festgehalten, Modellvergleich beendet (Commit d12f125).
+- Mini-PC: Aufgabe `VoiceAffAIrs-Whisper` (bei Anmeldung, startet nach Absturz neu) mit `C:\MiniPC-Tools\voiceaffairs-dienst\whisper-start.ps1`: ggml-large-v3-turbo.bin (unkomprimiert), 127.0.0.1:8178, `-l auto -mc 0`, Pfad `/v1/audio/transcriptions` (OpenAI-kompatibel wie in der App erwartet).
+- Erreichbar nur über `tailscale serve` (tailnet only, kein Funnel): https://desktop-l99h3an.tail74f2e6.ts.net:8445/v1. Bestehende Freigaben (8095, 8444) unverändert.
+- Control: lauscht nur auf 127.0.0.1:8178. Misuse: LAN 192.168.178.132:8178, Tailscale-IP:8178 und LAN:8445 vom Mac aus abgelehnt (Zeitüberschreitung). State: Anfrage in App-Form (model, verbose_json, language=de) vom Mac über das Tailnet HTTP 200, 10 s Ton in 0,71–0,76 s, Segmente mit start/end/text wie von `RemoteSpeechEngine.segments` erwartet.
+- Befund App-Weg für Mitschnitte: Die App nutzt eine Einstellung (`asrEngine`) für Diktat und Dateien. Meeting über diesen Weg (600-s-Fenster, Sprache automatisch) 25,9 % (Deutsch 12,3 %, Englisch 22,3 %, Englischanteil 79 %) gegen Mac lokal 9,0 % – Whisper erkennt die Sprache nur einmal je Fenster. Kein weiterer Abstimmungslauf.
