@@ -196,3 +196,25 @@ Regeln wie in der Vorlage: E-NNN gehört zu A-NNN, Änderungen als datierter Nac
 - Beleg: FileLanguageTests rot (Typ fehlt) → grün; Suite 978/0. QS Lauf 1 (fest de) → Lauf 2 (Originalsprache), Meeting gegen Wispr: gesamt 25,2 → 9,0 %, Englisch 30,6 → 9,8 %, Deutsch 11,0 → 9,3 %, 40–45 min 18,6 → 13,3 %, 0–10 min unverändert 7,5/7,3 %. Englischanteil der App in englischen Abschnitten 73 → 92 %. Abschnitt 60–64 min 100,5 → 11,2 %. Probe 4:23: 0,3 % Abweichung zum Vorlauf.
 - Offen: native Einstellung in der Oberfläche (aktuell nur Standard und Startargument); Bestätigung in Lauf 3 und 4 (Wiederholbarkeit).
 - Nachtrag 27.11.2026 (E-029): Meine Aussage „Zusammenfassung bleibt auf Deutsch, Prompt unverändert“ war zu kurz gegriffen. Die Protokoll-Prompts verlangten „dieselbe Sprache wie die Eingabe“. In Lauf 2 kamen trotzdem 0 von 82 Absätzen englisch, garantiert war das aber nicht. Korrektur: `Formatter.minutesSectionPrompt` und `minutesSummaryPrompt` verlangen jetzt „Antworte immer auf Deutsch“, wörtliche Zitate und Eigennamen bleiben im Original. Das Diktat-Prompt bleibt unverändert. Beleg: MinutesLanguageTests rot (4 Fehlschläge, pruefung/a029b-red.log) → grün, Suite 981/0. Dieselben Prompts gelten für den Mini-PC-Dienst (A-033).
+
+## E-033 (A-033) Spracherkennung für Mitschnitte am Mini-PC: Whisper large-v3-turbo
+- Problem: Welches Erkennungsmodell läuft am Mini-PC für Mitschnitte (Deutsch/Englisch gemischt)? Gemessen 27./28.11.2026 an fünf Kursvideos (echte Referenz, 4.620 Wörter) und am Meeting vom 27.11. (64,5 min, Abstand zu Wispr, keine echte Fehlerrate).
+- Lösung: Whisper large-v3-turbo unkomprimiert am Mini-PC (Vulkan), Ablauf Variante F: Stücke nur zur Spracherkennung, dann Abschnitte gleicher Sprache am Stück mit `-mc 0`. Kurs 9,5 %, Meeting 10,7 % (Deutsch 11,8 %, Englisch 9,5 %), Erkennung ca. 276 s.
+- Bewusst in Kauf genommen: Mac-WhisperKit ist genauer (Kurs 8,2 %, Meeting 9,0 %); der Mini-PC-Weg tauscht ca. 1–1,7 Punkte gegen Leerlauf am Mac (A-033).
+- Verworfen (Kurs / Meeting gesamt):
+  - Qwen3-ASR-1.7B 7,1 % / 12,2 % (Deutsch im Meeting 13,9 %), nur CPU, Meeting 1.451 s; Voxtral Realtime 4B 7,6 % / 11,7 % (Deutsch 8,5 %), 3.829 s, kein residenter Betrieb am Mini-PC möglich.
+  - Nemotron Transcribe 30B 7,4–9,5 % / 13,3–24,9 % (übersetzt gemischte Abschnitte); primeline turbo-de 11,1 % / 11,2 %; Canary-1b 10,1 % / 13,5 %; Canary-180m 11,3 % / 18,0 %.
+  - Parakeet 9,1 % / 19,7 %; Nemotron Streaming 12,3 % / 19,1 %; Gemma 4 E4B 14,2 % / 33,5 %; Voxtral 3B 38,6 %; Whisper large-v3 – / 11,5 %; Beam 5 (GPU-Absturz, CPU zehnfach langsamer).
+  - Nicht getestet: Cohere Transcribe (gesperrtes Modell; laut Hersteller- und Presseangaben schwächer bei Deutsch, keine eigene Spracherkennung) – auf Wunsch von Claus nicht weiterverfolgt.
+- Entscheidung: Claus, 28.11.2026 („Dann lass uns whisper turbo einbauen und das Thema beenden“); Messung Claude.
+- Live seit: nicht eingerichtet.
+- Beleg: ARBEITSLOGBUCH 27.11.2026 (Varianten A–F, zwei Modellrunden), Commits 46be0bc, 642d521, 201d3bb, a405564.
+- Offen: Dienst am Mini-PC (Plan Schritt 16) mit genau dieser Einstellung; Abgleich über den echten App-Weg; handkorrigierte 10-min-Referenz von Claus.
+
+## E-034 (A-034) Diktat: Modell Whisper large-v3-turbo, Weg noch offen
+- Problem: Diktat muss schneller sein als Mitschnitte.
+- Lösung (Modell): Whisper large-v3-turbo. Antwortzeit am Mini-PC bei geladenem Modell 0,27/0,35/0,48 s (5/10/20 s, Lauf 27.11.) bzw. 0,55/0,60/0,68 s (Lauf 28.11., anderer Clip und Antwortformat); beide Läufe stehen, keiner wurde verworfen. Netz Mac → Mini-PC 1,4 ms.
+- Verworfen: Qwen3-ASR-0.6B 0,36/0,84/1,79 s; Gemma 4 0,45/1,03/2,11 s; Qwen3-ASR-1.7B 0,91/2,06/4,02 s; Canary-180m und Parakeet nur mit Laden je Aufruf (1,5–3,4 s); Nemotron 1,1–9,5 s und Voxtral Realtime 38–44 s nur mit Laden messbar.
+- Entscheidung: Modell Claus, 28.11.2026 (s. E-033). Weg (Mac lokal mit WhisperKit oder über den Mini-PC) entscheidet Claus.
+- Live seit: –
+- Offen: Antwortzeit des Mac-Wegs an denselben Proben; Wahl des Wegs.
