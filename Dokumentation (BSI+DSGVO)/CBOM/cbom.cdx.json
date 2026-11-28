@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:905ab90a-7ea7-cd42-1d1f-bc03232d01a6",
+  "serialNumber": "urn:uuid:857e255f-abb7-d6ca-14e1-adab96adb1e6",
   "version": 1,
   "metadata": {
     "tools": {
@@ -56,13 +56,48 @@
         "value": "statische Mustererkennung im Quelltext (ohne Tests, Abhängigkeiten und Build-Ordner)"
       }
     ],
-    "timestamp": "2026-11-26T06:05:19Z"
+    "timestamp": "2026-11-28T22:05:20Z"
   },
-  "components": [],
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:csprng",
+      "name": "CSPRNG",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg",
+          "cryptoFunctions": [
+            "generate"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "android/app/src/main/java/de/kiaffairs/voiceaffairs/Platform.kt",
+            "line": 88,
+            "symbol": "randomUUID("
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "kiaffairs:crypto:bewertung",
+          "value": "info"
+        }
+      ]
+    }
+  ],
   "dependencies": [
     {
       "ref": "pkg:generic/VoiceAffAIrs@unversioniert",
-      "dependsOn": []
+      "dependsOn": [
+        "crypto:csprng"
+      ]
+    },
+    {
+      "ref": "crypto:csprng"
     }
   ]
 }

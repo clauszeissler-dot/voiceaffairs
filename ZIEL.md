@@ -21,7 +21,7 @@
 
 - Erlaubte Datenänderungen und Außenwirkungen: nur lokale App-Dateien und Einstellungen.
 - Leitplanken: GPL-3.0 bleibt, Hinweis auf das Original (Liam, LiLoLama/shout) bleibt sichtbar. Upstream-Änderungen sollen weiter übernehmbar sein, deshalb erfolgt das Umbranding per wiederholbarem Skript.
-- Nicht gebaut: iPad und Android (zurückgestellt, Claus 26.11.2026 „Fokus auf Produktivität am Rechner“). Eigener Update-Kanal (erst bei Bedarf).
+- Nicht gebaut: iPad (zurückgestellt, Claus 26.11.2026 „Fokus auf Produktivität am Rechner“). Android nur als Bubble-Client für Diktat/Meeting (A-007, 28.11.2026); keine Android-Tastatur, keine Sprechertrennung/Zusammenfassung auf dem Handy. Eigener Update-Kanal (erst bei Bedarf).
 - Logo seit 26.11.2026 freigegeben (A-021/E-021); Menüleisten-Symbol weiterhin zur Entscheidung offen.
 - Aktueller Auftrag A-018/A-020/A-021/A-022: nur dieser Arbeitsbaum und Nachweise unter /tmp; keine Installation, App-Starts/-Stopps, xcodebuild, Commits/Pushes oder globalen Logeinträge. Reviewer übernimmt Build, vollständige Suite und native Abnahme.
 
@@ -30,6 +30,7 @@
 | Datum | Anlass / Anforderungs-ID | Änderung | Entscheidungsquelle |
 | --- | --- | --- | --- |
 | 26.11.2026 | A-006, A-007 | iPad und Android zurückgestellt | Claus im Chat |
+| 28.11.2026 | A-007 | Android wieder aufgenommen: Bubble an Textfeldern für Diktat, Umschalten auf Meeting, Rechenarbeit am Mini-PC; keine Tastatur | Claus im Chat („Mehr braucht es nicht.“) |
 | 27.11.2026 | A-033, A-034, A-007 | Rechenarbeit für Mitschnitte auf den Mini-PC, Mac und später Android als Clients; Diktatweg wird gemessen und dann entschieden. Android bleibt Ziel für später. | Claus im Chat („von anfang an auch so gedacht … alles auf dem mini läuft“) |
 
 Umsetzung: [PLAN.md](PLAN.md) · Verlauf: [ARBEITSLOGBUCH.md](ARBEITSLOGBUCH.md)

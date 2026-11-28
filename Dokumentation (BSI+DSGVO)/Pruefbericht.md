@@ -15,7 +15,13 @@ Generiert von cra-dokumentation 1.0.0. Stand der SBOM: 2026-11-26T06:05:18Z. Die
 
 ## CBOM (Kryptografie)
 
-- Keine Krypto-Verwendung im eigenen Quelltext gefunden. Hinweis: Krypto in Abhängigkeiten erfasst die SBOM.
+| Verfahren | Bewertung | Fundstellen |
+| --- | --- | --- |
+| CSPRNG | ℹ️ Zufall | android/app/src/main/java/de/kiaffairs/voiceaffairs/Platform.kt:88 |
+
+Ohne Standard-OID (keine erfunden; cdx-validate meldet das als Hinweis): CSPRNG.
+
+Methode: statische Mustererkennung. Kein Beweis für Vollständigkeit; dynamisch gewählte Verfahren werden nicht erkannt.
 
 ## Lebenszyklus (OWASP CLE 1.0 / ECMA-428)
 

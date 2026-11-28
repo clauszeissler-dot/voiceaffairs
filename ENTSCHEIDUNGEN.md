@@ -62,6 +62,7 @@ Regeln wie in der Vorlage: E-NNN gehört zu A-NNN, Änderungen als datierter Nac
 - Entscheidung: Claus, 26.11.2026, Chat: zurückgestellt. Bei Wiederaufnahme echte App portieren.
 - Live seit: noch nicht live
 - Offen: Wiederaufnahme durch Claus.
+- Nachtrag 28.11.2026: Wiederaufgenommen (Claus, Chat). Lösung: eigene schlanke Android-App (Kotlin, Views, keine Fremdbibliotheken) mit Bedienungshilfe-Dienst wie Wispr Flow: Bubble beim Fokus auf ein editierbares Feld, Antippen startet Diktat, Text wird ins Feld eingefügt; Lang-Drücken schaltet auf Meeting. Erkennung über den Mini-PC-Endpunkt (E-034). Verworfen: eigene Tastatur (Claus: „brauche ich nicht“), Webseite (kein Diktat in anderen Apps), Portierung von shout (iOS/Swift nicht übertragbar). Live seit: noch nicht live. Offen: Abnahme am Galaxy Z Fold 8.
 
 ## E-010 (A-010) Restliche „shout“-Namen
 - Problem: Nach dem ersten Umbranding stand „shout“ noch in der Wortmarke, in den Systemeinstellungen/Berechtigungen (Prozessname aus PRODUCT_NAME), im Mitschnitt-Gerät, Notizordner und Backup-Namen.
