@@ -157,3 +157,9 @@ Ziel: [ZIEL.md](ZIEL.md) · Anforderungen: [AENDERUNGEN.md](AENDERUNGEN.md) · A
 - Erreichbar nur über `tailscale serve` (tailnet only, kein Funnel): https://desktop-l99h3an.tail74f2e6.ts.net:8445/v1. Bestehende Freigaben (8095, 8444) unverändert.
 - Control: lauscht nur auf 127.0.0.1:8178. Misuse: LAN 192.168.178.132:8178, Tailscale-IP:8178 und LAN:8445 vom Mac aus abgelehnt (Zeitüberschreitung). State: Anfrage in App-Form (model, verbose_json, language=de) vom Mac über das Tailnet HTTP 200, 10 s Ton in 0,71–0,76 s, Segmente mit start/end/text wie von `RemoteSpeechEngine.segments` erwartet.
 - Befund App-Weg für Mitschnitte: Die App nutzt eine Einstellung (`asrEngine`) für Diktat und Dateien. Meeting über diesen Weg (600-s-Fenster, Sprache automatisch) 25,9 % (Deutsch 12,3 %, Englisch 22,3 %, Englischanteil 79 %) gegen Mac lokal 9,0 % – Whisper erkennt die Sprache nur einmal je Fenster. Kein weiterer Abstimmungslauf.
+
+## 2026-11-28 – Testmodelle am Mini-PC gelöscht (Auftrag Claus: „Alles was wir nicht mehr brauchen muss wieder gelöscht werden“)
+- Gelöscht (alle am 27.11. für A-033 angelegt): models\canary-1b-v2, gemma4, nemotron, qwen3-asr-0.6b, qwen3-asr-1.7b, qwen3-asr-gguf, voxtral, voxtral-rt, ggml-large-v3.bin, ggml-primeline-turbo-de.bin; stt\canary180; nemo-speech-0.3.0; llama.cpp-b12816; voiceaffairs-qs\venv-qwen, venv-canary. 58,8 GB frei geworden (jetzt 922 GB frei).
+- Behalten, weil anders genutzt: ggml-large-v3-turbo.bin (Diktatdienst), ggml-large-v3-turbo-q5_0.bin (Juno-STT, va_worker-Standard), ggml-base.bin (Shout/compute-runner), ggml-small.bin (Herkunft 25.11. unklar), stt\parakeet (Mini-PC-Agent A-052), C:\MiniPC-Tools\qwen (Juno-TTS), Ollama-Modelle, eingang\ Meeting-Aufnahmen (für die offene handkorrigierte Referenz).
+- Nachweis: Dienst VoiceAffAIrs-Whisper läuft weiter, 127.0.0.1:8178 antwortet 200.
+- Offen: va_worker.py enthält noch die Motoren der verworfenen Modelle (Pfade jetzt ins Leere).
