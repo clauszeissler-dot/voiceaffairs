@@ -44,7 +44,7 @@ Stand: 26.11.2026
 | 3 | A-009 | Mac-Release-Build ohne get-task-allow, installiert | 2 | umgesetzt | codesign |
 | 4 | A-003, A-004 | Windows-Build am Mini-PC, 123+ Tests grün, installiert | 2 | umgesetzt | dotnet test |
 | 5 | A-010, A-011 | Rest-Branding und KI-AffAIrs-Farben, Mac und Windows neu gebaut | 4 | umgesetzt | rebrand --check, Tests, Build |
-| 6 | A-012, A-013 | Pille mit drei Aktionen, Notizen/Transkripte in der App | 5 | in Arbeit | A-012: Tests/Build; Sichtprüfung nach Meeting |
+| 6 | A-012, A-013, A-035 | Pille mit drei Aktionen (A-035: Aufklappen beim Überfahren), Notizen/Transkripte in der App | 5 | in Arbeit | A-012: Tests/Build; Sichtprüfung nach Meeting |
 | 7 | A-014, A-015 | Live-Transkription und Transkript-Chat lokal | 6 | offen | Probe mit echtem Meeting |
 | 8 | A-016 | Abtastrate des Systemton-Abgriffs korrigieren und Ratenwechsel abfangen | 6 | umgesetzt | SystemAudioRateTests, SystemAudioDeviceTests |
 | 9 | A-017, A-023 | Vergleich mit Wispr Flow nach Fix, Floskelfilter, ggf. zweiter Lauf; Laden des Rückfallmodells beheben | 8 | offen | Vergleichszahlen |

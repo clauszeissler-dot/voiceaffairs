@@ -41,4 +41,63 @@ final class PillActionsTests: XCTestCase {
         XCTAssertEqual(center.x, 1840, accuracy: 0.0001)
         XCTAssertEqual(center.y, 830, accuracy: 0.0001)
     }
+
+    // MARK: - A-035: Aufklappen beim Überfahren
+
+    func testHoverOpensAfterShortDelayWithoutClick() {
+        var hover = PillHover()
+        let timer = hover.entered(canExpand: true)
+        XCTAssertFalse(hover.expanded, "erst nach der kurzen Verzögerung")
+        XCTAssertEqual(timer?.delay, PillHover.openDelay)
+        XCTAssertTrue(hover.fired(timer!))
+        XCTAssertTrue(hover.expanded)
+    }
+
+    func testLeavingClosesAfterGraceTime() {
+        var hover = PillHover()
+        _ = hover.fired(hover.entered(canExpand: true)!)
+        let close = hover.exited()
+        XCTAssertEqual(close?.delay, PillHover.closeDelay)
+        XCTAssertTrue(hover.expanded, "Nachlaufzeit: noch offen")
+        XCTAssertTrue(hover.fired(close!))
+        XCTAssertFalse(hover.expanded)
+    }
+
+    func testReturningDuringGraceTimeKeepsItOpen() {
+        var hover = PillHover()
+        _ = hover.fired(hover.entered(canExpand: true)!)
+        let close = hover.exited()!
+        _ = hover.entered(canExpand: true)
+        XCTAssertFalse(hover.fired(close), "veralteter Schließ-Auftrag")
+        XCTAssertTrue(hover.expanded)
+    }
+
+    func testPassingQuicklyDoesNotOpen() {
+        var hover = PillHover()
+        let open = hover.entered(canExpand: true)!
+        _ = hover.exited()
+        XCTAssertFalse(hover.fired(open))
+        XCTAssertFalse(hover.expanded)
+    }
+
+    func testChoosingAnActionClosesImmediately() {
+        var hover = PillHover()
+        _ = hover.fired(hover.entered(canExpand: true)!)
+        hover.collapse()
+        XCTAssertFalse(hover.expanded)
+    }
+
+    func testNoExpansionWhileDictatingOrProcessing() {
+        var hover = PillHover()
+        XCTAssertNil(hover.entered(canExpand: false))
+        XCTAssertFalse(hover.expanded)
+    }
+
+    func testClickStillTogglesForKeyboardlessFallback() {
+        var hover = PillHover()
+        hover.toggle()
+        XCTAssertTrue(hover.expanded)
+        hover.toggle()
+        XCTAssertFalse(hover.expanded)
+    }
 }

@@ -66,6 +66,8 @@ final class RecordingIndicator {
     /// Zustandswechsel sichtbar mit, während es verschwand.
     private var fadingPanel: NSPanel?
     private var persistent = false
+    /// A-035: Aufklappen beim Überfahren, Zuklappen nach dem Verlassen.
+    private var hover = PillHover()
 
     init() {
         // Bildschirm abgesteckt oder Auflösung geändert: neu setzen. Ohne das
@@ -100,8 +102,8 @@ final class RecordingIndicator {
         model.shortcut = shortcut
         model.onMenu = { [weak self] in
             guard let self else { return }
-            self.model.menuOpen.toggle()
-            self.applyLayout(for: self.model.mode)
+            self.hover.toggle()
+            self.showExpanded(self.hover.expanded)
         }
     }
 
@@ -130,7 +132,27 @@ final class RecordingIndicator {
     }
 
     private func closeMenu() {
-        model.menuOpen = false
+        hover.collapse()
+        showExpanded(false)
+    }
+
+    /// A-035: Maus über der Pille oder nicht — vom Tracking im Panel gemeldet.
+    private func pointer(inside: Bool) {
+        let timer = inside ? hover.entered(canExpand: model.mode == .idle) : hover.exited()
+        guard let timer else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + timer.delay) { [weak self] in
+            guard let self, self.panel != nil, self.hover.fired(timer) else { return }
+            self.showExpanded(self.hover.expanded)
+        }
+    }
+
+    private func showExpanded(_ open: Bool) {
+        guard model.menuOpen != open else { return }
+        if model.motionReduced {
+            model.menuOpen = open
+        } else {
+            withAnimation(.spring(response: 0.26, dampingFraction: 0.82)) { model.menuOpen = open }
+        }
         applyLayout(for: model.mode)
     }
 
@@ -151,6 +173,7 @@ final class RecordingIndicator {
     /// Zeigt einen Zustand — immer in Bewegung. Entsteht die Pille gerade erst,
     /// startet sie klein und poppt auf; stand sie schon da, formt sie sich um.
     private func present(_ mode: Mode) {
+        hover.collapse()
         model.menuOpen = false
         model.motionReduced = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         guard panel == nil else { setMode(mode); return }
@@ -197,6 +220,7 @@ final class RecordingIndicator {
     }
 
     func hide() {
+        hover.collapse()
         model.menuOpen = false
         guard let panel else { return }
         self.panel = nil
@@ -236,7 +260,10 @@ final class RecordingIndicator {
     }
 
     private func size(for mode: Mode) -> NSSize {
-        if model.menuOpen { return NSSize(width: 310, height: 158) }
+        if model.menuOpen {
+            // A-035: drei Symbole nebeneinander (senkrecht: untereinander).
+            return model.vertical ? NSSize(width: 42, height: 120) : NSSize(width: 120, height: 42)
+        }
         let base = baseSize(for: mode)
         // Senkrecht ist dieselbe Pille, nur gekippt.
         return model.vertical ? NSSize(width: base.height, height: base.width) : base
@@ -421,7 +448,9 @@ final class RecordingIndicator {
         let s = size(for: model.mode)
 
         let hosting = FirstMouseHostingView(rootView: PillLauncherView(model: model))
-        hosting.allowsDrag = { [weak self] in self?.model.menuOpen == false }
+        // Auch aufgeklappt verschiebbar: Die Pille öffnet sich schon beim Überfahren.
+        hosting.allowsDrag = { true }
+        hosting.onPointer = { [weak self] inside in self?.pointer(inside: inside) }
         hosting.frame = NSRect(origin: .zero, size: s)
         hosting.autoresizingMask = [.width, .height]
 
@@ -467,30 +496,27 @@ private struct PillLauncherView: View {
 
     var body: some View {
         if model.menuOpen {
-            VStack(spacing: 4) {
-                Button("VoiceAffAIrs", action: model.onMenu)
-                    .font(.caption).foregroundStyle(Color.brandTealText)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+            // A-035: nur Symbole; Name und Kurzbefehl stehen im Tooltip.
+            Stack(vertical: model.vertical, spacing: 6) {
                 ForEach(PillAction.allCases, id: \.self) { action in
+                    let title = Loc.t(action.title(isMeetingRecording: model.meetingRecording))
+                    let shortcut = model.shortcut(action)
                     Button { model.onAction(action) } label: {
-                        HStack(spacing: 10) {
-                            Image(asset(for: action)).renderingMode(.template)
-                                .resizable().scaledToFit().frame(width: 18, height: 18)
-                                .accessibilityHidden(true)
-                            Text(Loc.t(action.title(isMeetingRecording: model.meetingRecording)))
-                            Spacer()
-                            Text(model.shortcut(action)).font(.caption.monospaced())
-                        }
-                        .foregroundStyle(action == .notetaker && model.meetingRecording
-                                         ? Color.shoutLive : Color.brandTealText)
-                        .padding(8).background(Color.shoutInset, in: RoundedRectangle(cornerRadius: 7))
-                        .contentShape(Rectangle())
+                        Image(asset(for: action)).renderingMode(.template)
+                            .resizable().scaledToFit().frame(width: 16, height: 16)
+                            .foregroundStyle(action == .notetaker && model.meetingRecording
+                                             ? Color.shoutLive : Color.brandTealText)
+                            .frame(width: 30, height: 30)
+                            .background(Color.shoutInset, in: Circle())
+                            .contentShape(Circle())
                     }
-                    .accessibilityLabel(Loc.t(action.title(isMeetingRecording: model.meetingRecording)))
+                    .help(shortcut.isEmpty ? title : "\(title)  \(shortcut)")
+                    .accessibilityLabel(title)
                 }
             }
-            .buttonStyle(.plain).padding(10)
-            .background(Color.shoutPanel, in: RoundedRectangle(cornerRadius: 12))
+            .buttonStyle(.plain).padding(6)
+            .background(Color.shoutPanel, in: Capsule())
+            .transition(.scale(scale: 0.6).combined(with: .opacity))
         } else {
             RecordingPill(model: model)
         }
@@ -507,7 +533,23 @@ private struct PillLauncherView: View {
 
 private final class FirstMouseHostingView<Content: View>: NSHostingView<Content> {
     var allowsDrag: () -> Bool = { true }
+    /// A-035: meldet Betreten und Verlassen, auch ohne aktives Fenster.
+    var onPointer: (Bool) -> Void = { _ in }
+    private var pointerArea: NSTrackingArea?
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        guard window != nil, pointerArea == nil else { return }
+        let area = NSTrackingArea(rect: .zero,
+                                  options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect],
+                                  owner: self, userInfo: nil)
+        addTrackingArea(area)
+        pointerArea = area
+    }
+
+    override func mouseEntered(with event: NSEvent) { super.mouseEntered(with: event); onPointer(true) }
+    override func mouseExited(with event: NSEvent) { super.mouseExited(with: event); onPointer(false) }
 
     override func mouseDragged(with event: NSEvent) {
         // Fixiert: Das Fenster bleibt liegen. Sonst verschiebt ein Klick daneben

@@ -185,3 +185,9 @@ Ziel: [ZIEL.md](ZIEL.md) · Anforderungen: [AENDERUNGEN.md](AENDERUNGEN.md) · A
 - Live damit am Mac: A-016 (Pausenkorrektur), A-018, A-020, A-021, A-022, A-024 bis A-027, A-029, A-030. Abnahme am Gerät durch Claus offen.
 - Mini-PC (Windows): seit dem Build vom 26.11. (6550330) keine Änderung unter windows/, keine Neuinstallation nötig.
 - Android: kein Gerät per adb verbunden, APK (sha256 468170b4…) nicht installiert.
+
+## 2026-11-30 – A-035 Pille klappt beim Überfahren auf (Claude)
+- Auftrag Claus: Pille beim Überfahren verbreitern, drei Symbole, ohne Klick wieder zuklappen. Security S0 (nur lokale Oberfläche, keine neue Grenze).
+- Rot: 7 neue Tests in PillActionsTests, Kompilierfehler „cannot find 'PillHover'“. Grün: 11/11. Volle Suite 988/0 (1 übersprungen).
+- Release-Build installiert und gestartet; Signatur ok, get-task-allow 0, rebrand --check OK.
+- Befund Endpunkt: „Eigener Endpunkt“ steht nicht direkt unter Modelle, sondern unter Transkription → Verarbeitung „Anbieter“ → Anbieter-Liste. Die Vorlage verlangt einen Schlüssel, der Dienst am Mini-PC prüft keinen; ein Platzhalter genügt.
