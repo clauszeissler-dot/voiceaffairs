@@ -177,3 +177,11 @@ Ziel: [ZIEL.md](ZIEL.md) · Anforderungen: [AENDERUNGEN.md](AENDERUNGEN.md) · A
 - `android/`: Bedienungshilfe-Dienst (Bubble an editierbaren Feldern, nicht an Passwortfeldern), Vordergrunddienst Mikrofon, Einfügen per ACTION_SET_TEXT am Cursor, sonst Einfügen aus Zwischenablage; Meeting in 600-s-Fenstern ohne Sprache, Transkript in der App, nicht übertragene Aufnahmen erneut senden.
 - TDD: CoreTest 18 Tests, rot 15 Fehlschläge → grün 18/18. Lint 0 Fehler, 7 Hinweise (5 × SetTextI18n, InlinedApi POST_NOTIFICATIONS, DataExtractionRules-Hinweis trotz allowBackup=false + Regeln). APK release (Debug-Schlüssel), apksigner ok, sha256 468170b41d26fd63137521095d74bd0358a07bf518c67eb8cf1048d264e79e10. Rechte: RECORD_AUDIO, INTERNET, FOREGROUND_SERVICE(_MICROPHONE), POST_NOTIFICATIONS; Bubble-Dienst nur mit BIND_ACCESSIBILITY_SERVICE erreichbar, RecordService nicht exportiert, kein Klartext-Verkehr.
 - Offen: Abnahme am Galaxy Z Fold 8 (Mikrofon aus dem Hintergrund, Einfügen in WhatsApp/Gmail/Chrome/Samsung Notes, Meeting über Akku-Sperre hinweg).
+
+## 2026-11-30 – Mac-App aus Stand 822f349 installiert (Claude)
+- Auftrag Claus: „dann bitte die auf allen geräten installieren“. Bedingung erfüllt: neben „Meeting 2026-11-27 11-09.m4a“ liegt die .json, keine Aufnahme offen.
+- Das v3-Archiv vom 27.11. 11:13 fehlten A-027, A-029 und A-030. Deshalb frischer Release-Build aus 822f349 (Developer ID, Hardened Runtime): BUILD SUCCEEDED, codesign verify ok, get-task-allow 0, kein SUFeedURL, Bundle-ID com.kiaffairs.voiceaffairs, rebrand --check OK (pruefung/v4-gates.log).
+- Alte App gesichert unter pruefung/backup-v1/ (Rückweg: App beenden, zurückkopieren). Neue App unter /Applications installiert, Signatur dort verifiziert, gestartet.
+- Live damit am Mac: A-016 (Pausenkorrektur), A-018, A-020, A-021, A-022, A-024 bis A-027, A-029, A-030. Abnahme am Gerät durch Claus offen.
+- Mini-PC (Windows): seit dem Build vom 26.11. (6550330) keine Änderung unter windows/, keine Neuinstallation nötig.
+- Android: kein Gerät per adb verbunden, APK (sha256 468170b4…) nicht installiert.
