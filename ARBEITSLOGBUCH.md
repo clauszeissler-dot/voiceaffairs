@@ -191,3 +191,14 @@ Ziel: [ZIEL.md](ZIEL.md) · Anforderungen: [AENDERUNGEN.md](AENDERUNGEN.md) · A
 - Rot: 7 neue Tests in PillActionsTests, Kompilierfehler „cannot find 'PillHover'“. Grün: 11/11. Volle Suite 988/0 (1 übersprungen).
 - Release-Build installiert und gestartet; Signatur ok, get-task-allow 0, rebrand --check OK.
 - Befund Endpunkt: „Eigener Endpunkt“ steht nicht direkt unter Modelle, sondern unter Transkription → Verarbeitung „Anbieter“ → Anbieter-Liste. Die Vorlage verlangt einen Schlüssel, der Dienst am Mini-PC prüft keinen; ein Platzhalter genügt.
+
+## 2026-11-30 – Bestätigung Zielbild A-033 (Claus)
+- Claus 30.11.2026: „für später bleibt die aussage stehen. ALLES auf dem MiniPC.“ Gilt auch für Aufbereitung und Zusammenfassung (Plan-Schritt 16). Für den Kursvergleich bleibt die Aufbereitung vorübergehend am Mac, weil der Dienst am Mini-PC bisher nur `/v1/audio/transcriptions` anbietet.
+- Kursvergleich (A-017): Claus spielt ein eigenes Video (30 min Original, 1,5-fach) ab; Wispr und VoiceAffAIrs (Transkription über den Mini-PC) nehmen gleichzeitig auf.
+
+## 2026-11-30 10:05–10:34 – A-017 Dreifachvergleich Original / Wispr / VoiceAffAIrs (Claus, Claude)
+- Claus spielte ein Kursmodul „Second Brain“ (ca. 36 min, 1,5-fach) ab; Wispr und VoiceAffAIrs (Notetaker, Transkription über den Mini-PC, `asrEngine = remote`) nahmen gleichzeitig auf, Mikrofon auf 0. VoiceAffAIrs: 1.450 s Ton, Erkennung 104 s, Sprecher 6 s, Zusammenfassung 195 s (am Mac), gesamt 305 s.
+- Referenz: fünf Auszüge des Plattform-Transkripts, die Claus eingefügt hat (410 Wörter). Ergebnis gegen das Original: Wispr 9,5 %, VoiceAffAIrs 9,8 %. Je Stück: 6,5/3,2 · 4,8/6,5 · 21,8/12,7 · 11,8/7,9 · 7,1/13,5 % (Wispr/VA). Abstand Wispr ↔ VA gesamt 9,4 %.
+- Befund: Der bisherige Abstand von rund 10 % heißt nicht „VA 10 % schlechter“; gegen das Original liegen beide gleichauf (Stichprobe klein).
+- Fehlerarten: VA schreibt „Cloud“ statt „Claude“ (58× Cloud, 7× Claude; Wispr 68× Claude). Wispr schreibt „ND-Dateien“ statt „MD-Dateien“ (9×). Das Plattform-Transkript ist geglättet (Füllwörter fehlen) und enthält selbst „Cloud Co.“; es belohnt dadurch VAs Cloud-Fehler.
+- Skript und Referenz: pruefung/kurs-vergleich-2/ (lokal, ignoriert). Offen: vollständige Plattform-Transkripte als Dateien für eine Messung über alle rund 5.000 Wörter.
