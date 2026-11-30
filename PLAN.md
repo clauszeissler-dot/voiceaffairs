@@ -59,4 +59,4 @@ Stand: 26.11.2026
 
 ## Nächster konkreter Schritt
 
-Nach Claus' Meeting (ca. 11:00) und seinem „installieren“: Version 3 (A-024, A-025, A-026 auf Version 2) einspielen, vorher prüfen, dass neben dem Meeting-Mitschnitt die `.json` liegt (Transkript und Zusammenfassung fertig). lsof allein reicht nicht: Während der Zusammenfassung ist keine Datei offen, eine Installation würde den Auftrag abbrechen. Dann am Gerät: Notetaker über Pille starten (keine Karte, Pille animiert), stoppen (Stopp-Ton hörbar, `log show` ohne TooManyFramesToProcess), Pille und Seitenleiste zeigen den Transkriptionsstand. Danach Wispr-Vergleich (A-017), A-023, A-014 mit A-019, A-015.
+Stand 30.11.2026: Diktat-Abnahme durch Claus über den Mini-PC-Endpunkt (Einstellungen → Modelle → Eigener Endpunkt `https://desktop-l99h3an.tail74f2e6.ts.net:8445/v1`) und Android-Abnahme am Galaxy Z Fold 8 (A-007, APK sha256 468170b4…). Danach Schritt 16: Sprechertrennung und Zusammenfassung an den Mini-PC verlagern (A-033). Installation von Version 3 (A-024 bis A-027) weiter nur nach Claus' „installieren“ und nachdem neben dem letzten Mitschnitt die `.json` liegt.

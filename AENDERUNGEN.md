@@ -48,6 +48,8 @@ Herkunft: Mini-PC-Agent A-080 (Claus, 25.11.2026: „Das muss auf den Mini und d
 
 ## Letzter Abschlussabgleich
 
-- Stand: 26.11.2026 22:50. Installiert ist Version 1 (26.11. 14:57, Ratenkorrektur und Pille). Version 2 (A-018, A-020 bis A-022, Pausenkorrektur zu A-016) ist signiert gebaut, 950 Tests grün, nicht installiert; Archiv lokal unter pruefung/install-v2/.
-- Umgesetzt, nicht geprüft: A-001 bis A-005, A-008 bis A-012, A-016, A-018, A-020, A-022. In Arbeit: A-021. Offen: A-013 bis A-015, A-017, A-019, A-023. Zurückgestellt: A-006, A-007.
-- Nach der Ratenkorrektur gibt es noch keinen echten Mitschnitt.
+- Stand: 30.11.2026 (Abgleich der Arbeit vom 27. und 28.11.2026). Installiert ist laut Unterlagen weiterhin Version 1; Version 2 und 3 (A-018, A-020 bis A-022, A-024 bis A-027) sind nicht installiert.
+- Mini-PC: Vorschaltdienst `server/va_proxy.py` mit zwei whisper-server-Instanzen läuft (Aufgabe VoiceAffAIrs-Whisper), nur über das Tailnet erreichbar; Diktat 0,49–0,75 s, Meeting 11,3 % Abstand zu Wispr. Testmodelle gelöscht (58,8 GB).
+- Android: `android/` gebaut, JVM-Tests 18/18, Lint 0 Fehler, APK signiert mit Debug-Schlüssel; Abnahme am Fold offen.
+- Umgesetzt, nicht geprüft: A-001 bis A-005, A-007 bis A-012, A-016, A-018, A-020, A-022, A-024 bis A-027, A-029, A-030. In Arbeit: A-021. Offen: A-013 bis A-015, A-017, A-019, A-023, A-028, A-031 bis A-034. Zurückgestellt: A-006.
+- Keine A-ID ist „geprüft“: Es fehlen jeweils Abnahme oder Gerätenachweis durch Claus.
